@@ -1,0 +1,18 @@
+# Local hand-offs and kickoff prompts. They may point into private checkouts, so they are never tracked.
+docs/HANDOFF-*.md
+docs/KICKOFF-*.txt
+
+# Anything private goes here, or outside the repository altogether.
+/private/
+
+# Papers under copyright stay out of git.
+docs/references/*.pdf
+
+# Build trees and run products.
+/build/
+/build-*/
+/out/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
