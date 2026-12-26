@@ -1,0 +1,11 @@
+case,columns,law,largest skew (deg)
+off-centre circles,180,equal arc length,5.654
+off-centre circles,180,equal fraction,0.671
+off-centre circles,360,equal arc length,5.654
+off-centre circles,360,equal fraction,0.6718
+off-centre circles,720,equal arc length,5.654
+off-centre circles,720,equal fraction,0.672
+"ellipse 2:1, gap 0.15 at the nose",360,equal arc length,3.86
+"ellipse 2:1, gap 0.15 at the nose",360,equal fraction,0.212
+"ellipse 2:1, gap 0.5 at the nose",360,equal arc length,7.751
+"ellipse 2:1, gap 0.5 at the nose",360,equal fraction,1.128

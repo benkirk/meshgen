@@ -1,0 +1,4 @@
+match at r,bend jump (1/R),bend of the single field's lines at the wall (1/R),"extra turn of a column at the match, growth 1.15 (deg)",ends of split and single lines apart (R),in spacings of 96 columns
+1.02,0.7641,0.707,0.1138,0.002697,0.08242
+1.05,0.8801,0.707,0.3278,0.00666,0.2035
+1.1,1.269,0.707,0.9453,0.01305,0.3989

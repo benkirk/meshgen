@@ -27,7 +27,7 @@ It is a companion to a finite element flow solver that reads its meshes; it cont
 | `docs/` | the plan, the decisions, notes with their sources |
 | `etc/` | the Python environment: its pins, the versions they resolved to, and the script that builds and activates it |
 | `python/meshgen/` | code the experiments share |
-| `experiments/` | the proof of concept's scripts on analytic shapes, each with a `REPORT.md` (not started) |
+| `experiments/` | the proof of concept's scripts on analytic shapes, each with a `REPORT.md`; the first is `experiments/a1-exact-fields/` |
 | `test/py/` | checks that run in seconds |
 | `src/`, `apps/` | the generator, in C++ on libMesh (not started) |
 | `examples/` | sample general meshes |

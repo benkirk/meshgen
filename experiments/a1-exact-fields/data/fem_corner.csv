@@ -1,0 +1,13 @@
+case,columns,"direction error, column 1 (deg)",column 2,column at r = 5,line 1 off (line distances),line 2 off
+"25 deg tip, inflow line",48,8.33,2.23,0.484,0.0786,0.0608
+"25 deg tip, inflow line",96,8.98,2.5,0.275,0.0528,0.0739
+"25 deg tip, inflow line",192,9.42,3.85,0.152,0.0497,0.0829
+"30 deg compression, bisector",48,0.643,0.119,0.0205,0.0227,0.00708
+"30 deg compression, bisector",96,0.642,0.118,0.00502,0.027,0.0106
+"30 deg compression, bisector",192,0.642,0.118,0.00124,0.0296,0.0131
+"90 deg compression, bisector",48,1.75,1.15,0.313,1.02,0.62
+"90 deg compression, bisector",96,0.953,0.691,0.111,1.86,1.22
+"90 deg compression, bisector",192,0.455,0.337,0.0254,2.3,1.58
+smooth wall,48,1.75e-13,3.02e-13,3.85e-13,1.35e-14,2.31e-14
+smooth wall,96,9.63e-13,1.37e-12,1.73e-12,6.97e-14,1.81e-13
+smooth wall,192,2.45e-12,2.45e-12,4.89e-12,3.66e-13,5.07e-13
