@@ -8,6 +8,9 @@ docs/KICKOFF-*.txt
 # Papers under copyright stay out of git.
 docs/references/*.pdf
 
+# The conda environments (etc/conda-env.sh). They live in the main checkout.
+/conda-env-*/
+
 # Build trees and run products.
 /build/
 /build-*/

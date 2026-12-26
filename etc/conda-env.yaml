@@ -1,0 +1,13 @@
+# The Python environment of the experiments. Built and activated by: source etc/config_env.sh
+name: meshgen
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  # Pinned to the versions the companion solver's mesh tools use, so that the two build the same mesh to the
+  # last digits. Move a pin there and here together.
+  - python=3.12
+  - numpy=2.5.5
+  - scipy=1.18.1
+  - matplotlib        # the reports' figures
+  - pytest            # test/py

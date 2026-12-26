@@ -25,8 +25,21 @@ It is a companion to a finite element flow solver that reads its meshes; it cont
 | path | what it is |
 |:--|:--|
 | `docs/` | the plan, the decisions, notes with their sources |
-| `experiments/` | the proof of concept's scripts on analytic shapes, each with a `REPORT.md` |
-| `src/`, `apps/`, `test/` | the generator, in C++ on libMesh (not started) |
+| `etc/` | the Python environment: its pins, the versions they resolved to, and the script that builds and activates it |
+| `python/meshgen/` | code the experiments share |
+| `experiments/` | the proof of concept's scripts on analytic shapes, each with a `REPORT.md` (not started) |
+| `test/py/` | checks that run in seconds |
+| `src/`, `apps/` | the generator, in C++ on libMesh (not started) |
 | `examples/` | sample general meshes |
 
+## Setup
+
+With conda installed, from bash or zsh at the top of any checkout or worktree:
+
+```sh
+source etc/config_env.sh    # builds the environment the first time, then activates it
+pytest test/py
+```
+
 Checkouts are nested: this one is `meshgen/main`, and a worktree for a topic sits beside it as `meshgen/<topic>`.
+The environment lives in the main checkout and worktrees share it.
