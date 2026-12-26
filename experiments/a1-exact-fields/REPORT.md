@@ -27,6 +27,8 @@ falls, seen between successive meshes. Everything here is measured by the script
    closer at the same number of unknowns; with straight edges they gain nothing.
 6. **A wall graded into the corner makes the crowding worse.** The field carries the grading outward: 100 to 1 on the
    wall is about 500 to 1 at 100 far spacings up a 30 degree compression corner.
+7. **Sliding the columns along the field's levels cures it, with one knob: the largest tilt.** At 20 degrees that 500
+   to 1 is under 2 to 1 at the same height, no cell turns over, and the wall's spacing is untouched.
 
 ## The scouting numbers
 
@@ -101,7 +103,7 @@ the law]
 
 ![Meshes at the corner](figures/corner_meshes.png)
 
-**Another rule, not tried.** The user, 2026-12-26: "I have ideas for the corner. Tangential smoothing confined to the
+**What the levels offer another rule.** The user, 2026-12-26: "I have ideas for the corner. Tangential smoothing confined to the
 isosurface. To be discussed when we get there". For that discussion, `corner_levels` records what layers laid on
 levels of the field have at the 30 degree corner. Columns meet them square, so skew is zero before any smoothing and
 crowding is what is left: 0.53 `ds` at `h/ds` = 10, 0.33 at 100, 0.21 at 1000. Heights are uneven near the wall: where
@@ -123,6 +125,47 @@ that point, in far spacings:
 
 At a 55 degree convex corner the same 100 to 1 falls to 15 to 1 at that height. So on a graded wall a smoothing along
 the levels has two things to undo, the corner's crowding and the wall's own grading, and the second is the larger.
+
+**Sliding along the levels** (`slide_corner.py`, `meshgen.slide`). The user, the same day, on a sketch of three
+strengths of sliding: "We'd need to use some metric to control 'too soon' and too hard. My vision is the center, gentle
+sliding with some parameter or tuned knob."
+
+The metric is the **tilt**: the angle between a column and the field line it crosses. In the field's own coordinates,
+`phi` up the lines and `psi` along the levels, angles are kept, so the tilt is `atan(d psi / d phi)` exactly, for any
+planar shape. The rule moves every column toward even spacing on its level at one shared relative rate, the fastest
+that keeps every tilt under the cap. A shared rate cannot make columns cross. Three controls:
+
+- **largest tilt**, for "too hard": the knob;
+- **start**, for "too soon": the distance from the wall over which the tilt is let in, from zero at the wall;
+- **stop ratio**: the widest gap over the narrowest on a level at which sliding ends.
+
+Wall graded 100 to 1, one side 40 far spacings long, start 1, stop ratio 1.5. "Evened to 3" is the height, in far
+spacings, above which the widest gap stays under three times the narrowest:
+
+| largest tilt (degrees) | 30 degree corner: ratio at height 10 | at 100 | evened to 3 | cell's corner off square | 70 degrees between walls: evened to 3 |
+|--:|--:|--:|--:|--:|--:|
+| 0 | 476 | 622 | never | 15 | never |
+| 5 | 52 | 3.2 | 107 | 15 | 79 |
+| 10 | 27 | 2.1 | 59 | 15 | 59 |
+| 20 | 13 | 1.7 | 32 | 21 | 45 |
+| 30 | 7.6 | 1.7 | 22 | 31 | 37 |
+| 45 | 4.0 | 1.6 | 14 | 45 | 30 |
+
+![Sliding at two corners](figures/slide_corner.png)
+
+- The cap is met exactly in every case, and no cell turned over in any of the 32.
+- At the 30 degree corner the cells at the wall are 15 degrees off square whatever is done, so a tilt up to about 15
+  costs nothing in the worst cell. [I, from the table]
+- **The start matters little** beyond its own height: 0.1 to 10 far spacings moves "evened to 3" from 32 to 35.
+- A longer side needs more height, 21, 32 and 43 for sides of 20, 40 and 80: there is further to slide.
+- A first version stopped sliding abruptly and left a bend of 19 degrees. Slowing down from four times the stop ratio
+  leaves 5.5 at the 30 degree corner and 14 at the sharp one. A wider band gains little and takes more height.
+- **Meshes slid separately do not nest** (`slide_nesting`). Shared columns move by 0.20, 0.10 and 0.05 far spacings as
+  the count doubles from 16 to 128, first order. Slide the finest mesh once and take every second column for the next.
+- At the sharp corner nothing helps below about 3 far spacings; the field itself reaches there only weakly.
+
+Not tested: a field solved for rather than exact, a body of revolution, where the levels and lines are still square but
+`phi` and `psi` no longer scale alike, and a corner whose two sides have different spacing.
 
 **Elements at a corner** (`fem_corner`). The direction error at the first column does not fall with the mesh: 8.3 to
 9.4 degrees at a 25 degree tip, 0.64 at a 30 degree compression corner. The singular field looks the same at every
@@ -211,6 +254,7 @@ Proposed, not applied; the plan is the user's.
 - "First order in the nose radius" becomes second order; the nesting numbers and the axis numbers change; the axis
   margin does shrink at the expected rate.
 - The throwaway mesh the plan names for later, a triangulation, wants quadratic elements and a curved wall.
+- The rule at a corner: slide along the levels under a tilt cap, on the finest mesh of a family.
 - "Past five radii the extension's length moves the lean by half a degree" needs "with the far surface within five".
 
 ## Limits

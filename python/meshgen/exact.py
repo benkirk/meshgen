@@ -96,6 +96,13 @@ class Corner:
             off = b * v * u ** (b - 1) * hyp2f1(0.5, 0.5 * (1 - b), 1.5, -(v / u) ** 2)
         return np.where(u == 0, v ** b, off)
 
+    def along(self, v, u):
+        """arc length of the level Im w = v from the corner's column to Re w = u >= 0"""
+        b, u = 1 / self.lam, np.asarray(u, float)
+        if v == 0:
+            return u ** b
+        return b * u * v ** (b - 1) * hyp2f1(0.5, 0.5 * (1 - b), 1.5, -(u / v) ** 2)
+
     def v_at(self, u, s):
         """Im w at arc length s. Newton from the side on which it is monotone (length is concave in v for b < 1)"""
         b = 1 / self.lam

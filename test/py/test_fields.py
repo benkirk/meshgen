@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 from scipy.integrate import quad
 
-from meshgen import exact, fem, lines, measures, panels
+from meshgen import exact, fem, lines, measures, panels, slide
 
 
 def angle(g, ref):
@@ -142,3 +142,31 @@ def test_a_circle_alone_in_free_space():
     assert np.allclose(p.phi(z), np.log(np.abs(z)), atol=2e-3)
     L = lines.trace_field(p.grad, ring[1:4] * 1.0001, 0.0, 0.7, n=4)
     assert np.allclose(np.angle(L.Z[:, -1] / ring[1:4]), 0, atol=1e-10)
+
+
+@pytest.mark.parametrize("deg", (70, 150))
+def test_corner_level_length(deg):
+    c = exact.Corner(np.radians(deg))
+    for v, u in ((0.3, 2.0), (5.0, 1.0), (2.0, 60.0)):
+        num = quad(lambda t: np.hypot(t, v) ** (1 / c.lam - 1) / c.lam, 0, u, epsabs=1e-12)[0]
+        assert np.isclose(c.along(v, u), num, rtol=1e-8)
+
+
+@pytest.mark.parametrize("deg", (70, 150))
+def test_sliding_keeps_its_promises(deg):
+    """the wall and the ends are untouched, no columns cross, and the tilt, measured in the plane, obeys its cap"""
+    c = exact.Corner(np.radians(deg))
+    x = 20 * np.expm1(3 * np.linspace(0, 1, 25)) / np.expm1(3)
+    v = np.concatenate([[0], np.geomspace(1e-2, 60, 300)]) ** c.lam
+    run = lambda tilt: slide.slide(c.u_of(x), v, c.along, c.length, tilt, 1.0, 1.5)
+    assert np.allclose(run(0), c.u_of(x)[:, None])
+    U = run(20)
+    assert np.allclose(c.z(U[:, 0], 0 * x), x)
+    assert np.allclose(U[[0, -1]], U[[0, -1], :1])
+    assert np.all(np.diff(U, axis=0) > 0)
+    Z = c.z(U, np.broadcast_to(v, U.shape))
+    step = Z[:, 2:] - Z[:, 1:-1]                               # against the field's direction midway
+    tilt = angle(step, c.grad(0.5 * (Z[:, 2:] + Z[:, 1:-1])))
+    assert 19 < tilt.max() < 20.5
+    gap = np.diff(c.along(v[-1], U[:, -1]))
+    assert gap.max() / gap.min() < 1.7

@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 export OMP_NUM_THREADS="${OMP_NUM_THREADS:-2}"
 pids=()
-for s in fem_circles panels_circles wall_and_spacing corner_law fem_corner split_circles split_corner triangles triangles_quadratic closure_lean; do
+for s in fem_circles panels_circles wall_and_spacing corner_law fem_corner split_circles split_corner slide_corner triangles triangles_quadratic closure_lean; do
   python "$s.py" >"${TMPDIR:-/tmp}/a1-$s.log" 2>&1 & pids+=("$!:$s")
 done
 status=0

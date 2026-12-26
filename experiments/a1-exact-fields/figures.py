@@ -123,3 +123,37 @@ for gap, color in ((0.5, BLUE), (2, ORANGE), (5, AQUA), (20, YELLOW)):
 a.set(xscale="log", title="Exit column's lean upstream (degrees), by the far surface's distance", xlabel="height above the wall (R)", ylim=(0, 40), xlim=(0.02, 40))
 a.set_xticks([0.03, 0.1, 0.3, 1, 3, 10], ["0.03", "0.1", "0.3", "1", "3", "10"])
 save(fig, "closure_lean")
+
+
+# columns that slide along the levels: one knob, the largest tilt
+from meshgen import exact, slide
+
+STEPS = ((0, "#9a9a9a"), (10, "#8fc0f5"), (20, "#257de0"), (45, "#0b3a75"))
+fig = plt.figure(figsize=(13, 9.6), layout="constrained")
+grid = fig.add_gridspec(3, 4, height_ratios=(1.45, 0.95, 1.0))
+v_of = lambda c, h: np.concatenate([[0], h]) ** c.lam
+for row, (deg, name, h, box) in enumerate(((70, "70° between the walls", np.linspace(0.25, 22, 89), ((-14.5, 14.5), (-0.6, 23))),
+                                           (150, "The wall turns by 30°", np.linspace(0.125, 14, 85), ((-15, 15), (-0.6, 14.6))))):
+    c = exact.Corner(np.radians(deg))
+    x = np.concatenate([[0], np.cumsum(0.1 * 1.25 ** np.arange(15))])
+    for k, (tilt, _) in enumerate(STEPS):
+        U = slide.slide(c.u_of(x), v_of(c, h), c.along, c.length, tilt, 1.0, 1.5)
+        Z = c.z(U, np.broadcast_to(v_of(c, h), U.shape)) * np.exp(1j * (np.pi / 2 - 0.5 * c.alpha))
+        Z = np.concatenate([-np.conj(Z[:0:-1]), Z])
+        a = fig.add_subplot(grid[row, k])
+        a.plot(Z[:, ::4].real, Z[:, ::4].imag, color="#c4c4c4", lw=0.6)
+        a.plot(Z.T.real, Z.T.imag, color=BLUE, lw=0.9)
+        a.plot(Z[:, 0].real, Z[:, 0].imag, "-o", color=INK, lw=2, ms=2.5)
+        a.set(aspect="equal", xlim=box[0], ylim=box[1])
+        a.axis("off")
+        a.set_title((name if k == 0 else "") + "\n" + ("field lines, no sliding" if tilt == 0 else "largest tilt %d°" % tilt))
+rows = read("slide_curves")
+for k, (deg, name) in enumerate(((70, "70° between the walls"), (150, "The wall turns by 30°"))):
+    a = fig.add_subplot(grid[2, 2 * k:2 * k + 2])
+    for tilt, color in STEPS:
+        a.loglog(*num([r for r in rows if float(r[0]) == deg and float(r[1]) == tilt], 2, 3), color=color,
+                 label="no sliding" if tilt == 0 else "tilt %d°" % tilt)
+    a.set(xlim=(0.1, 300), xlabel="height above the corner (far wall spacings)", ylabel="widest gap over narrowest",
+          title=name + ", wall graded 100 to 1")
+    a.legend(loc="lower left")
+save(fig, "slide_corner")
