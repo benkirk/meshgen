@@ -36,9 +36,11 @@ The proof of concept is done when the user can decide, from measurements, whethe
    mesh is laid beside that mesh and a straight-column mesh: cell measures at the tip, the corner and the
    shoulder, and then the solver's wall heating, pressure and skin friction on all three. This uses a private
    mesh and is done outside this repository.
-3. **The competitors run the same course.** Straight columns between wall and outer boundary, and smoothed
-   normals, on the shapes of items 1 and 2. If they pass wherever field lines pass, the record says the field
-   buys nothing in 2D.
+3. **The competitors run the same course.** Straight columns, and smoothed normals, on the shapes of items 1
+   and 2. In this proof the field is solved on a straight-column mesh, so a valid one exists wherever the
+   method runs: here the field cannot win on whether a mesh can be made, only on being better, by more than a
+   bar, in the solver's wall quantities or on a rule the solver still enforces. If it is not better, the
+   record says the field buys nothing in 2D in this proof.
 4. **Tests from theory.** The field solver and the tracer are tested against exact fields, with measured orders.
 5. **The wall distance.** The toolkit computes a wall distance on a mesh with the same solver, tested against the
    exact distance.
@@ -58,9 +60,11 @@ The proof of concept is done when the user can decide, from measurements, whethe
 | column, layer | the mesh nodes on one line; the mesh nodes with the same index along their columns |
 | level | one mesh of a nested family: every node of a coarser level is a node of the finer one |
 | spacing law | arc length along a line as a function of the layer's index |
-| throwaway mesh | a crude mesh of the region, used only to solve for the field |
-| straight-column mesh | body nodes joined to outer-boundary points by straight lines; the simplest throwaway mesh, and a competitor |
+| throwaway mesh | a crude mesh of the region, used only to solve for the field: straight columns in this proof; a triangulation or tetrahedra unfit for the flow would serve as well |
+| straight-column mesh | body nodes joined by straight lines to outer-boundary points, paired by a stated rule (in 2D: equal fractions of arc length between matched break points; in 3D the rule is part of stage C); the proof's throwaway mesh, and a competitor |
+| smoothed-normal mesh | columns that start along the wall's normal and are smoothed layer by layer; a competitor, built in B3, in 2D only |
 | skew | the angle between a column and the normal of its layer |
+| turn of a layer | the angle between a layer's two segments at a node; its jump is the difference between neighbouring nodes |
 | crowding | the distance between neighbouring lines at a height, over their distance at the wall |
 | irregular vertex | a surface vertex where three or five quads meet; its column is a singular column |
 | panel | a boundary element: a straight segment in 2D, a flat facet in 3D, carrying a source density |
@@ -79,7 +83,8 @@ All are the user's, 2026-12-26. Quotation marks hold the user's words.
    lifted", and "Sphere and cylinder can be public". Read as: the generic helpers (a mesh reader and writer,
    quality measures, the axis check, the fault checks), the builders of analytic shapes, the cylinder's meshes,
    and the 3D sphere's builder and meshes. Not covered without the user's word: the meshes of the solver's other
-   cases, the double cone among them.
+   cases, the double cone among them. Asked whether the 3D sphere's present meshes go public as they are, their
+   lines being taken from another of the solver's cases, the user, 2026-12-26: "Yes on the sphere lines".
 5. **A private experiment in Python first, then the generator in C++ on libMesh.** The part of the experiment
    that uses a private mesh stays outside this repository.
 6. **The wall distance is a second capability of the same toolkit:** "this same toolkit may provide that
@@ -88,9 +93,13 @@ All are the user's, 2026-12-26. Quotation marks hold the user's words.
    could be both a potential level, multiple of body length, Or a shock surface in an iterative mesh improvement
    loop". The closure the user has in mind, "an idea anyway": "The double cone or sphere. We'd extrude the
    surface in x and then extrude. So the layer departs normal there and then wanders. We then throw away the fake
-   extruded aft." So the body is carried on downstream as a straight extension; the outflow boundary is the
-   column of the last real wall node, which leaves the wall along its normal. Read here, not said: a shock
-   surface is closed behind the body as the body is. No side boundary is drawn.
+   extruded aft." So the body is carried on downstream as a straight extension, along x where the real wall
+   ends running along x and along the wall's tangent where it does not; the outflow boundary is the column of
+   the last real wall node. It leaves the wall along its normal and then leans upstream, as a hand-made mesh's
+   exit does, by an amount the far surface sets. The lean is wanted: "Leaning forward gradually with extrusion
+   is somewhat desirable because it puts more grid in the shock layer where it will influence the body; not
+   just at the exit where it will Have no impact on QoIs" (quantities of interest). Read here, not said: a
+   shock surface is closed behind the body as the body is. No side boundary is drawn.
 8. **A new shape is the finish line:** "A new shape is the finish line, something with a double cone like
    concavity. I can suggest something as we get closer". The double cone is the private first check.
 9. **Real 3D is in the proof, and the shape may be a double ogive:** "Real 3d as well. Perhaps a double ogive that
@@ -104,11 +113,16 @@ All are the user's, 2026-12-26. Quotation marks hold the user's words.
     preliminary work pans out", in "a nested project/main structure". A push publishes its whole history, so
     nothing private goes into it at any commit.
 13. **This plan may state fins2's measured findings as numbers, with the internal references removed.**
+14. **The axis rule may loosen.** "The [blunt nose] heating sensitivity may get another fix that makes the
+    strict centerline orthogonality less important". So the plan fixes no number for the angle at the axis or
+    for the evenness of a layer's turn: each is read against the solver's rule at a named version.
 
 ## Proposed, waiting on the user
 
-1. **The bars,** before the runs they judge. The first is stage A's: the fraction of a cell within which field
-   lines and straight columns count as the same.
+1. **The bars,** before the runs they judge. Proposed to start from: every corner Jacobian positive, with the
+   smallest scaled Jacobian reported and no floor; wall nodes on the input surface to round-off; at least as
+   many cells outside the shock as the existing mesh has at the same level; and "no better" in the solver's
+   wall quantities to mean a change between the two levels within 10% of the straight-column mesh's.
 2. **The double ogive's dimensions and its tip.** A blunted tip has a good all-quad surface mesh in 3D; a point
    does not.
 3. **The repository's name.** "meshgen" is a working name.
@@ -128,17 +142,18 @@ revolution's own potential.
   axis node and the next two nodes of its layer. A dent of 3 micrometres in a layer where it met the axis, 1.43
   degrees, cost a blunt nose its convergence on the axis and put a bump of up to 1.75% in the heating beside
   it. [M]
-- Layers must be smooth across columns. A uniform refinement that left new nodes on chords between old ones lost
-  4.2% of the nose heating, and 14.4% with the new wall nodes on the true circle. [M]
+- Layers must be smooth across columns. A layer that turned by 1.65 to 1.9 degrees at one column and not at
+  the next cost 7.9% of the nose heating; with the turn even the loss was 0.09%. [M]
+- First cells must be even across columns. Heights alternating by 3.5% are held to account for a further 6.5
+  points of that heating, by subtraction; no run has them alone. [M, I]
 - Wall nodes on the true surface: nodes 0.91 micrometres inside a sphere gave a 1% sawtooth in the heating. [M]
-- Orthogonality is not required: lines leaning 17 degrees made no streak. [M] One existing double cone mesh has
-  wall lines leaning up to 37 degrees. [S]
+- Orthogonality is not required: lines leaning 17 degrees made no streak. [M]
 - Room outside the shock: 3.1 cells was too few on a sphere. [M]
 - An irregular vertex costs something: at a sphere's vertex where three surface patches meet, the wall pressure
   was low by 1.06, 0.63 and 0.35% of the stagnation pressure on three successive levels, cause not proven. [M]
   A Sandia report puts the like print on a Mach 5 sphere down to the jump in surface cell size at the patch
   corners (Couchman 2018). [L, read]
-- The solver does not reject an inverted cell, so the generator checks its own. [M]
+- The solver does not reject an inverted 2D cell, so the generator checks its own. [M]
 - Two runs of the solver on one mesh, from different starts, agree in their wall quantities to about 1.5e-6. [M]
   That is the noise floor for a comparison between meshes.
 
@@ -146,26 +161,39 @@ revolution's own potential.
 
 - **Finite elements on a straight-column mesh are accurate where it matters.** Bilinear elements, wall cells of
   aspect ratio 4e4, the gradient by differences in index space: direction error 0.000 degrees near the wall and
-  0.02 at the outer layers, on an off-centre pair of circles with an exact answer. [S]
+  0.02 at the outer layers, on an off-centre pair of circles with an exact answer. [S] At the wall the
+  recovered direction is the discrete normal by construction, the potential being constant there; the solve's
+  own evidence is the 0.02 and the lines' ends, 0.003 to 0.004 of a column spacing off at four resolutions,
+  which is first order in the nose radius. [S]
 - **Constant panels are worst near the wall.** The direction error at a wall node grows as the log of panel
-  length over height: 4.1 degrees at 1e-4 of a panel. Linear panels cure the direction to second order. [S]
+  length over height: 4.1 degrees at 1e-4 of a panel with 32 panels on the half circle, 1.1 with 128. Linear
+  panels give the direction to second order when handed the exact density; a solve with them is A1's. [S]
 - **A corner is singular for any field.** Where the wall turns, the gradient is zero or unbounded and the corner
-  node's line is the bisector, not the normal. Bilinear elements at a 25 degree tip put the first column 8 to 9
-  degrees off at every resolution. [S] The user's closure by extension avoids a corner at the outflow, where the
-  wall already runs along the extension.
+  node's line is the bisector, not the normal. Bilinear elements at a 25 degree tip put the first column 8.3,
+  9.0 and 9.4 degrees off at 48, 96 and 192 columns: not converging. [S] The user's closure by extension avoids
+  a corner at the outflow where the wall already runs along the extension; where it does not, the extension
+  follows the wall's tangent.
 - **Per-level solves do not nest.** The outer ends of the same wall nodes' lines differ between levels by 8e-4,
   3e-4 and 9e-5 of the nose radius. [S] One field and one set of lines must serve every level.
 - **Skew depends on the spacing law.** With layers at equal arc length the skew on a smooth nose reaches 5.7
-  degrees; at an equal fraction of each line's length, 0.67. At corners it is large either way: 15 to 41 degrees
-  at a 30 degree compression corner, 27 at the wall of a 55 degree shoulder. Lines crowd to 0.41 of the wall
-  spacing at 100 spacings up the first, and spread 3.9 times at the second. [S]
+  degrees; at an equal fraction of each line's length, 0.67. [S]
+- **At a corner, skew and crowding are functions of height over wall spacing, not numbers.** For a corner
+  whose fluid angle is `alpha`, with `lam = pi/alpha`, wall spacing `ds` and height `h` well above `ds`, the
+  layer meets the corner's column off square by `atan(lam I (h/ds)^(lam - 1))` and the next line is
+  `(ds/lam)(h/ds)^(1 - lam)` away; `I` depends on the angle only (0.236 for a 30 degree compression corner).
+  At a compression corner both worsen without bound, so every finer level is worse at the same place in the
+  flow: 35 degrees and 0.33 of the wall spacing at `h/ds` = 100, 48 and 0.21 at 1000. A column along the
+  bisector between layers parallel to the walls has 15 degrees and 1.00 at every height. At a convex corner
+  both improve with height: a 55 degree shoulder is 27 degrees off square at the wall and 9 at `h/ds` = 100,
+  its lines 3.8 spacings apart. The fraction law changes the constants and not the growth. [I, derived; S]
 - **Field lines are not a small change from hand-made columns.** On three existing coarse meshes a field line
   ends up to 5, 2.8 and 14.9 columns from the existing line's end (a cylinder, a blunt nose, the double
-  cone). [S] So a comparison of answers mixes line direction with resolution across the lines at the shock.
+  cone; computed with the existing mesh's two sides held as lines; the design's closed region is measured in
+  A2). [S] So a comparison of answers mixes line direction with resolution across the lines at the shock.
 - **The wall's own expansion.** At the wall the direction is the normal, and at height `h` a line has turned
   from it by `(s'/s) h - (k'/2) h^2`, with `s` the wall's normal derivative of the field, `k` the wall's
   curvature and a prime a derivative along the wall. It is small: a straight normal held for one panel misplaces
-  a node by under 1% of a spacing. [S] It is the tracer's start rule.
+  a node by under 1% of a spacing at 360 panels a circle, 2.5% at 90. [S] It is the tracer's start rule.
 - **Screened Poisson,** `w - t lap(w) = 0`, `u = -sqrt(t) ln(w)` (Belyaev and Fayolle 2015). Small `t` gives
   offset surfaces, large `t` the Laplace lines. As a distance its slope at the wall is off by
   `sqrt(t) (k1 + k2)/2`. The normalised Poisson distance has slope 1 there and an error of about
@@ -194,13 +222,24 @@ An axis or a symmetry plane is a true symmetry of the problem.
 
 **The outer boundary, three ways:**
 
-- a distance: the far surface itself, a stated number of body lengths out;
+- a distance: the far surface is the closed body's offset, extension and cap included, by a stated distance
+  in nose radii or in lengths of the real body. That distance is the control on the exit column's lean. On a
+  half cylinder closed by an extension the column leans upstream by about 5 degrees a quarter radius up with
+  the far surface half a radius off; one radius up it leans 14 degrees with the far surface two radii off, 21
+  with it five and 27 with it twenty. With no extension it does not lean. Past five radii the extension's
+  length moves the lean by half a degree. [S]
 - a level: the mesh ends where that same field reaches a stated value;
 - a shock: the far surface is a flow solution's shock, pushed out by a stated margin in cells and closed behind
   the body; the mesh is rebuilt and the flow solved again from the interpolated state.
 
+A line meets the far surface along that surface's normal, so a far surface shaped like a shock gives the exit
+column the shock's own inclination there. [I]
+
 **The field's solver.** Finite elements on a throwaway straight-column mesh of the shell: bilinear, then
-biquadratic.
+biquadratic. The throwaway mesh need not be one the flow could use. The user, 2026-12-26: "The field could
+also be solved on a Delaunay triangulation or Tets unsuitable for the flow solution so I don't think this is
+a long term impediment". That, or panels on the body alone, is the route for shapes on which straight
+columns fold. It is not built in this proof; A1 measures the field's direction on a triangulation.
 
 **A field split at a level** (the user: "If the inner and outer had the same potential value at the match?").
 An inner field and an outer field may be joined on a surface that is a level of both. The potential is then
@@ -248,19 +287,36 @@ Each step ends at a gate with a bar set beforehand. One commit a step.
   scripts, on exact cases: an off-centre pair of circles (a Moebius map); the corner family
   `Im z^(pi/(2 alpha))`; and the check that needs no exact answer, a second solve for the conjugate function,
   which must stay constant along a traced line. Also the split field: the circles joined at an inner level,
-  linear panels inside and finite elements outside, against the single field. Gate: each [S] number confirmed or
-  corrected, with orders; the split's jump measured.
+  linear panels inside and finite elements outside, against the single field. The corner law: skew and line
+  spacing at the corner's column against `h/ds`, to `h/ds` = 10000, with the formula beside it. And the split
+  field as a corner rule: the same two measures with the match 1, 3 and 10 wall spacings up. The field on a
+  triangulation of the off-centre circles: linear elements, the gradient recovered at the nodes, its direction
+  error against the exact field and its order. Gate: each [S] number confirmed or corrected, with orders; the
+  split's jump measured.
 - **A2. The double cone, three ways** (outside this repository). A straight-column shell about the closed double
   cone from an existing mesh's wall nodes; the field; the lines. Field-line, straight-column and existing meshes
   compared: inverted cells, scaled Jacobian, skew, crowding, the turn of layers across columns, cell widths at
   the tip, corner and shoulder against the corner formulas. The extension in x against one along the wall's
-  tangent, and its length. Bar, set beforehand: if field lines lie within a stated fraction of a cell of
-  straight columns everywhere, the field buys nothing here and its case rests on the new shape alone.
+  tangent; its length; and the far surface's distance, which is the stronger dial. The exit column's lean
+  against height, as a curve for each far surface, beside the existing mesh's. Where each mesh's columns end
+  along the outer boundary, to see how much grid the lean moves into the shock layer. The Mach number normal
+  to the exit column, outside the boundary layer, read from an existing state by interpolation: a number for
+  the record, not a bar.
 - **A3. The solver on the three meshes,** two levels, started from existing states by interpolation. Wall
   heating, pressure and skin friction at shared wall nodes, as maximum and rms; whether the difference shrinks
   with the level; against the noise floor. The inviscid case first: it has an exact stagnation pressure and
-  runs in minutes.
-- **Gate A:** a record, the data, and the user's go or stop for stage B.
+  runs in minutes. The request for the inviscid runs goes in when A2 starts, not after it.
+- **Gate A.** A record and the data. Six measures of each mesh are tabulated, the field-line mesh beside the
+  existing mesh and the straight-column mesh at the same level: cells with a corner Jacobian at or below zero;
+  the wall nodes' distance from the input surface; cells outside the shock; the angle at which a layer meets
+  the axis; the largest jump in a layer's turn between neighbouring columns; the largest difference between
+  neighbouring first cells. The first three are pass or fail. The axis angle and the layer's evenness are
+  read against the solver's rule at the version named in the record, and no number for them is fixed here:
+  that rule may loosen (decision 14). Then A3's wall heating, pressure and skin friction.
+  **Stop** if the field-line mesh's wall quantities are no better than the straight-column mesh's, better
+  meaning a smaller change between its two levels, and it has no advantage on a rule the solver still
+  enforces. Then the record says the field buys nothing a solver can see in 2D in this proof, and stage C
+  is argued afresh or dropped. **Go** otherwise. The user sets the bars and makes the call.
 
 **Stage B: the generator** (C++ on libMesh).
 
@@ -270,9 +326,11 @@ Each step ends at a gate with a bar set beforehand. One commit a step.
   panels on one exterior case.
 - **B2. The generator.** Closed outline, extension, the outer boundary by distance and by level, the tracer, the
   spacing law, nested levels. Verified on concentric circles (the exact polar mesh), confocal ellipses, the
-  cylinder against its existing levels, and the axis rule with its margin named: bilinear elements gave 0.05 to
-  0.08 degrees against the 0.1 limit. [S]
-- **B3. The double ogive,** axisymmetric, three levels, with the competitors. Gate: end-in-mind items 1 and 3.
+  cylinder against its existing levels, and the axis rule with its margin named: bilinear elements gave 0.012
+  and 0.009 degrees at the nose axis, at 48 and 96 columns, against the 0.1 limit; 0.08 and 0.05 at the rear
+  axis of the test shape, which a real mesh discards. [S]
+- **B3. The double ogive,** axisymmetric, three levels, with the two competitors, straight columns and smoothed
+  normals. Gate: end-in-mind items 1 and 3.
 - **B4. The wall distance** on an annulus, an ellipse and the double ogive's mesh, against the exact distance
   and against arc length along the columns. Gate: error and order.
 - **B5. One pass of the shock loop** on the cylinder: a mesh by distance, the flow, the shock found in it and
@@ -301,13 +359,14 @@ Each step ends at a gate with a bar set beforehand. One commit a step.
 - Templates that change the number of columns, hybrid elements, bodies that are not star-shaped, wakes, several
   bodies.
 - A BEM as the only field solver, and a fast multipole or hierarchical one in any role.
+- A shape on which straight columns fold, and the triangulator it would need.
 
 ## Follow-ons for a solver
 
 - A side file of column and layer ids: partitioning along wall-normal lines, and line preconditioners.
 - The size of surface cells across a nose patch's corners, against the pressure deficit at an irregular vertex.
 - The skew a solver tolerates away from the axis: one number is on record, 17 degrees, and the corners here
-  pass it.
+  are two to three times that.
 - Ring coarsening outside the shock, in 2D first.
 - Second-order quads from the same lines, by sampling at half indices.
 
@@ -315,10 +374,16 @@ Each step ends at a gate with a bar set beforehand. One commit a step.
 
 - **The field may buy nothing in 2D.** An outline in 2D can be meshed many ways. A3 and B3 are built to show it
   if so, and the method's case then rests on stage C.
-- **Corners.** Skew of 15 to 41 degrees and columns laid by rule at every corner [S]; the double cone has three.
-- **Convex corners in an all-hex mesh.** One line leaves a sharp edge; lines spread 3.9 times by 100 spacings.
-  [S] A prism mesher would add normals there; this one cannot.
-- **The axis rule's margin** is a factor of two at best. [S]
+- **Compression corners get worse with refinement.** The tangent of the skew at the corner's column grows
+  15% a level at a 30 degree corner and the lines there close up 13% a level. [I, derived; S] A hand-made mesh
+  does not do this. The proof must show one of two things on its finest level: that the solver's answer at
+  the corner does not care, or a corner rule that bounds both. The candidate rule is the split field: follow
+  the inner field to a match a few wall spacings up, then the outer field, whose inner surface has the corner
+  rounded. Columns are still laid by rule at every corner; the double cone has three.
+- **Convex corners in an all-hex mesh.** One line leaves a sharp edge; lines are 3.8 spacings apart at 100
+  spacings up, and further with height. [S] A prism mesher would add normals there; this one cannot.
+- **The axis rule's margin** is about ten at the nose. It does not shrink at the expected rate (0.012 to
+  0.009 for twice the columns), which A1 explains. [S] The rule itself may loosen (decision 14).
 - **Resolution across the lines moves** when the lines do, at the shock most of all. The comparison reports it as
   a covariate and cannot remove it.
 - **3D costs.** A viscous, separated 3D flow is a cluster run. Stage C's levels and hosts are named with the
@@ -394,3 +459,9 @@ Read in full or in the part cited unless marked "abstract".
   against a BEM near the body; that overstated it. The scratch scripts faulted constant panels near the wall,
   and linear panels gave the direction to second order. The user's split field, joined at a shared level, is a
   design option with a test in A1.
+- 2026-12-26. A second look by a reader who did not write the plan. Five findings were put to the user and
+  picked, three in a form the user's own remarks changed: the compression corner stated as a law that
+  worsens with each level; a stop rule at gate A, resting on the solver's wall quantities; done-state item 3
+  scoped to this proof, with a triangulation named as the long-term throwaway mesh; the exit column's
+  upstream lean recorded as wanted, and the far surface defined as its control; and four scouting numbers
+  corrected. The sphere's present meshes may be published. Eight lesser findings are deferred.
