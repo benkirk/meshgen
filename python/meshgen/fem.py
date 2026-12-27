@@ -63,6 +63,21 @@ def gradient_quads(X, phi, mirror=()):
     return (b * pa - a * pb) * (-1j) / det
 
 
+def conjugate(X, phi, G=None):
+    """The conjugate function on a structured mesh whose end columns are lines of phi: 0 on column 0, growing with the
+    column's number, and scaled so that its gradient is as long as phi's. Returns it and the spread of that scale over
+    the nodes (quartiles over median), which would be 0 for exact fields."""
+    fixed, value = np.zeros(X.shape, bool), np.zeros(X.shape)
+    fixed[[0, -1]] = True
+    value[-1] = 1.0
+    psi = solve_quads(X, fixed, value)
+    G = gradient_quads(X, phi) if G is None else G
+    inner = slice(1, -1), slice(1, -1)
+    r = np.abs(G[inner]) / np.abs(gradient_quads(X, psi)[inner])
+    low, mid, high = np.percentile(r, (25, 50, 75))
+    return mid * psi, (high - low) / mid
+
+
 def solve_triangles(P, tri, fixed, value):
     """Linear triangles."""
     Z = P[tri]

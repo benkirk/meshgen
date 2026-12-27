@@ -87,6 +87,17 @@ def trace_mesh(X, G, start=None, corners=(), substeps=2):
     return Lines(Z, T), np.array(index).T
 
 
+def along(F, index, corners=()):
+    """values on the lines of a nodal field F[i, j], from the lines' column index at every layer (trace_mesh's)"""
+    cuts = np.unique([0, *corners, len(F) - 1])
+    out = np.empty(index.shape)
+    for i, j in zip(cuts[:-1], cuts[1:]):
+        mine = (index[:, 0] >= i) & (index[:, 0] <= j)
+        for m in range(F.shape[1]):
+            out[mine, m] = CubicSpline(np.arange(i, j + 1), F[i:j + 1, m])(index[mine, m])
+    return out
+
+
 def trace_field(grad, z0, phi0, phi1, n=200, rtol=1e-9, atol=1e-11):
     """Lines through a field given by a function: dz/dphi = grad/|grad|^2, from phi0 to phi1, kept at n + 1 values.
     The step is controlled by the error."""

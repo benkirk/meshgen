@@ -260,4 +260,6 @@ Proposed, not applied; the plan is the user's.
 ## Limits
 
 One smooth shape and one corner family, all planar. The corner is a wedge with straight walls, evenly spaced but for
-one table. Nothing here says whether a flow solver minds the skew, the crowding or a kink: that is step A3.
+the table with a graded wall and the sliding tables, which are graded too. The sliding here is on exact fields; sliding
+on a field that is solved for came later and is tested in `test/py/test_fields.py`. Nothing here says whether a flow
+solver minds the skew, the crowding or a kink: that is step A3.

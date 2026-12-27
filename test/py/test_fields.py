@@ -2,6 +2,7 @@
 import numpy as np
 import pytest
 from scipy.integrate import quad
+from scipy.interpolate import CubicSpline
 
 from meshgen import exact, fem, lines, measures, panels, slide
 
@@ -170,3 +171,67 @@ def test_sliding_keeps_its_promises(deg):
     assert 19 < tilt.max() < 20.5
     gap = np.diff(c.along(v[-1], U[:, -1]))
     assert gap.max() / gap.min() < 1.7
+
+
+def test_columns_held_stay_on_their_lines():
+    """Between two flat walls psi is x and phi is y, and the tilt is the column's own."""
+    x = np.concatenate([0.01 * np.arange(11), 0.1 + 0.05 * np.arange(1, 9), 0.5 + np.cumsum(0.05 * 0.93 ** np.arange(1, 25))])
+    y = np.linspace(0, 1, 101)
+    run = lambda x, share=None: slide.slide(x, y, lambda phi, psi: psi, lambda psi, phi: phi + 0 * psi, 20, 0.05, 1.2, share=share)
+    m = 10
+    held = run(x, (np.arange(len(x)) > m) * 1.0)
+    assert (held[:m + 1] == x[:m + 1, None]).all()
+    np.testing.assert_allclose(held[m:], run(x[m:]), atol=1e-14)        # as if the rest had been slid alone
+    assert (run(x, np.zeros(len(x))) == x[:, None]).all()
+    assert (run(x, np.ones(len(x))) == run(x)).all()
+
+    faded = run(x, slide.ramp((x - x[m]) / 0.3))
+    assert (faded[:m + 1] == x[:m + 1, None]).all() and (np.diff(faded, axis=0) > 0).all()
+    tilt = np.degrees(np.arctan(np.abs(np.diff(faded, axis=1)) / np.diff(y))).max()
+    assert 15 < tilt < 20.01
+    last = lambda P: np.diff(P[:, -1])[m:]
+    assert last(faded).min() > 1.2 * np.diff(x)[m:].min()                 # and the far end is relieved
+
+
+def test_levels_from_lines_match_the_corners_closed_form():
+    """side and height taken from lines alone, against Im z^lam's own"""
+    c = exact.Corner(np.radians(150))
+    u = c.u_of(np.concatenate([[0], np.geomspace(0.05, 20, 60)]))
+    v = np.concatenate([[0], np.geomspace(1e-3, 60, 120)])
+    Z = c.z(u[:, None], v[None])
+    path = lines.Lines(Z, np.where(Z == 0, np.exp(0.5j * c.alpha), c.grad(np.where(Z == 0, 1, Z))))
+    f = slide.Levels(path, np.tile(v, (len(u), 1)), u, v)
+    q = np.linspace(0, u[-1], 400)
+    for phi in (v[40], v[80], 0.5 * (v[90] + v[91])):
+        assert np.allclose(f.side(phi, q), c.along(phi, q), atol=2e-3 * c.along(phi, u[-1]))
+        assert np.allclose(f.height(q, phi), c.length(q, phi), rtol=1e-2)
+    a = slide.slide(u, v, f.side, f.height, 20, 1.0, 1.5)
+    b = slide.slide(u, v, c.along, c.length, 20, 1.0, 1.5)
+    assert np.abs(c.z(a, np.broadcast_to(v, a.shape)) - c.z(b, np.broadcast_to(v, b.shape))).max() < 0.02
+    curve = f.columns(b)
+    tilt = np.degrees(np.angle(curve.T[1:] / c.grad(np.where(curve.Z == 0, 1, curve.Z))[1:]))
+    assert 19 < np.abs(tilt).max() < 20.5
+
+
+def test_sliding_on_a_solved_field_is_second_order():
+    """the same columns slid on three solved fields between two circles, and their tilt from the exact lines"""
+    f, off = exact.Circles(), []
+    t = np.concatenate([[0], np.cumsum(1.25 ** np.arange(16))])
+    share = t / t[-1]                                                   # graded toward the nose
+    v = np.concatenate([[0], np.geomspace(1e-3, 0.999, 60)])
+
+    for n in (24, 48, 96):
+        X = half_annulus(f, n, n)
+        phi = fem.solve_quads(X)
+        G = fem.gradient_quads(X, phi, (0, -1))
+        psi, spread = fem.conjugate(X, phi, G)
+        path, index = lines.trace_mesh(X, G)
+        side = slide.Levels(path, lines.along(phi, index), psi[:, 0], v)
+        start = CubicSpline(np.arange(n + 1), psi[:, 0])(share * n)
+        curve = side.columns(slide.slide(start, v, side.side, side.height, 20, 0.02, 1.2))
+        off.append((curve, spread))
+    a, b, c = (o[0].Z for o in off)
+    assert np.abs(a - b).max() / np.abs(b - c).max() > 3, (np.abs(a - b).max(), np.abs(b - c).max())
+    assert off[-1][1] < off[0][1] < 0.02
+    tilt = np.degrees(np.angle(off[-1][0].T / f.grad(c)))
+    assert 19 < np.abs(tilt).max() < 20.5
