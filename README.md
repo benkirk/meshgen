@@ -4,7 +4,7 @@ A mesh generator for layered quad and hex meshes about blunt and pointed bodies 
 extruded from a body's surface mesh along the lines of a scalar field that is constant on the body: a potential,
 after Vassberg's electrostatic analogy. Such lines leave the wall along its normal and do not cross.
 
-**Status: a plan and a proof of concept in progress. Nothing here is built yet.** The repository is local; it is
+**Status: the proof of concept's first stage, in Python, is done. The generator itself is not started.** The repository is local; it is
 published only if the preliminary work pans out.
 
 ## What it is meant to do

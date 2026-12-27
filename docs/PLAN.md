@@ -1,6 +1,7 @@
 # The plan: layers extruded along the lines of a field
 
-Status: **a plan, agreed in outline, nothing built** (2026-12-26). The decisions listed under "Decisions on
+Status: **stage A, the proof in Python, is done, and stage B has the user's go; the generator is not started**
+(2026-12-26). The decisions listed under "Decisions on
 record" are the user's. Everything else is proposed.
 
 **The companion solver.** The generator is a companion to fins2, a finite element solver for high-speed
@@ -116,6 +117,10 @@ All are the user's, 2026-12-26. Quotation marks hold the user's words.
 14. **The axis rule may loosen.** "The [blunt nose] heating sensitivity may get another fix that makes the
     strict centerline orthogonality less important". So the plan fixes no number for the angle at the axis or
     for the evenness of a layer's turn: each is read against the solver's rule at a named version.
+15. **Gate A is a go.** "It is a final go." Stage B starts with B0.
+16. **Sliding stays in the generator.** "We will keep sliding and it will earn its keep making isotropic layers when we
+    extrude complex bodies". Columns that slide along the field's levels, under a cap on their tilt
+    (`python/meshgen/slide.py`), are part of B2, as a control the caller sets.
 
 ## Proposed, waiting on the user
 
@@ -465,3 +470,6 @@ Read in full or in the part cited unless marked "abstract".
   scoped to this proof, with a triangulation named as the long-term throwaway mesh; the exit column's
   upstream lean recorded as wanted, and the far surface defined as its control; and four scouting numbers
   corrected. The sphere's present meshes may be published. Eight lesser findings are deferred.
+- 2026-12-26. Stage A closed: the user gave gate A's go, and decided that sliding stays (decisions 15 and 16). A2 and A3
+  used a private mesh and are reported outside this repository; what of their results may be stated here is the
+  user's to say. The next step's kickoff is `docs/NEXT-b0-ground.md`.
