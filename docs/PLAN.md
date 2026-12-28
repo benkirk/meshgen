@@ -1,6 +1,6 @@
 # The plan: layers extruded along the lines of a field
 
-Status: **stage A, the proof in Python, is done; of stage B, the generator, step B0 is done and B1 is next**
+Status: **stage A, the proof in Python, is done; of stage B, the generator, steps B0 and B1 are done and B2 is next**
 (2026-12-28). The decisions listed under "Decisions on
 record" are the user's. Everything else is proposed.
 
@@ -500,3 +500,9 @@ Read in full or in the part cited unless marked "abstract".
   clean clone by the README's commands. fins2 opened a QUAD4 and a QUAD9 annulus and a HEX8 piece of a spherical shell,
   counted their nodes, cells and every side set as written, and took one step on each. The flow answer was not judged. The
   axis rule is not in the general fault check: it belongs to B2.
+- 2026-12-28. B1 done: the field by bilinear and biquadratic elements, its direction at the nodes, and linear panels, against
+  A1's exact cases (`experiments/b1-field/REPORT.md`). The user accepted the bars before any code was written. All are met but
+  two, both on biquadratic elements: the conjugate's drift on the circles falls at order 2.30 from 48 to 96 columns, where the
+  bar is 2.7, and at the 25 degree tip on the coarsest mesh the direction is off by 0.55 degrees against bilinear's 0.48. The
+  report gives the cause of each. The user's suggestion of a consistent projection of the residual was measured at the wall: no
+  gain for the field's strength, and a candidate for the conjugate function there, which sliding uses in B2.

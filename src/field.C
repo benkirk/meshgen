@@ -1,0 +1,236 @@
+#include "field.h"
+
+#include "faults.h"
+
+#include "libmesh/boundary_info.h"
+#include "libmesh/dense_matrix.h"
+#include "libmesh/dense_vector.h"
+#include "libmesh/dof_map.h"
+#include "libmesh/elem.h"
+#include "libmesh/enum_preconditioner_type.h"
+#include "libmesh/enum_solver_type.h"
+#include "libmesh/equation_systems.h"
+#include "libmesh/fe.h"
+#include "libmesh/linear_implicit_system.h"
+#include "libmesh/linear_solver.h"
+#include "libmesh/mesh_base.h"
+#include "libmesh/node.h"
+#include "libmesh/numeric_vector.h"
+#include "libmesh/quadrature_gauss.h"
+#include "libmesh/sparse_matrix.h"
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <stdexcept>
+#include <string>
+
+namespace meshgen
+{
+
+using libMesh::dof_id_type;
+using libMesh::Point;
+using libMesh::Real;
+using libMesh::RealGradient;
+
+namespace
+{
+
+/// The nodes whose value is given, with it. Two side sets that meet must agree there.
+std::map<dof_id_type, Real> given_nodes(const libMesh::MeshBase & mesh,
+                                        const std::map<libMesh::boundary_id_type, SideValue> & values)
+{
+  std::map<dof_id_type, Real> given;
+  std::map<libMesh::boundary_id_type, bool> seen;
+  for (const auto & [cell, side, set] : mesh.get_boundary_info().build_side_list())
+    {
+      const auto value = values.find(set);
+      if (value == values.end())
+        continue;
+      seen[set] = true;
+      const auto & e = mesh.elem_ref(cell);
+      for (const auto n : e.nodes_on_side(side))
+        {
+          const Real v = value->second(e.point(n));
+          const auto [at, is_new] = given.emplace(e.node_id(n), v);
+          if (!is_new && !(std::abs(at->second - v) <= 1e-12 * std::max(Real(1), std::abs(v))))
+            throw std::invalid_argument("node " + std::to_string(e.node_id(n)) + " is given two values");
+        }
+    }
+  for (const auto & [set, value] : values)
+    if (!seen[set])
+      throw std::invalid_argument("the mesh has no side set " + std::to_string(set));
+  if (given.empty())
+    throw std::invalid_argument("a field needs its value on at least one side set");
+  return given;
+}
+
+/// The slope at place `at` of the polynomial through values at 0, 1, 2 ... n - 1, for n = 3 or 5: its weights.
+std::array<Real, 5> slope_weights(unsigned int n, unsigned int at)
+{
+  static constexpr Real three[2][3] = {{-1.5, 2, -0.5}, {-0.5, 0, 0.5}};
+  static constexpr Real five[3][5] = {{-25. / 12, 4, -3, 4. / 3, -0.25},
+                                      {-0.25, -5. / 6, 1.5, -0.5, 1. / 12},
+                                      {1. / 12, -2. / 3, 0, 2. / 3, -1. / 12}};
+  const bool back = at > n / 2; // the rest are these from the other end, with their signs changed
+  const unsigned int row = back ? n - 1 - at : at;
+  std::array<Real, 5> w{};
+  for (unsigned int k = 0; k < n; ++k)
+    {
+      const unsigned int c = back ? n - 1 - k : k;
+      w[k] = (back ? -1 : 1) * (n == 3 ? three[row][c] : five[row][c]);
+    }
+  return w;
+}
+
+/// d/di of f, at i, over n places; f may be asked for places from `low` to `high`, both included.
+template <class F>
+auto slope(const F & f, int i, int low, int high, int n)
+{
+  const int start = std::clamp(i - n / 2, low, high - n + 1);
+  const auto w = slope_weights(n, i - start);
+  auto sum = f(start) * w[0];
+  for (int k = 1; k < n; ++k)
+    sum += f(start + k) * w[k];
+  return sum;
+}
+
+} // namespace
+
+std::vector<Real> solve_laplace(libMesh::MeshBase & mesh, const std::map<libMesh::boundary_id_type, SideValue> & values)
+{
+  if (mesh.n_processors() != 1)
+    throw std::runtime_error("the field is solved on one rank");
+  if (!mesh.is_prepared())
+    throw std::invalid_argument("the mesh to solve on is not prepared for use");
+  for (const auto * cell : mesh.element_ptr_range())
+    if (cell->type() != (*mesh.elements_begin())->type())
+      throw std::invalid_argument("the mesh to solve on has cells of more than one type");
+    else if (!(scaled_jacobian(*cell) > 0))
+      throw std::invalid_argument("cell " + std::to_string(cell->id()) + " is flat or turned over");
+  const auto given = given_nodes(mesh, values);
+
+  libMesh::EquationSystems systems(mesh);
+  auto & system = systems.add_system<libMesh::LinearImplicitSystem>("field");
+  const bool quadratic = (*mesh.elements_begin())->default_order() == libMesh::SECOND;
+  const unsigned int v = system.add_variable("phi", quadratic ? libMesh::SECOND : libMesh::FIRST, libMesh::LAGRANGE);
+  systems.init();
+  const auto dof = [&](const libMesh::Node & node) { return node.dof_number(system.number(), v, 0); };
+
+  const auto type = system.variable_type(v);
+  const unsigned int dim = mesh.mesh_dimension();
+  const auto fe = libMesh::FEBase::build(dim, type);
+  libMesh::QGauss points(dim, type.default_quadrature_order());
+  fe->attach_quadrature_rule(&points);
+  const auto & weight = fe->get_JxW();
+  const auto & grad = fe->get_dphi();
+  libMesh::DenseMatrix<Real> K;
+  libMesh::DenseVector<Real> F;
+  for (const auto * cell : mesh.active_local_element_ptr_range())
+    {
+      fe->reinit(cell);
+      const unsigned int n = cell->n_nodes();
+      std::vector<dof_id_type> dofs;
+      for (const auto & node : cell->node_ref_range())
+        dofs.push_back(dof(node));
+      K.resize(n, n);
+      F.resize(n);
+      for (unsigned int q = 0; q < points.n_points(); ++q)
+        for (unsigned int a = 0; a < n; ++a)
+          for (unsigned int b = 0; b < n; ++b)
+            K(a, b) += weight[q] * (grad[a][q] * grad[b][q]);
+      // a node whose value is given: known to the others, and an equation of its own
+      for (unsigned int b = 0; b < n; ++b)
+        if (const auto at = given.find(cell->node_id(b)); at != given.end())
+          {
+            const Real size = K(b, b);
+            for (unsigned int a = 0; a < n; ++a)
+              {
+                F(a) -= K(a, b) * at->second;
+                K(a, b) = K(b, a) = 0;
+              }
+            K(b, b) = size;
+            F(b) = size * at->second;
+          }
+      system.matrix->add_matrix(K, dofs);
+      system.rhs->add_vector(F, dofs);
+    }
+  system.matrix->close();
+  system.rhs->close();
+
+  // a factorisation, and a step or two of GMRES that takes out its round-off
+  auto & solver = *system.get_linear_solver();
+  solver.set_solver_type(libMesh::GMRES);
+  solver.set_preconditioner_type(libMesh::LU_PRECOND);
+  solver.solve(*system.matrix, *system.solution, *system.rhs, 1e-13, 50);
+  if (solver.get_converged_reason() < 0)
+    throw std::runtime_error("the field's linear system was not solved");
+  system.solution->close();
+
+  std::vector<Real> phi(mesh.max_node_id());
+  for (const auto * node : mesh.node_ptr_range())
+    phi[node->id()] = (*system.solution)(dof(*node));
+  for (const auto & [node, value] : given)
+    phi[node] = value;
+  return phi;
+}
+
+std::vector<Real> solve_field(libMesh::MeshBase & mesh)
+{
+  return solve_laplace(mesh, {{wall_side, [](const Point &) { return 0; }}, {outer_side, [](const Point &) { return 1; }}});
+}
+
+std::vector<RealGradient> nodal_gradient(const libMesh::MeshBase & mesh, const Columns & columns,
+                                         const std::vector<Real> & phi, Beyond first, Beyond last)
+{
+  const int across = columns.across, up = columns.up;
+  const int n = (*mesh.elements_begin())->type() == libMesh::QUAD9 ? 5 : 3, reach = n / 2;
+  if (mesh.mesh_dimension() != 2 || mesh.n_nodes() != dof_id_type(across) * up || phi.size() != mesh.n_nodes())
+    throw std::invalid_argument("the field, the mesh and its columns do not match");
+  if (across < n || up < n)
+    throw std::invalid_argument("too few columns or layers to take a gradient");
+  if (columns.closed && (first != Beyond::nothing || last != Beyond::nothing))
+    throw std::invalid_argument("a closed mesh has no first or last column");
+
+  // the node's place, and the field there, at any i: beyond an end, those of the image
+  const auto place = [&](int i, int j) -> const Point & { return mesh.point(columns.node(i, j)); };
+  const auto mirror = [&](int i) { return i < 0 ? -i : 2 * (across - 1) - i; };
+  const auto outside = [&](int i) { return i < 0 || i >= across; };
+  const auto point = [&](int i, int j) -> Point {
+    if (columns.closed)
+      return place((i + across) % across, j);
+    if (!outside(i))
+      return place(i, j);
+    const int end = i < 0 ? 0 : across - 1;
+    const Point & foot = place(end, 0);
+    const Point along = (place(end, up - 1) - foot).unit(), from = place(mirror(i), j) - foot;
+    return foot + along * (2 * (from * along)) - from;
+  };
+  const auto value = [&](int i, int j) -> Real {
+    const auto at = [&](int k) { return phi[columns.node(k, j)]; };
+    if (columns.closed)
+      return at((i + across) % across);
+    if (!outside(i))
+      return at(i);
+    const bool even = (i < 0 ? first : last) == Beyond::mirrored;
+    return even ? at(mirror(i)) : 2 * at(i < 0 ? 0 : across - 1) - at(mirror(i));
+  };
+  const int low = columns.closed || first != Beyond::nothing ? -reach : 0,
+            high = across - 1 + (columns.closed || last != Beyond::nothing ? reach : 0);
+
+  std::vector<RealGradient> gradient(mesh.n_nodes());
+  for (int j = 0; j < up; ++j)
+    for (int i = 0; i < across; ++i)
+      {
+        const Point a = slope([&](int k) { return point(k, j); }, i, low, high, n),
+                    b = slope([&](int k) { return point(i, k); }, j, 0, up - 1, n);
+        const Real pa = slope([&](int k) { return value(k, j); }, i, low, high, n),
+                   pb = slope([&](int k) { return value(i, k); }, j, 0, up - 1, n);
+        const Real det = a(0) * b(1) - a(1) * b(0);
+        gradient[columns.node(i, j)] =
+            RealGradient((pa * b(1) - pb * a(1)) / det, (pb * a(0) - pa * b(0)) / det);
+      }
+  return gradient;
+}
+
+} // namespace meshgen

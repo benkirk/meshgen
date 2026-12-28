@@ -1,0 +1,62 @@
+// Straight columns between a body and a surface around it: the throwaway mesh on which the field is solved, and the
+// numbering that every layered mesh in the plane shares.
+//
+// Nodes are numbered along the wall first, then up: node (i, j) is the i-th from the wall's start, on layer j; layer 0
+// is the wall. (Along the wall, away from it) is right-handed, so an outline is given clockwise about the body.
+
+#ifndef MESHGEN_COLUMNS_H
+#define MESHGEN_COLUMNS_H
+
+#include "libmesh/enum_elem_type.h"
+#include "libmesh/id_types.h"
+#include "libmesh/libmesh_common.h"
+#include "libmesh/point.h"
+
+#include <vector>
+
+namespace libMesh
+{
+class MeshBase;
+}
+
+namespace meshgen
+{
+
+/// The side sets of a layered mesh
+enum LayeredSide
+{
+  wall_side = 1,  ///< the body
+  outer_side = 2, ///< the surface around it
+  first_end = 3,  ///< then 4, and in 3D 5 and 6: the ends of a piece
+};
+
+/// How the nodes of a layered mesh in the plane are numbered. A QUAD9's middle nodes count as columns and layers too.
+struct Columns
+{
+  unsigned int across = 0; ///< nodes along the wall
+  unsigned int up = 0;     ///< nodes along a column
+  bool closed = false;     ///< whether the wall is a closed outline: the last column's neighbour is the first
+
+  libMesh::dof_id_type node(unsigned int i, unsigned int j) const { return i + libMesh::dof_id_type(across) * j; }
+};
+
+/// number + 1 values from 0 to 1 whose steps grow by one factor, the first being `first`; 0: all steps alike.
+std::vector<libMesh::Real> fractions(unsigned int number, libMesh::Real first);
+
+/// Name the side sets above: the wall, the outer side and so many ends.
+void name_sides(libMesh::MeshBase & mesh, unsigned int ends);
+
+/// Add the cells and side sets of a layered mesh whose nodes, numbered as `columns` says, are in `mesh` already, and
+/// prepare it for use. QUAD4 or QUAD9.
+void connect(libMesh::MeshBase & mesh, const Columns & columns, libMesh::ElemType type);
+
+/// Fill the empty `mesh` with straight columns from wall[i] to outer[i], a layer at each of `heights`, fractions of a
+/// column's length from 0 to 1. For QUAD9 every second point and height is a middle node: put the wall's on the true
+/// wall, not on the chord, or the second order's gain is lost.
+Columns build_columns(libMesh::MeshBase & mesh, const std::vector<libMesh::Point> & wall,
+                      const std::vector<libMesh::Point> & outer, const std::vector<libMesh::Real> & heights,
+                      libMesh::ElemType type, bool closed = false);
+
+} // namespace meshgen
+
+#endif

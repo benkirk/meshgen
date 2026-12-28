@@ -1,7 +1,10 @@
-// Layered meshes of two shapes whose geometry is known in closed form, for tests and as samples.
+// Layered meshes of two shapes whose geometry is known in closed form, for tests and as samples. Their side sets are those
+// of columns.h.
 
 #ifndef MESHGEN_ANALYTIC_H
 #define MESHGEN_ANALYTIC_H
+
+#include "columns.h"
 
 #include "libmesh/enum_elem_type.h"
 #include "libmesh/libmesh_common.h"
@@ -15,14 +18,6 @@ class MeshBase;
 
 namespace meshgen
 {
-
-/// The side sets of both shapes
-enum AnalyticSide
-{
-  wall_side = 1,  ///< the inner radius
-  outer_side = 2, ///< the outer radius
-  first_end = 3,  ///< then 4, and in 3D 5 and 6: the ends of the piece
-};
 
 struct Layers
 {

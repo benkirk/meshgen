@@ -13,7 +13,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 include(cmake/LibMesh.cmake)
 
-add_library(meshgen STATIC src/analytic.C src/faults.C src/mesh_file.C)
+add_library(meshgen STATIC src/analytic.C src/columns.C src/faults.C src/field.C src/mesh_file.C src/panels.C)
 target_include_directories(meshgen PUBLIC src)
 target_link_libraries(meshgen PUBLIC libmesh)
 target_compile_options(meshgen PUBLIC -Wall -Wextra -Wno-psabi)

@@ -4,8 +4,9 @@ A mesh generator for layered quad and hex meshes about blunt and pointed bodies 
 extruded from a body's surface mesh along the lines of a scalar field that is constant on the body: a potential,
 after Vassberg's electrostatic analogy. Such lines leave the wall along its normal and do not cross.
 
-**Status: the proof of concept's first stage, in Python, is done. The generator, in C++, has its ground: it reads, writes and
-checks meshes, and does not make them yet.** The repository is local; it is published only if the preliminary work pans out.
+**Status: the proof of concept's first stage, in Python, is done. The generator, in C++, reads, writes and checks
+meshes and solves for the field, and does not make meshes yet.** The repository is local; it is published only if the
+preliminary work pans out.
 
 ## What it is meant to do
 
@@ -28,8 +29,8 @@ It is a companion to a finite element flow solver that reads its meshes; it cont
 | `etc/` | the Python environment: its pins, the versions they resolved to, and the script that builds and activates it; and `etc/image`, the base image the C++ is built in |
 | `bin/dev` | runs a command inside that image |
 | `python/meshgen/` | code the experiments share |
-| `experiments/` | the proof of concept's scripts on analytic shapes, each with a `REPORT.md`; the first is `experiments/a1-exact-fields/` |
-| `src/` | the generator's library, in C++ on libMesh: the Exodus II reader and writer, the fault check, two analytic shapes |
+| `experiments/` | the proof of concept's scripts on analytic shapes, each with a `REPORT.md`: `experiments/a1-exact-fields/` in Python, `experiments/b1-field/` in C++ |
+| `src/` | the generator's library, in C++ on libMesh: the Exodus II reader and writer, the fault check, meshes of straight columns, the field and its gradient, linear panels, two analytic shapes |
 | `apps/` | its programs: `mesh_check` and `mesh_sample` |
 | `test/py/`, `test/cxx/` | checks that run in seconds |
 | `examples/` | sample general meshes (none yet) |

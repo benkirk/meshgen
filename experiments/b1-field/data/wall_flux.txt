@@ -1,0 +1,19 @@
+largest errors at the wall, each with its order. Strength, relative: by differences, by projection. The slope of its logarithm
+along the wall: the same two. The conjugate, from 0 to 1: by a second solve, by the running sum
+*** Warning, This code is deprecated, and likely to be removed in future library versions! ./include/libmesh/mesh_base.h, line 2001, compiled Dec 25 2026 at 04:14:01 ***
+circles   bilinear     24  9.49e-04       3.09e-03       2.75e-03       6.12e-03       5.39e-04       5.78e-04     
+circles   bilinear     48  2.15e-04  2.1  7.49e-04  2.0  6.14e-04  2.2  1.64e-03  1.9  1.34e-04  2.0  1.42e-04  2.0
+circles   bilinear     96  4.88e-05  2.1  1.82e-04  2.0  1.46e-04  2.1  4.22e-04  2.0  3.32e-05  2.0  3.46e-05  2.0
+circles   bilinear    192  1.11e-05  2.1  4.44e-05  2.0  3.51e-05  2.1  1.06e-04  2.0  8.25e-06  2.0  8.49e-06  2.0
+circles   biquadratic  24  2.58e-04       3.57e-04       1.10e-03       2.42e-03       9.72e-06       2.36e-05     
+circles   biquadratic  48  2.40e-05  3.4  3.00e-05  3.6  6.77e-05  4.0  2.62e-04  3.2  4.59e-07  4.4  1.26e-06  4.2
+circles   biquadratic  96  2.56e-06  3.2  3.08e-06  3.3  4.01e-06  4.1  1.98e-05  3.7  2.26e-08  4.3  6.79e-08  4.2
+circles   biquadratic 192  2.97e-07  3.1  3.36e-07  3.2  1.98e-07  4.3  1.38e-06  3.8  1.13e-09  4.3  3.71e-09  4.2
+ellipses  bilinear     24  2.59e-03       8.47e-03       2.01e-02       4.99e-02       2.94e-04       4.68e-05     
+ellipses  bilinear     48  6.20e-04  2.1  2.06e-03  2.0  6.93e-03  1.5  1.35e-02  1.9  7.21e-05  2.0  1.16e-05  2.0
+ellipses  bilinear     96  1.47e-04  2.1  5.06e-04  2.0  1.85e-03  1.9  3.47e-03  2.0  1.76e-05  2.0  3.10e-06  1.9
+ellipses  bilinear    192  3.52e-05  2.1  1.25e-04  2.0  4.69e-04  2.0  8.70e-04  2.0  4.33e-06  2.0  8.34e-07  1.9
+ellipses  biquadratic  24  1.06e-03       1.56e-03       1.05e-02       1.46e-02       1.32e-05       1.50e-05     
+ellipses  biquadratic  48  8.63e-05  3.6  1.28e-04  3.6  1.52e-03  2.8  1.88e-03  3.0  1.30e-06  3.4  1.18e-06  3.7
+ellipses  biquadratic  96  7.18e-06  3.6  1.01e-05  3.7  1.59e-04  3.3  1.91e-04  3.3  1.44e-07  3.2  7.68e-08  3.9
+ellipses  biquadratic 192  6.91e-07  3.4  8.86e-07  3.5  1.98e-05  3.0  2.14e-05  3.2  1.72e-08  3.1  4.87e-09  4.0

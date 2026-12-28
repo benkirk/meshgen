@@ -7,7 +7,6 @@
 
 #include <cmath>
 #include <stdexcept>
-#include <string>
 
 namespace meshgen
 {
@@ -41,16 +40,6 @@ void add_cell(libMesh::MeshBase & mesh, libMesh::ElemType type, dof_id_type id, 
     e->set_node(n, mesh.node_ptr(nodes[n]));
 }
 
-void finish(libMesh::MeshBase & mesh, unsigned int ends)
-{
-  auto & sets = mesh.get_boundary_info();
-  sets.sideset_name(wall_side) = "wall";
-  sets.sideset_name(outer_side) = "outer";
-  for (unsigned int i = 0; i < ends; ++i)
-    sets.sideset_name(first_end + i) = "end_" + std::to_string(i + 1);
-  mesh.prepare_for_use();
-}
-
 } // namespace
 
 std::vector<Real> Layers::radii() const
@@ -58,31 +47,10 @@ std::vector<Real> Layers::radii() const
   const Real depth = outer - inner;
   if (!(inner > 0) || !(depth > 0) || number < 1 || !(first >= 0) || !(first < depth || number == 1))
     throw std::invalid_argument("layers: 0 < inner < outer, one layer or more, a first cell lower than the depth");
-  std::vector<Real> r{inner};
-  if (first == 0 || number == 1)
-    {
-      for (unsigned int j = 1; j < number; ++j)
-        r.push_back(inner + depth * j / number);
-    }
-  else
-    {
-      // the factor g for which first (1 + g + ... + g^(number - 1)) is the depth, by bisection: the sum grows with g
-      const auto sum = [&](Real g) {
-        Real s = 0;
-        for (unsigned int j = 0; j < number; ++j)
-          s = s * g + first;
-        return s;
-      };
-      Real low = 0, high = 1;
-      while (sum(high) < depth)
-        high *= 2;
-      for (int k = 0; k < 200; ++k)
-        (sum((low + high) / 2) < depth ? low : high) = (low + high) / 2;
-      Real h = first, up = 0;
-      for (unsigned int j = 1; j < number; ++j, h *= low)
-        r.push_back(inner + (up += h));
-    }
-  r.push_back(outer);
+  auto r = fractions(number, number == 1 ? 0 : first / depth);
+  for (auto & x : r)
+    x = inner + depth * x;
+  r.back() = outer;
   return r;
 }
 
@@ -94,38 +62,18 @@ void build_annulus(libMesh::MeshBase & mesh, const Layers & layers, unsigned int
   const auto r = layers.radii();
   const unsigned int p = type == libMesh::QUAD9 ? 2 : 1, ni = p * columns, nj = p * layers.number;
   // i goes with the clock, from the y axis to the x axis, so that (along the arc, outward) is right-handed
-  const auto node = [&](unsigned int i, unsigned int j) -> dof_id_type { return i + j * (ni + 1); };
+  const Columns columns_of{ni + 1, nj + 1};
   for (unsigned int j = 0; j <= nj; ++j)
     {
       const Real radius = j % p ? (r[j / p] + r[j / p + 1]) / 2 : r[j / p];
       for (unsigned int i = 0; i <= ni; ++i)
         {
           const Real a = pi / 2 * i / ni;
-          mesh.add_point(Point(i == 0 ? 0 : radius * std::sin(a), i == ni ? 0 : radius * std::cos(a)), node(i, j));
+          mesh.add_point(Point(i == 0 ? 0 : radius * std::sin(a), i == ni ? 0 : radius * std::cos(a)),
+                         columns_of.node(i, j));
         }
     }
-  auto & sets = mesh.get_boundary_info();
-  for (unsigned int j = 0; j < layers.number; ++j)
-    for (unsigned int i = 0; i < columns; ++i)
-      {
-        const auto n = [&](unsigned int a, unsigned int b) { return node(p * i + a, p * j + b); };
-        const dof_id_type id = i + j * columns;
-        if (p == 1)
-          add_cell(mesh, type, id, {n(0, 0), n(1, 0), n(1, 1), n(0, 1)});
-        else
-          add_cell(mesh, type, id,
-                   {n(0, 0), n(2, 0), n(2, 2), n(0, 2), n(1, 0), n(2, 1), n(1, 2), n(0, 1), n(1, 1)});
-        const auto * e = mesh.elem_ptr(id);
-        if (j == 0)
-          sets.add_side(e, 0, wall_side);
-        if (j + 1 == layers.number)
-          sets.add_side(e, 2, outer_side);
-        if (i == 0)
-          sets.add_side(e, 3, first_end);
-        if (i + 1 == columns)
-          sets.add_side(e, 1, first_end + 1);
-      }
-  finish(mesh, 2);
+  connect(mesh, columns_of, type);
 }
 
 void build_shell(libMesh::MeshBase & mesh, const Layers & layers, unsigned int columns)
@@ -167,7 +115,8 @@ void build_shell(libMesh::MeshBase & mesh, const Layers & layers, unsigned int c
           if (j + 1 == columns)
             sets.add_side(e, 3, first_end + 3);
         }
-  finish(mesh, 4);
+  name_sides(mesh, 4);
+  mesh.prepare_for_use();
 }
 
 } // namespace meshgen
