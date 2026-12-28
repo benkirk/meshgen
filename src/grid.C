@@ -1,0 +1,100 @@
+#include "grid.h"
+
+#include "columns.h"
+
+#include "libmesh/mesh_base.h"
+
+#include <algorithm>
+#include <cmath>
+#include <stdexcept>
+
+namespace meshgen
+{
+
+using libMesh::Real;
+
+namespace
+{
+
+constexpr Real degrees = 180 / 3.14159265358979323846;
+
+Real ratio(Real a, Real b) { return std::max(a / b, b / a); }
+
+} // namespace
+
+Grid Grid::every(unsigned int n) const
+{
+  const unsigned int steps = closed ? across : across - 1;
+  if (n < 1 || steps % n || (up - 1) % n)
+    throw std::invalid_argument("the mesh has no coarser one of every so many columns and layers");
+  Grid g;
+  g.across = steps / n + (closed ? 0 : 1), g.up = (up - 1) / n + 1, g.closed = closed;
+  for (unsigned int j = 0; j < g.up; ++j)
+    for (unsigned int i = 0; i < g.across; ++i)
+      g.points.push_back(at(n * i, n * j));
+  return g;
+}
+
+void Grid::fill(libMesh::MeshBase & mesh, libMesh::ElemType type) const
+{
+  if (mesh.n_nodes() != 0)
+    throw std::invalid_argument("the mesh to build into is not empty");
+  mesh.allow_renumbering(false);
+  mesh.set_mesh_dimension(2);
+  mesh.set_spatial_dimension(2);
+  for (std::size_t n = 0; n < points.size(); ++n)
+    mesh.add_point(libMesh::Point(points[n].real(), points[n].imag()), n);
+  connect(mesh, Columns{across, up, closed}, type);
+}
+
+GridMeasures measure(const Grid & g)
+{
+  GridMeasures m;
+  const int n = g.across, nj = g.up;
+  const auto p = [&](int i, int j) { return g.at(g.closed ? (i + n) % n : i, j); };
+  const int cells = g.closed ? n : n - 1;
+  for (int i = 0; i < cells; ++i)
+    for (int j = 0; j + 1 < nj; ++j)
+      {
+        const Complex q[4] = {p(i, j), p(i + 1, j), p(i + 1, j + 1), p(i, j + 1)};
+        for (int k = 0; k < 4; ++k)
+          {
+            const Complex a = q[(k + 1) % 4] - q[k], b = q[(k + 3) % 4] - q[k];
+            m.scaled_jacobian = std::min(m.scaled_jacobian, cross(a, b) / std::abs(a) / std::abs(b));
+          }
+      }
+  for (int i = 0; i < n; ++i)
+    for (int j = 1; j + 1 < nj; ++j)
+      m.growth = std::max(m.growth, ratio(std::abs(p(i, j + 1) - p(i, j)), std::abs(p(i, j) - p(i, j - 1))));
+  for (int i = 0; i < cells; ++i)
+    m.first_cells = std::max(m.first_cells, ratio(std::abs(p(i, 1) - p(i, 0)), std::abs(p(i + 1, 1) - p(i + 1, 0))));
+  const int low = g.closed ? 0 : 1, high = g.closed ? n : n - 1; // columns with a neighbour on both sides
+  const auto turn = [&](int i, int j) { return std::arg((p(i + 1, j) - p(i, j)) / (p(i, j) - p(i - 1, j))) * degrees; };
+  for (int j = 0; j < nj; ++j)
+    for (int i = low; i < high; ++i)
+      {
+        const Complex along = p(i + 1, j) - p(i - 1, j), rise = p(i, std::min(j + 1, nj - 1)) - p(i, std::max(j - 1, 0));
+        m.skew = std::max(m.skew, std::abs(std::atan2(dot(along, rise), cross(along, rise))) * degrees);
+        if (i + 1 < high || g.closed)
+          m.turn_jump = std::max(m.turn_jump, std::abs(turn(i + 1, j) - turn(i, j)));
+      }
+  return m;
+}
+
+Real axis_angle(const Grid & g, bool last)
+{
+  if (g.closed || g.across < 3)
+    throw std::invalid_argument("the axis rule is for a mesh whose first or last column is on y = 0");
+  Real worst = 0;
+  for (unsigned int j = 0; j < g.up; ++j)
+    {
+      const auto p = [&](unsigned int k) { return g.at(last ? g.across - 1 - k : k, j); };
+      if (std::abs(p(0).imag()) > 1e-9 * std::abs(p(2) - p(0)))
+        throw std::invalid_argument("the axis rule is for a mesh whose first or last column is on y = 0");
+      const Real y1 = p(1).imag(), y2 = p(2).imag(), s1 = (p(1) - p(0)).real() / y1, s2 = (p(2) - p(0)).real() / y2;
+      worst = std::max(worst, std::abs(std::atan((s1 * y2 - s2 * y1) / (y2 - y1))) * degrees);
+    }
+  return worst;
+}
+
+} // namespace meshgen

@@ -4,8 +4,8 @@ A mesh generator for layered quad and hex meshes about blunt and pointed bodies 
 extruded from a body's surface mesh along the lines of a scalar field that is constant on the body: a potential,
 after Vassberg's electrostatic analogy. Such lines leave the wall along its normal and do not cross.
 
-**Status: the proof of concept's first stage, in Python, is done. The generator, in C++, reads, writes and checks
-meshes and solves for the field, and does not make meshes yet.** The repository is local; it is published only if the
+**Status: the proof of concept's first stage, in Python, is done. The generator, in C++, makes 2D meshes: nested levels of
+quads from a wall's outline. No solver has run on them yet.** The repository is local; it is published only if the
 preliminary work pans out.
 
 ## What it is meant to do
@@ -29,8 +29,8 @@ It is a companion to a finite element flow solver that reads its meshes; it cont
 | `etc/` | the Python environment: its pins, the versions they resolved to, and the script that builds and activates it; and `etc/image`, the base image the C++ is built in |
 | `bin/dev` | runs a command inside that image |
 | `python/meshgen/` | code the experiments share |
-| `experiments/` | the proof of concept's scripts on analytic shapes, each with a `REPORT.md`: `experiments/a1-exact-fields/` in Python, `experiments/b1-field/` in C++ |
-| `src/` | the generator's library, in C++ on libMesh: the Exodus II reader and writer, the fault check, meshes of straight columns, the field and its gradient, linear panels, two analytic shapes |
+| `experiments/` | the proof of concept's scripts on analytic shapes, each with a `REPORT.md`: `experiments/a1-exact-fields/` in Python, `experiments/b1-field/` and `experiments/b2-generator/` in C++ |
+| `src/` | the generator's library, in C++ on libMesh: the Exodus II reader and writer, the fault check, meshes of straight columns, the field and its gradient, linear panels, two analytic shapes; outlines, spacing laws, lines, sliding, and the generator that puts them together (`src/generator.h`) |
 | `apps/` | its programs: `mesh_check` and `mesh_sample` |
 | `test/py/`, `test/cxx/` | checks that run in seconds |
 | `examples/` | sample general meshes (none yet) |
@@ -50,11 +50,12 @@ Without the image, a libMesh 1.9 with Exodus should do, though that has not been
 installed and drop `bin/dev`.
 
 ```sh
-bin/dev build/mesh_sample annulus4 build/annulus.e    # or annulus9, shell8: a QUAD4, QUAD9 or HEX8 mesh
+bin/dev build/mesh_sample annulus4 build/annulus.e    # or annulus9, shell8, cone4, cone9
 bin/dev build/mesh_check build/annulus.e              # what a mesh holds, and what is wrong with it
 ```
 
-`mesh_check` looks for cells turned over or flat, boundary sides not in exactly one side set, inner sides in one, sides of more
+`cone4` and `cone9`, a double cone's meridian in QUAD4 or QUAD9, come from the generator; `apps/mesh_sample.C` shows how it is
+called. `mesh_check` looks for cells turned over or flat, boundary sides not in exactly one side set, inner sides in one, sides of more
 than two cells, two nodes at one place, and nodes of no cell. What its Jacobian test proves, and does not, is in `src/faults.h`.
 The files are netCDF-4, which SciPy's reader does not open.
 

@@ -1,6 +1,6 @@
 # The plan: layers extruded along the lines of a field
 
-Status: **stage A, the proof in Python, is done; of stage B, the generator, steps B0 and B1 are done and B2 is next**
+Status: **stage A, the proof in Python, is done; of stage B, the generator, steps B0 to B2 are done and B3 is next**
 (2026-12-28). The decisions listed under "Decisions on
 record" are the user's. Everything else is proposed.
 
@@ -123,6 +123,10 @@ All are the user's, 2026-12-26 unless dated otherwise. Quotation marks hold the 
     (`python/meshgen/slide.py`), are part of B2, as a control the caller sets.
 
 17. **The license is MIT.** "License is MIT" (2026-12-28).
+18. **Layers are spaced to two targets, the wall and a shock,** and the first cell may come from a cell Reynolds number: "I think
+    the cylinder wall spacing was adapted to give a specified cell Reynolds number at the wall. Which poses an interesting
+    capability question, refining to a shock and target wall spacing". Asked whether that law is part of B2, with the bars: "Yes"
+    (2026-12-28).
 
 ## Proposed, waiting on the user
 
@@ -506,3 +510,11 @@ Read in full or in the part cited unless marked "abstract".
   bar is 2.7, and at the 25 degree tip on the coarsest mesh the direction is off by 0.55 degrees against bilinear's 0.48. The
   report gives the cause of each. The user's suggestion of a consistent projection of the residual was measured at the wall: no
   gain for the field's strength, and a candidate for the conjugate function there, which sliding uses in B2.
+- 2026-12-28. B2 done: the generator (`experiments/b2-generator/REPORT.md`). The user accepted the bars before it was built, and with
+  them a law of spacing to two targets (decision 18). All are met. Added to the step's text: the outer boundary may also be a
+  curve that is given, which the cylinder needed; and where the outer boundary has a corner pointing at the body, the field is
+  1 on a rounded surface just beyond it. The cylinder's exit column leans up to 49 degrees, so its mesh
+  covers 83% of today's area; shown the columns, the user said "Cylinder's new exit looks beautiful by the way". Its effect on a flow
+  solution is not measured. Sliding evens each side of a corner apart, so the gap jumps across the corner's
+  column, by 1.3 times at a cap of 20 degrees; it is left so for now, to be looked at again in B3 ("Yes on both", to that and to the
+  commit). The user also asked, "Let's visualize some issues when helpful in case of brainstorming".

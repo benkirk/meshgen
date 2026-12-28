@@ -40,10 +40,12 @@ enum class Beyond
 };
 
 /// The gradient at the nodes, by node number: of a field `phi` on a mesh numbered by `columns`. Differences over three
-/// nodes for QUAD4 and five for QUAD9, whose errors are of the second and fourth order in the spacing.
+/// nodes for QUAD4 and five for QUAD9, whose errors are of the second and fourth order in the spacing. None is taken across a
+/// column listed in `breaks`, where the wall or the columns' spacing is not smooth; there the two sides' values are averaged.
 std::vector<libMesh::RealGradient> nodal_gradient(const libMesh::MeshBase & mesh, const Columns & columns,
                                                   const std::vector<libMesh::Real> & phi,
-                                                  Beyond first = Beyond::nothing, Beyond last = Beyond::nothing);
+                                                  Beyond first = Beyond::nothing, Beyond last = Beyond::nothing,
+                                                  const std::vector<unsigned int> & breaks = {});
 
 } // namespace meshgen
 

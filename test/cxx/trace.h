@@ -1,5 +1,5 @@
 // A tracer for the tests alone: lines of a nodal field from every wall node of a layered mesh to its last layer, in index
-// space, layer by layer. The generator's own is step B2's.
+// space, layer by layer. Kept apart from the generator's own, src/lines.h, as a check that shares nothing with it.
 
 #ifndef MESHGEN_TEST_TRACE_H
 #define MESHGEN_TEST_TRACE_H

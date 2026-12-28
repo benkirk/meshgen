@@ -5,6 +5,7 @@
 
 #include "libmesh/libmesh.h"
 
+#include <algorithm>
 #include <exception>
 #include <functional>
 #include <iostream>
@@ -40,11 +41,15 @@ bool refuses(const F & f, const std::string & part)
 
 using Test = std::pair<const char *, std::function<void(const libMesh::Parallel::Communicator &)>>;
 
+/// All the tests, or those named on the command line.
 inline int run_tests(int argc, char ** argv, const std::vector<Test> & tests)
 {
   libMesh::LibMeshInit init(argc, argv);
+  const std::vector<std::string> only(argv + 1, argv + argc);
   for (const auto & [name, test] : tests)
     {
+      if (!only.empty() && std::find(only.begin(), only.end(), name) == only.end())
+        continue;
       std::cout << name << std::endl;
       try
         {

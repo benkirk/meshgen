@@ -1,0 +1,28 @@
+outlines
+curves through points
+  a circle by a spline, half : off by 2.98e-06, 1.84e-07, 1.15e-08 at 24, 48, 96 points; orders 4.02, 4.01
+  a circle by a spline, whole: off by 1.24e-05, 7.68e-07, 4.78e-08 at 24, 48, 96 points; orders 4.02, 4.00
+the curve at a distance
+  circle          at 0.4: off by 2.8e-16
+  half a stadium  at 2.0: off by 1.3e-15
+  double cone     at 0.1: off by 1.3e-15
+  double cone     at 0.8: off by 1.2e-15
+the tracer on exact fields
+  circles    tolerance 1e-05: off by 3.7e-06, length by 8.6e-07, 2 points
+  circles    tolerance 1e-07: off by 1.1e-08, length by 4.0e-09, 5 points
+  circles    tolerance 1e-09: off by 8.8e-11, length by 1.8e-11, 11 points
+  ellipses   tolerance 1e-05: off by 1.3e-05, length by 1.7e-06, 4 points
+  ellipses   tolerance 1e-07: off by 1.0e-08, length by 1.4e-09, 9 points
+  ellipses   tolerance 1e-09: off by 3.7e-11, length by 5.1e-12, 23 points
+leaving a wall
+  from 0.13 of the wall: off by 5.9e-06 to 1.5e-09, orders 3.98 4.00; angle orders 2.97 2.99
+  from 0.35 of the wall: off by 9.1e-08 to 1.4e-11, orders 4.17 4.44; angle orders 3.12 3.25
+  from 0.70 of the wall: off by 2.1e-07 to 5.2e-11, orders 3.99 4.00; angle orders 3.00 2.99
+leaving a corner
+a trace that is lost
+sliding at a corner
+  field lines: widest gap over narrowest 301, 475, 622 at heights 1, 10, 100
+  cap 1e-07: largest tilt 0.000; ratio 301, 475.3, 622.09; most moved, of its distance from the corner, 1.5e-09
+  cap 10: largest tilt 10.000; ratio 258, 26.9, 2.07; most moved, of its distance from the corner, 1.4e-01
+  cap 20: largest tilt 20.000; ratio 224, 12.8, 1.74; most moved, of its distance from the corner, 2.6e-01
+130546 checks, 0 failed

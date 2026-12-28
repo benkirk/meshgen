@@ -1,0 +1,69 @@
+concentric circles
+  whole nodes even  : off the polar mesh by 6.3e-12
+  whole nodes uneven: off the polar mesh by 1.1e-11
+  half  nodes even  : off the polar mesh by 4.0e-13
+  half  nodes uneven: off the polar mesh by 6.9e-13
+smooth shapes
+  field columns                                  24        48        96       192
+  off-centre circles           nodes off  9.21e-06  5.48e-07  3.47e-08  2.00e-09   orders  4.07  3.98  4.12
+  confocal ellipses            nodes off  3.64e-04  2.35e-05  1.62e-06  1.06e-07   orders  3.96  3.86  3.93
+  ellipses, to the level 0.5   nodes off  1.26e-04  1.08e-05  7.38e-07  4.87e-08   orders  3.53  3.88  3.92
+  the outer nodes off the ellipse of that level: 2.6e-07
+  the direction off by 8.0e-06 degrees in the cells beside the axis, 4.6e-05 in the next nine
+  the conjugate function on the wall off by 6.4e-07 of its whole range
+the axis rule
+  columns on the half body    nose    exact lines    rear    exact lines (degrees; the solver's limit 0.1)
+            24              0.09948      0.09948    0.19663      0.19663
+            48              0.01225      0.01225    0.02412      0.02412
+            96              0.00153      0.00153    0.00300      0.00300
+the exit column
+  far surface   height   lean    A1's panels   (radii, degrees)
+       0.5       0.25    4.626      4.648
+       2.0       0.50   12.438     12.450
+       2.0       1.00   14.081     14.090
+       5.0       1.00   21.365     21.370
+       5.0       2.00   24.717     24.720
+corners
+  field columns 192: 253 nodes on the wall, smallest scaled Jacobian 0.423, skew 42.7 degrees
+  corner  side   h/ds   off square, exact       next line, exact (of its spacing at the wall)   bisector
+    150  down      10     24.27    24.27       0.5234     0.5233                      2.0e-05
+    150  down     100     35.58    35.40       0.3294     0.3316                      3.4e-04
+    150    up      10     24.27    24.27       0.5234     0.5233                      1.9e-05
+    150    up     100     35.57    35.40       0.3295     0.3316                      3.4e-04
+    235  down      10    -15.10   -15.11       2.2119     2.2117                      5.9e-04
+    235  down     100     -9.13    -9.13       3.8301     3.8308                      6.0e-03
+    235    up      10    -15.11   -15.11       2.2119     2.2117                      6.0e-04
+    235    up     100     -9.12    -9.13       3.8367     3.8308                      6.0e-03
+  field columns 384: 253 nodes on the wall, smallest scaled Jacobian 0.423, skew 43.7 degrees
+  corner  side   h/ds   off square, exact       next line, exact (of its spacing at the wall)   bisector
+    150  down      10     24.27    24.27       0.5233     0.5233                      2.2e-05
+    150  down     100     35.59    35.40       0.3293     0.3316                      3.3e-04
+    150    up      10     24.27    24.27       0.5233     0.5233                      2.1e-05
+    150    up     100     35.58    35.40       0.3294     0.3316                      3.3e-04
+    235  down      10    -15.10   -15.11       2.2119     2.2117                      8.5e-04
+    235  down     100     -9.14    -9.13       3.8277     3.8308                      7.5e-03
+    235    up      10    -15.11   -15.11       2.2120     2.2117                      8.6e-04
+    235    up     100     -9.12    -9.13       3.8393     3.8308                      7.4e-03
+the corner's own line
+  a square's corner lines off its diagonals, the whole way: 3.3e-12; a double cone's off the bisectors, near them: 1.7e-16
+a mirrored outline
+  a mirrored outline gives the mirrored mesh to 7.1e-12
+sliding
+  cap   largest tilt   smallest scaled Jacobian   skew   widest gap over narrowest at 0.1, 0.3, 0.7 up   across the corner
+  none                                    0.423   41.7                505     1314     4412
+   10         10.00                      0.423   31.2              100.4     59.8     58.7           1.01
+   20         20.00                      0.423   32.1               53.5     27.5     22.2           1.30
+   30         30.00                      0.423   40.9               34.5     15.9      9.5           1.95
+targets
+  cell Reynolds number off by 3.5e-08; 21 of 25 columns cross the shock, the largest cell there 0.999 of the size asked
+  the last cell changes by at most 9.2e-05 more than the shock's distance has it
+the cylinder
+  made in 1.0 s, 160801 nodes on the finest
+  level   scaled Jacobian       largest nose cell      nose layers' angle   turn jump        growth           first cells' ratio   skew
+   -1    0.984 (0.861)     1.37e-03 (1.91e-03)         0.0746         4.11 (2.25)    1.210 (1.191)   1.2239 (1.2077)        8.2
+    0    0.987 (0.862)     6.85e-04 (9.57e-04)         0.0396         2.83 (1.53)    1.100 (1.091)   1.1068 (1.0995)        8.3
+    1    0.988 (0.861)     3.43e-04 (4.79e-04)         0.0208         1.39 (0.61)    1.049 (1.047)   1.0521 (1.0487)        8.4
+    2    0.989 (0.861)     1.71e-04 (2.39e-04)         0.0101         0.45 (0.28)    1.024 (1.024)   1.0257 (1.0241)        8.4
+  the exit column leans upstream by up to 49.3 degrees; columns end up to 7.5 columns of level 0 from the existing ones
+refusals
+1248 checks, 0 failed

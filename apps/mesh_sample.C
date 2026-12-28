@@ -1,23 +1,45 @@
-// mesh_sample SHAPE FILE [columns layers first]: write a mesh of an analytic shape, between radii 1 and 2.
-// SHAPE: annulus4 (QUAD4), annulus9 (QUAD9) or shell8 (HEX8). first: the first cell's height, 0 for even layers.
+// mesh_sample SHAPE FILE [columns layers first]: write a mesh of a simple shape.
+// SHAPE: annulus4 (QUAD4), annulus9 (QUAD9) or shell8 (HEX8), between radii 1 and 2; or cone4 or cone9, from the generator: a double
+// cone's meridian, 25 then 55 degrees, each side of length 1, and a flat of length 1, on field lines, the outer boundary 0.8 off.
+// first: the first cell's height, 0 for even layers (not for the cone). For the cone, columns is the least number between corners.
 
 #include "analytic.h"
 #include "faults.h"
+#include "generator.h"
 #include "mesh_file.h"
 
 #include "libmesh/libmesh.h"
 #include "libmesh/replicated_mesh.h"
 
+#include <cmath>
 #include <iostream>
 #include <string>
 #include <vector>
+
+namespace
+{
+
+void build_cone(libMesh::ReplicatedMesh & mesh, unsigned int columns, unsigned int layers, double first, libMesh::ElemType type)
+{
+  using meshgen::Complex;
+  const double deg = std::acos(-1.) / 180;
+  const Complex a = std::polar(1., 25 * deg), b = a + std::polar(1., 55 * deg);
+  meshgen::Request r{meshgen::Outline({meshgen::line(0, a), meshgen::line(a, b), meshgen::line(b, b + 1.)})};
+  r.nodes = meshgen::wall_nodes(r.wall, 1. / columns, 0.1 / columns, 1.15, 2);
+  r.extension = 2, r.outer.distance = 0.8;
+  r.first = [first](double) { return first; };
+  r.growth = 1.2, r.layers = layers;
+  meshgen::generate(mesh.comm(), r).levels.back().fill(mesh, type);
+}
+
+} // namespace
 
 int main(int argc, char ** argv)
 {
   const std::vector<std::string> args(argv + 1, argv + argc);
   if (args.size() != 2 && args.size() != 5)
     {
-      std::cerr << "usage: mesh_sample annulus4|annulus9|shell8 FILE [columns layers first]\n";
+      std::cerr << "usage: mesh_sample annulus4|annulus9|shell8|cone4|cone9 FILE [columns layers first]\n";
       return 2;
     }
   libMesh::LibMeshInit init(argc, argv);
@@ -34,6 +56,9 @@ int main(int argc, char ** argv)
         meshgen::build_annulus(mesh, layers, columns, libMesh::QUAD9);
       else if (args[0] == "shell8")
         meshgen::build_shell(mesh, layers, columns);
+      else if (args[0] == "cone4" || args[0] == "cone9")
+        build_cone(mesh, columns, sized ? layers.number : 64, sized ? layers.first : 1e-4,
+                   args[0] == "cone4" ? libMesh::QUAD4 : libMesh::QUAD9);
       else
         throw std::runtime_error("no shape '" + args[0] + "'");
       if (!meshgen::look_over(mesh).faults.empty())

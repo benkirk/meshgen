@@ -181,7 +181,8 @@ std::vector<Real> solve_field(libMesh::MeshBase & mesh)
 }
 
 std::vector<RealGradient> nodal_gradient(const libMesh::MeshBase & mesh, const Columns & columns,
-                                         const std::vector<Real> & phi, Beyond first, Beyond last)
+                                         const std::vector<Real> & phi, Beyond first, Beyond last,
+                                         const std::vector<unsigned int> & breaks)
 {
   const int across = columns.across, up = columns.up;
   const int n = (*mesh.elements_begin())->type() == libMesh::QUAD9 ? 5 : 3, reach = n / 2;
@@ -198,7 +199,7 @@ std::vector<RealGradient> nodal_gradient(const libMesh::MeshBase & mesh, const C
   const auto outside = [&](int i) { return i < 0 || i >= across; };
   const auto point = [&](int i, int j) -> Point {
     if (columns.closed)
-      return place((i + across) % across, j);
+      return place((i + across) % across, j); // from one turn before to one after
     if (!outside(i))
       return place(i, j);
     const int end = i < 0 ? 0 : across - 1;
@@ -215,21 +216,53 @@ std::vector<RealGradient> nodal_gradient(const libMesh::MeshBase & mesh, const C
     const bool even = (i < 0 ? first : last) == Beyond::mirrored;
     return even ? at(mirror(i)) : 2 * at(i < 0 ? 0 : across - 1) - at(mirror(i));
   };
-  const int low = columns.closed || first != Beyond::nothing ? -reach : 0,
-            high = across - 1 + (columns.closed || last != Beyond::nothing ? reach : 0);
+  const int low = columns.closed ? -across : first != Beyond::nothing ? -reach : 0,
+            high = columns.closed ? 2 * across - 1 : across - 1 + (last != Beyond::nothing ? reach : 0);
+
+  // the places a difference at column i may use on one side of it and the other: the same, unless i is a break
+  const auto reaches = [&](int i) {
+    std::array<std::array<int, 2>, 2> r{{{low, high}, {low, high}}};
+    for (const int b : breaks)
+      for (const int k : {b - across, b, b + across})
+        if (k == b || columns.closed)
+          {
+            if (k < i)
+              r[0][0] = std::max(r[0][0], k), r[1][0] = std::max(r[1][0], k);
+            else if (k > i)
+              r[0][1] = std::min(r[0][1], k), r[1][1] = std::min(r[1][1], k);
+            else
+              r[0][1] = r[1][0] = i;
+          }
+    return r;
+  };
 
   std::vector<RealGradient> gradient(mesh.n_nodes());
-  for (int j = 0; j < up; ++j)
-    for (int i = 0; i < across; ++i)
-      {
-        const Point a = slope([&](int k) { return point(k, j); }, i, low, high, n),
-                    b = slope([&](int k) { return point(i, k); }, j, 0, up - 1, n);
-        const Real pa = slope([&](int k) { return value(k, j); }, i, low, high, n),
-                   pb = slope([&](int k) { return value(i, k); }, j, 0, up - 1, n);
-        const Real det = a(0) * b(1) - a(1) * b(0);
-        gradient[columns.node(i, j)] =
-            RealGradient((pa * b(1) - pb * a(1)) / det, (pb * a(0) - pa * b(0)) / det);
-      }
+  for (int i = 0; i < across; ++i)
+    {
+      auto sides = reaches(i);
+      if (sides[0][0] == i) // a break at the very end has one side
+        sides[0] = sides[1];
+      if (sides[1][1] == i)
+        sides[1] = sides[0];
+      for (const auto & side : sides)
+        if (side[1] - side[0] < n - 1)
+          throw std::invalid_argument("too few columns between two breaks to take a gradient");
+      for (int j = 0; j < up; ++j)
+        {
+          const auto on = [&](const std::array<int, 2> & side) {
+            const Point a = slope([&](int k) { return point(k, j); }, i, side[0], side[1], n),
+                        b = slope([&](int k) { return point(i, k); }, j, 0, up - 1, n);
+            const Real pa = slope([&](int k) { return value(k, j); }, i, side[0], side[1], n),
+                       pb = slope([&](int k) { return value(i, k); }, j, 0, up - 1, n);
+            const Real det = a(0) * b(1) - a(1) * b(0);
+            return RealGradient((pa * b(1) - pb * a(1)) / det, (pb * a(0) - pa * b(0)) / det);
+          };
+          auto & g = gradient[columns.node(i, j)];
+          g = on(sides[0]);
+          if (sides[1] != sides[0])
+            g = (g + on(sides[1])) * Real(0.5);
+        }
+    }
   return gradient;
 }
 

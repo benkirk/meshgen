@@ -1,0 +1,44 @@
+what is asked
+  layers  split  shock cell   first/asked - 1   growth/asked - 1   at the shock/asked   largest
+    80      1            0           0.0e+00           -2.3e-11                0.000  1.30e-03
+    80      1      0.00024   refused: a column of length 0.038470 needs 101 layers and has 80
+    80      1      0.00012   refused: a column of length 0.038470 needs 114 layers and has 80
+   100      1            0           2.2e-16           -3.0e-10                0.000  6.85e-04
+   100      1      0.00024   refused: a column of length 0.038470 needs 101 layers and has 100
+   100      1      0.00012   refused: a column of length 0.038470 needs 114 layers and has 100
+   125      1            0           2.2e-16           -1.6e-09                0.000  4.50e-04
+   125      1      0.00024          -2.2e-16           -9.4e-10                0.989  5.15e-04
+   125      1      0.00012           0.0e+00           -3.0e-10                1.000  6.80e-04
+   200      1            0          -7.7e-15           -2.4e-08                0.000  2.30e-04
+   200      1      0.00024          -7.3e-15           -2.3e-08                0.828  2.33e-04
+   200      1      0.00012          -4.6e-15           -1.9e-08                0.986  2.43e-04
+    80      2            0           0.0e+00           -2.3e-11                0.000  1.30e-03
+    80      2      0.00024   refused: a column of length 0.038470 needs 101 layers and has 80
+    80      2      0.00012   refused: a column of length 0.038470 needs 114 layers and has 80
+   100      2            0          -2.2e-16           -3.0e-10                0.000  6.85e-04
+   100      2      0.00024   refused: a column of length 0.038470 needs 101 layers and has 100
+   100      2      0.00012   refused: a column of length 0.038470 needs 114 layers and has 100
+   125      2            0          -2.2e-16           -1.6e-09                0.000  4.50e-04
+   125      2      0.00024          -2.2e-16           -9.4e-10                0.989  5.15e-04
+   125      2      0.00012           2.2e-16           -3.0e-10                1.000  6.80e-04
+   200      2            0          -7.9e-15           -2.4e-08                0.000  2.30e-04
+   200      2      0.00024          -6.8e-15           -2.3e-08                0.828  2.33e-04
+   200      2      0.00012          -5.1e-15           -1.9e-08                0.986  2.43e-04
+    80      8            0           0.0e+00           -2.3e-11                0.000  1.30e-03
+    80      8      0.00024   refused: a column of length 0.038470 needs 101 layers and has 80
+    80      8      0.00012   refused: a column of length 0.038470 needs 114 layers and has 80
+   100      8            0           2.2e-16           -3.0e-10                0.000  6.85e-04
+   100      8      0.00024   refused: a column of length 0.038470 needs 101 layers and has 100
+   100      8      0.00012   refused: a column of length 0.038470 needs 114 layers and has 100
+   125      8            0           2.2e-16           -1.6e-09                0.000  4.50e-04
+   125      8      0.00024          -2.2e-16           -9.4e-10                0.989  5.15e-04
+   125      8      0.00012           0.0e+00           -3.0e-10                1.000  6.80e-04
+   200      8            0          -8.1e-15           -2.4e-08                0.000  2.30e-04
+   200      8      0.00024          -7.3e-15           -2.3e-08                0.828  2.33e-04
+   200      8      0.00012          -4.6e-15           -1.9e-08                0.986  2.43e-04
+closed forms
+from column to column
+  a shock moved from 0.6 to 1.2: a layer moves by at most 0.87 of that, and its rate changes by 0.033 a step
+the first cell along the wall
+refusals
+16652 checks, 0 failed

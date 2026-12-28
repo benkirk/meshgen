@@ -1,0 +1,241 @@
+#include "generator.h"
+
+#include <algorithm>
+#include <cmath>
+#include <stdexcept>
+#include <string>
+
+namespace meshgen
+{
+
+using libMesh::Real;
+
+AlongWall stations(const std::vector<Real> & places, const std::vector<Real> & values)
+{
+  if (places.empty() || places.size() != values.size())
+    throw std::invalid_argument("stations: a place and a value for each");
+  std::vector<Real> logs;
+  for (const Real v : values)
+    if (v > 0)
+      logs.push_back(std::log(v));
+    else
+      throw std::invalid_argument("a station's value must be above 0");
+  if (places.size() == 1)
+    return [v = values[0]](Real) { return v; };
+  return [c = steady(places, logs, true), a = places.front(), b = places.back()](Real s) { return std::exp(c(std::clamp(s, a, b))); };
+}
+
+std::vector<Real> wall_nodes(const Outline & wall, Real largest, Real at_corner, Real growth, unsigned int whole)
+{
+  if (!(largest > 0) || !(at_corner > 0) || !(growth > 1) || whole < 1)
+    throw std::invalid_argument("wall nodes: spacings above 0, a growth above 1, one spacing or more between corners");
+  const Real all = wall.length();
+  std::vector<Real> ends{0};
+  for (const auto & c : wall.corners())
+    if (c.at > 0 && c.at < all)
+      ends.push_back(c.at);
+  ends.push_back(all);
+  const auto sharp = [&](Real at) {
+    return std::any_of(wall.corners().begin(), wall.corners().end(), [&](const auto & c) {
+      return c.at == at || (wall.kind() == Outline::Kind::closed && c.at == 0 && at == all);
+    });
+  };
+  std::vector<Real> nodes;
+  for (std::size_t k = 0; k + 1 < ends.size(); ++k)
+    {
+      const Real piece = ends[k + 1] - ends[k];
+      Sizes sizes(piece, growth);
+      sizes.cap(largest);
+      if (sharp(ends[k]))
+        sizes.want(0, at_corner);
+      if (sharp(ends[k + 1]))
+        sizes.want(piece, at_corner);
+      const Real count = sizes.count();
+      const unsigned int n = whole * std::max(1, int(std::ceil(count / whole - 1e-9)));
+      for (unsigned int c = 0; c < n; ++c)
+        nodes.push_back(ends[k] + sizes.place(count * c / n));
+    }
+  nodes.push_back(all);
+  return nodes;
+}
+
+std::optional<Real> crossing(const Line & line, Real length, const Outline & curve)
+{
+  const Complex end = line.at(length), way = [&] {
+    const Complex d = end - line.at(length * (1 - 1e-4));
+    return d / std::abs(d);
+  }();
+  // how far outside the curve the point at a distance is
+  const auto outside = [&](Real s) {
+    const Complex z = s <= length ? line.at(s) : end + way * (s - length);
+    const Real n = curve.nearest(z);
+    return dot(curve.outward(n), z - curve.at(n));
+  };
+  const int parts = 200;
+  Real a = 0;
+  if (outside(0) >= 0)
+    return {};
+  for (int k = 1; k <= parts; ++k)
+    {
+      Real b = 4 * length * k / parts;
+      if (outside(b) < 0)
+        {
+          a = b;
+          continue;
+        }
+      for (int turn = 0; turn < 60 && b - a > 1e-14 * b; ++turn)
+        {
+          const Real c = (a + b) / 2;
+          (outside(c) < 0 ? a : b) = c;
+        }
+      return (a + b) / 2;
+    }
+  return {};
+}
+
+Family generate(const libMesh::Parallel::Communicator & comm, const Request & r)
+{
+  const bool open = r.wall.kind() == Outline::Kind::open, closed = r.wall.kind() == Outline::Kind::closed;
+  if (open != (r.extension > 0))
+    throw std::invalid_argument(open ? "an open wall needs an extension to close it" : "a closed body takes no extension");
+  if (!r.first || r.levels < 1 || r.levels > 16 || r.named >= r.levels || !(r.neighbours > 1))
+    throw std::invalid_argument("a mesh needs a first cell's height, from 1 to 16 levels, the spacing named on one of them, and a "
+                                "ratio between neighbours above 1");
+  if (r.outer.curve.has_value() == (r.outer.distance > 0))
+    throw std::invalid_argument("the outer boundary is found by a curve or by a distance");
+  if (!(r.outer.level > 0) || !(r.outer.level <= 1))
+    throw std::invalid_argument("the outer boundary's level is above 0 and at most 1");
+  const Real all = r.wall.length();
+  const auto & nodes = r.nodes;
+  if (nodes.size() < 3 || nodes.front() != 0 || std::abs(nodes.back() - all) > 1e-12 * all ||
+      !std::is_sorted(nodes.begin(), nodes.end(), std::less_equal<>()))
+    throw std::invalid_argument("the wall's nodes go up from 0 to the wall's length");
+  const unsigned int coarsest = 1u << (r.levels - 1), split = coarsest >> r.named;
+  if ((nodes.size() - 1) % coarsest || r.layers % (1u << r.named))
+    throw std::invalid_argument("the numbers of spacings along the wall and of layers must halve down to the coarsest level");
+
+  const Outline body = open ? close_body(r.wall, r.extension) : r.wall;
+  const Outline around = r.outer.curve ? *r.outer.curve : offset(body, r.outer.distance);
+  // Where the surface around the body has a corner pointing at it, over a compression corner, a field that is 1 there is singular
+  // and lines run together. The field is 1 on a rounded surface just beyond, and the lines are cut at the true one.
+  const bool pointed = std::any_of(around.joints().begin(), around.joints().end(), [](const auto & j) { return j.turn > 0; });
+  const Outline beyond = pointed ? round_off(around, std::abs(around.at(0) - body.at(0))) : around;
+  const Shell shell(comm, body, beyond, r.field);
+
+  // the columns that sliding holds: the ends, and the corners'
+  const std::size_t n = nodes.size() - (closed ? 1 : 0);
+  std::vector<std::size_t> held;
+  if (!closed)
+    held = {0, n - 1};
+  for (const auto & c : r.wall.corners())
+    {
+      std::size_t k = std::min_element(nodes.begin(), nodes.end(),
+                                       [&](Real a, Real b) { return std::abs(a - c.at) < std::abs(b - c.at); }) -
+                      nodes.begin();
+      if (std::abs(nodes[k] - c.at) > 1e-9 * all)
+        throw std::invalid_argument("the wall's corner at arc length " + std::to_string(c.at) + " is not a node");
+      held.push_back(k);
+    }
+  std::sort(held.begin(), held.end());
+  held.erase(std::unique(held.begin(), held.end()), held.end());
+
+  Family out;
+  for (std::size_t k = 0; k < n; ++k)
+    out.lines.push_back(shell.line(nodes[k], r.tracing));
+
+  if (r.slide.tilt > 0)
+    {
+      if (held.empty())
+        throw std::invalid_argument("sliding needs a column that is held: a corner or an end");
+      const auto lines = out.lines;
+      const auto side = [&](std::size_t from, std::size_t to) { // `to` may go round
+        std::vector<const Line *> l;
+        std::vector<Real> psi, share;
+        for (std::size_t k = from; k <= to; ++k)
+          {
+            const Real s = k < n ? nodes[k] : nodes[k - n] + all;
+            l.push_back(&lines[k % n]), psi.push_back(shell.conjugate(s));
+            if (r.share)
+              share.push_back(r.share(nodes[k % n]));
+          }
+        const auto slid = slide(l, psi, r.outer.level, r.slide, share);
+        for (std::size_t k = from + 1; k < to; ++k)
+          out.lines[k % n] = slid[k - from];
+      };
+      for (std::size_t h = 0; h + 1 < held.size(); ++h)
+        side(held[h], held[h + 1]);
+      if (closed)
+        side(held.back(), held.front() + n);
+    }
+
+  Spacing spacing;
+  spacing.growth = r.growth, spacing.layers = r.layers, spacing.split = split;
+  Grid finest;
+  finest.across = n, finest.up = r.layers * split + 1, finest.closed = closed;
+  finest.points.resize(n * std::size_t(finest.up));
+  Real last_first = 0, first_first = 0;
+  const Real most = std::pow(r.neighbours, Real(1) / split) * (1 + 1e-9);
+  const auto even = [&](Real a, Real b, std::size_t k) {
+    if (std::max(a / b, b / a) > most)
+      throw std::invalid_argument("the first cells on either side of arc length " + std::to_string(nodes[k]) + " differ by a factor of " +
+                                  std::to_string(std::max(a / b, b / a)) + ": more columns there, or a gentler change, or a larger "
+                                  "`neighbours`");
+  };
+  for (std::size_t k = 0; k < n; ++k)
+    {
+      auto & line = out.lines[k];
+      Real length = r.outer.level < 1 ? line.distance(r.outer.level) : line.length();
+      if (pointed && r.outer.level == 1)
+        if (const Complex end = line.points.back(); std::abs(around.at(around.nearest(end)) - end) > 1e-10 * length)
+          {
+            length = crossing(line, length, around).value_or(length);
+            if (const Real more = length - line.length(); more > 0) // a slid line may end a little short
+              line.add(length, end + line.along.back() * more, line.along.back(), line.field.back() * (1 + more / length));
+          }
+      out.lengths.push_back(length);
+      spacing.first = r.first(nodes[k]);
+      if (!(spacing.first > 0))
+        throw std::invalid_argument("the first cell's height at arc length " + std::to_string(nodes[k]) + " is not above 0");
+      if (k > 0)
+        even(spacing.first, last_first, k);
+      else
+        first_first = spacing.first;
+      last_first = spacing.first;
+      spacing.near.reset();
+      if (r.shock)
+        if (const auto at = crossing(line, length, r.shock->curve))
+          spacing.near = Spacing::Near{*at, r.shock->size, r.shock->cells};
+      const auto s = [&] {
+        try
+          {
+            return heights(spacing, length);
+          }
+        catch (const std::invalid_argument & e)
+          {
+            throw std::invalid_argument("at arc length " + std::to_string(nodes[k]) + " of the wall, " + e.what());
+          }
+      }();
+      for (std::size_t j = 0; j < s.size(); ++j)
+        finest.points[k + n * j] = line.at(s[j]);
+      // the ends of the column to the last digit: on the wall and, where the mesh ends there, on the surface around it
+      finest.points[k] = r.wall.at(nodes[k]);
+      if (r.outer.level == 1)
+        finest.points[k + n * (s.size() - 1)] = around.at(around.nearest(finest.points[k + n * (s.size() - 1)]));
+    }
+  if (closed)
+    even(first_first, last_first, 0);
+  // the columns on the line of symmetry lie on it
+  if (r.wall.kind() == Outline::Kind::half || (open && std::abs(r.wall.at(0).imag()) < 1e-9 * all))
+    for (std::size_t j = 0; j < finest.up; ++j)
+      {
+        finest.points[n * j].imag(0);
+        if (!open)
+          finest.points[n * j + n - 1].imag(0);
+      }
+
+  for (unsigned int by = coarsest; by >= 1; by /= 2)
+    out.levels.push_back(finest.every(by));
+  return out;
+}
+
+} // namespace meshgen

@@ -1,10 +1,17 @@
 find_program(NCDUMP ncdump REQUIRED HINTS "$ENV{LIBMESH_DIR}/bin") # the layout tests look at a file with it
 
-foreach(name mesh_file faults field panels)
+foreach(name mesh_file faults field panels spacing lines generator)
   add_executable(test_${name} test_${name}.C)
   target_link_libraries(test_${name} PRIVATE meshgen)
-  target_compile_definitions(test_${name} PRIVATE NCDUMP="${NCDUMP}")
+  target_compile_definitions(test_${name} PRIVATE NCDUMP="${NCDUMP}" TEST_DATA="${PROJECT_SOURCE_DIR}/test/data")
+endforeach()
+foreach(name mesh_file faults field panels spacing lines)
   add_test(NAME ${name} COMMAND test_${name})
+endforeach()
+# The generator's tests one group at a time, so that they run side by side
+foreach(group "concentric circles" "smooth shapes" "the axis rule" "the exit column" "corners" "the corner's own line"
+              "a mirrored outline" "sliding" "targets" "the cylinder" "refusals")
+  add_test(NAME "generator: ${group}" COMMAND test_generator "${group}")
 endforeach()
 
 # A measurement and not a test: experiments/b1-field/REPORT.md
@@ -13,8 +20,8 @@ target_include_directories(wall_flux PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(wall_flux PRIVATE meshgen)
 
 # The two programs together: a sample of each cell type is written, then read and found sound.
-foreach(shape annulus4 annulus9 shell8)
-  add_test(NAME sample_${shape} COMMAND mesh_sample ${shape} ${shape}.e 16 24 1e-4)
+foreach(shape annulus4 annulus9 shell8 cone4 cone9)
+  add_test(NAME sample_${shape} COMMAND mesh_sample ${shape} ${shape}.e 16 64 1e-4)
   add_test(NAME check_${shape} COMMAND mesh_check ${shape}.e)
   set_tests_properties(sample_${shape} PROPERTIES FIXTURES_SETUP ${shape})
   set_tests_properties(check_${shape} PROPERTIES FIXTURES_REQUIRED ${shape} PASS_REGULAR_EXPRESSION "\nsound\n")

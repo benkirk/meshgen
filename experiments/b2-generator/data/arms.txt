@@ -1,0 +1,24 @@
+Arms that were tried and not kept, 2026-12-28. The code for them is gone; these are the numbers it printed.
+
+Confocal ellipses: how far the mesh's nodes are off, by field columns
+                                                             24        48        96       192
+  field columns even in arc length                     6.41e-03  4.73e-04  4.05e-05  2.19e-06
+  the same, solved again on columns along the lines    3.28e-03  3.01e-04  2.22e-05  1.44e-06
+  half by arc length, half by the wall's raw curvature 3.74e-04  2.60e-05  1.72e-06  1.10e-07
+  the same, curvature smoothed (kept)                  3.64e-04  2.35e-05  1.62e-06  1.06e-07
+
+Double cone, the field 1 on the true offset, whose corner points at the body, or on a rounded surface beyond it (kept)
+                                 field columns   scaled Jacobian   skew
+  true offset                              192   0.108             82.7
+                                           384   0.049             86.7
+  rounded                                  192   0.423             41.3
+                                           384   0.423             41.2
+
+A mirrored outline: how far its mesh is from the mirrored mesh
+  raw curvature                                                4.5e-06
+  smoothed, integrated over 64 pieces                          9.4e-08
+  smoothed, splined, over 256 pieces (kept)                    7.1e-12
+
+Sliding, double cone, finest level: gaps at the outer boundary from the nose on, 1e-3
+  cap 20, levels splined in the columns' number   172.76 105.12  77.59  69.31  59.15  58.08  53.70
+  cap 20, in the level's arc length (kept)        172.65  96.22  79.57  69.96  63.37  58.34  54.15
