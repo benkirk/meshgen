@@ -25,9 +25,9 @@ AlongWall stations(const std::vector<Real> & places, const std::vector<Real> & v
   return [c = steady(places, logs, true), a = places.front(), b = places.back()](Real s) { return std::exp(c(std::clamp(s, a, b))); };
 }
 
-std::vector<Real> wall_nodes(const Outline & wall, Real largest, Real at_corner, Real growth, unsigned int whole)
+std::vector<Real> wall_nodes(const Outline & wall, Real largest, Real at_corner, Real growth, unsigned int whole, Real at_tip)
 {
-  if (!(largest > 0) || !(at_corner > 0) || !(growth > 1) || whole < 1)
+  if (!(largest > 0) || !(at_corner > 0) || !(growth > 1) || whole < 1 || !(at_tip >= 0))
     throw std::invalid_argument("wall nodes: spacings above 0, a growth above 1, one spacing or more between corners");
   const Real all = wall.length();
   std::vector<Real> ends{0};
@@ -46,7 +46,9 @@ std::vector<Real> wall_nodes(const Outline & wall, Real largest, Real at_corner,
       const Real piece = ends[k + 1] - ends[k];
       Sizes sizes(piece, growth);
       sizes.cap(largest);
-      if (sharp(ends[k]))
+      if (k == 0 && at_tip > 0)
+        sizes.want(0, at_tip);
+      else if (sharp(ends[k]))
         sizes.want(0, at_corner);
       if (sharp(ends[k + 1]))
         sizes.want(piece, at_corner);

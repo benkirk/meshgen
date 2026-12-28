@@ -518,3 +518,6 @@ Read in full or in the part cited unless marked "abstract".
   solution is not measured. Sliding evens each side of a corner apart, so the gap jumps across the corner's
   column, by 1.3 times at a cap of 20 degrees; it is left so for now, to be looked at again in B3 ("Yes on both", to that and to the
   commit). The user also asked, "Let's visualize some issues when helpful in case of brainstorming".
+- 2026-12-28. A follow-on to B2 at the user's request: a pointed body meshed from its axis of symmetry, the wall graded into the tip, with a
+  20 degree slide (`experiments/b2-tip/REPORT.md`). The skewed cells shrink to three at the tip. The solver's axis rule is not
+  met near a pointed tip, and cannot be.

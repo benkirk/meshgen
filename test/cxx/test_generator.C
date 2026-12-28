@@ -58,7 +58,13 @@ void sound(const Parallel::Communicator & comm, const Family & family, const Req
             nested = std::max(nested, std::abs(family.levels[l - 1].at(i, j) - g.at(2 * i, 2 * j)));
       CHECK(nested <= 1e-12);
     }
-  CHECK(meshgen::measure(family.levels[r.named]).growth <= r.growth * (1 + (r.slide.tilt > 0 ? 3e-4 : 1e-4))); // by chords, where the law is by arcs
+  // the law is along the column and this is measured by chords: an arc that turns by b is longer than its chord by b^2 / 24
+  const auto & g = family.levels[r.named];
+  double bend = 0;
+  for (unsigned int i = 0; i < g.across; ++i)
+    for (unsigned int j = 2; j < g.up; ++j)
+      bend = std::max(bend, std::abs(std::arg((g.at(i, j) - g.at(i, j - 1)) / (g.at(i, j - 1) - g.at(i, j - 2)))));
+  CHECK(meshgen::measure(g).growth <= r.growth * (1 + 1e-5 + bend * bend / 24));
 }
 
 std::vector<double> even(double length, int n)
@@ -382,6 +388,30 @@ void bisector(const Parallel::Communicator & comm)
   CHECK(off < 1e-9 && near < 1e-15);
 }
 
+/// A pointed body with its wall graded into the tip: the first column is the axis, square to the layers away from the tip, and only
+/// the cells at the tip itself are skewed
+void tip(const Parallel::Communicator & comm)
+{
+  const auto wall = double_cone();
+  auto r = request(wall, wall_nodes(wall, 0.03, 3e-3, 1.15, 4, 1e-4), 1e-4, 64, 2);
+  CHECK(std::abs(r.nodes[1] / 1e-4 - 1) < 0.2);
+  r.growth = 1.15, r.extension = 2, r.outer.distance = 0.8;
+  r.slide = {20, 0.025, 1.5, 4};
+  const auto family = generate(comm, r);
+  sound(comm, family, r);
+  const auto & g = family.levels[0];
+  double off = 0, far = 180;
+  for (unsigned int j = 0; j < g.up; ++j)
+    {
+      off = std::max(off, std::abs(g.at(0, j).imag()));
+      if (std::abs(g.at(0, j)) > 0.01)
+        far = std::min(far, std::arg(g.at(1, j) - g.at(0, j)) / deg);
+    }
+  std::printf("  the first cell's Jacobian %.4f, the sine of the cone's angle %.4f; farther than 0.01 ahead, layers leave the axis at %.1f "
+              "degrees or more\n", meshgen::measure(g).scaled_jacobian, std::sin(25 * deg), far);
+  CHECK(off == 0 && far > 70 && std::abs(meshgen::measure(g).scaled_jacobian - std::sin(25 * deg)) < 2e-3);
+}
+
 /// A closed shape with no symmetry and its mirror image, which goes the other way round
 void mirrored(const Parallel::Communicator & comm)
 {
@@ -662,6 +692,7 @@ int main(int argc, char ** argv)
                                 {"the exit column", lean},
                                 {"corners", corners},
                                 {"the corner's own line", bisector},
+                                {"a pointed tip", tip},
                                 {"a mirrored outline", mirrored},
                                 {"sliding", sliding},
                                 {"targets", targets},

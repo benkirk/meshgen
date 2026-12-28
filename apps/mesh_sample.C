@@ -1,6 +1,7 @@
 // mesh_sample SHAPE FILE [columns layers first]: write a mesh of a simple shape.
 // SHAPE: annulus4 (QUAD4), annulus9 (QUAD9) or shell8 (HEX8), between radii 1 and 2; or cone4 or cone9, from the generator: a double
-// cone's meridian, 25 then 55 degrees, each side of length 1, and a flat of length 1, on field lines, the outer boundary 0.8 off.
+// cone's meridian, 25 then 55 degrees, each side of length 1, and a flat of length 1, the outer boundary 0.8 off. Its first column is the
+// axis ahead of the tip, into which the wall is graded; the others slide along the field by at most 20 degrees.
 // first: the first cell's height, 0 for even layers (not for the cone). For the cone, columns is the least number between corners.
 
 #include "analytic.h"
@@ -11,6 +12,7 @@
 #include "libmesh/libmesh.h"
 #include "libmesh/replicated_mesh.h"
 
+#include <algorithm>
 #include <cmath>
 #include <iostream>
 #include <string>
@@ -25,10 +27,11 @@ void build_cone(libMesh::ReplicatedMesh & mesh, unsigned int columns, unsigned i
   const double deg = std::acos(-1.) / 180;
   const Complex a = std::polar(1., 25 * deg), b = a + std::polar(1., 55 * deg);
   meshgen::Request r{meshgen::Outline({meshgen::line(0, a), meshgen::line(a, b), meshgen::line(b, b + 1.)})};
-  r.nodes = meshgen::wall_nodes(r.wall, 1. / columns, 0.1 / columns, 1.15, 2);
+  r.nodes = meshgen::wall_nodes(r.wall, 1. / columns, 0.1 / columns, 1.15, 2, std::min(2 * first, 0.1 / columns));
   r.extension = 2, r.outer.distance = 0.8;
   r.first = [first](double) { return first; };
   r.growth = 1.2, r.layers = layers;
+  r.slide = {20, 0.025, 1.5, 4};
   meshgen::generate(mesh.comm(), r).levels.back().fill(mesh, type);
 }
 

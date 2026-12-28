@@ -28,8 +28,10 @@ AlongWall stations(const std::vector<libMesh::Real> & places, const std::vector<
 
 /// Where the wall's nodes go: `largest` apart at most, `at_corner` at each corner, neighbours differing by `growth` at most. The
 /// number of spacings between two corners is a multiple of `whole`, so that each corner is a node of every level of a family.
+/// `at_tip`, when above 0: the spacing at the wall's first end, for a pointed body whose tip that is.
 std::vector<libMesh::Real> wall_nodes(const Outline & wall, libMesh::Real largest, libMesh::Real at_corner, libMesh::Real growth,
-                                      unsigned int whole);
+                                      unsigned int whole,
+                                      libMesh::Real at_tip = 0);
 
 /// The outer boundary. One of the first two is given: it is where the field is 1.
 struct Outer

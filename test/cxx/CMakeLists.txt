@@ -10,7 +10,7 @@ foreach(name mesh_file faults field panels spacing lines)
 endforeach()
 # The generator's tests one group at a time, so that they run side by side
 foreach(group "concentric circles" "smooth shapes" "the axis rule" "the exit column" "corners" "the corner's own line"
-              "a mirrored outline" "sliding" "targets" "the cylinder" "refusals")
+              "a pointed tip" "a mirrored outline" "sliding" "targets" "the cylinder" "refusals")
   add_test(NAME "generator: ${group}" COMMAND test_generator "${group}")
 endforeach()
 
@@ -26,3 +26,7 @@ foreach(shape annulus4 annulus9 shell8 cone4 cone9)
   set_tests_properties(sample_${shape} PROPERTIES FIXTURES_SETUP ${shape})
   set_tests_properties(check_${shape} PROPERTIES FIXTURES_REQUIRED ${shape} PASS_REGULAR_EXPRESSION "\nsound\n")
 endforeach()
+
+# Another: experiments/b2-tip/REPORT.md
+add_executable(tip ${PROJECT_SOURCE_DIR}/experiments/b2-tip/tip.C)
+target_link_libraries(tip PRIVATE meshgen)
