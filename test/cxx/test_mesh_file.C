@@ -1,0 +1,245 @@
+// The reader and the writer: what is written is read back exactly, and the file itself holds what the Exodus II layout
+// says it must, worked out by hand.
+
+#include "check.h"
+#include "mesh_file.h"
+#include "shapes.h"
+
+#include "libmesh/boundary_info.h"
+#include "libmesh/elem.h"
+#include "libmesh/mesh_generation.h"
+#include "libmesh/node.h"
+
+#include <array>
+#include <bit>
+#include <cstdint>
+#include <cstdio>
+#include <fstream>
+#include <map>
+#include <memory>
+#include <set>
+#include <sstream>
+
+using namespace libMesh;
+
+namespace
+{
+
+using Sets = std::set<std::tuple<dof_id_type, unsigned short, boundary_id_type>>;
+
+Sets side_list(const MeshBase & mesh)
+{
+  const auto l = mesh.get_boundary_info().build_side_list();
+  return {l.begin(), l.end()};
+}
+
+/// Everything the format carries: nodes by their bits, cells, blocks, side sets, names.
+void check_same(const MeshBase & a, const MeshBase & b)
+{
+  CHECK(a.n_nodes() == b.n_nodes());
+  CHECK(a.n_elem() == b.n_elem());
+  CHECK(a.mesh_dimension() == b.mesh_dimension());
+  std::size_t nodes_off = 0, cells_off = 0;
+  for (const auto * n : a.node_ptr_range())
+    {
+      const auto * m = b.query_node_ptr(n->id());
+      for (unsigned int k = 0; k < 3; ++k)
+        nodes_off += !m || std::bit_cast<std::uint64_t>((*n)(k)) != std::bit_cast<std::uint64_t>((*m)(k));
+    }
+  for (const auto * e : a.element_ptr_range())
+    {
+      const auto * f = b.query_elem_ptr(e->id());
+      if (!f || e->type() != f->type() || e->subdomain_id() != f->subdomain_id())
+        {
+          ++cells_off;
+          continue;
+        }
+      for (unsigned int n = 0; n < e->n_nodes(); ++n)
+        cells_off += e->node_id(n) != f->node_id(n);
+    }
+  CHECK(nodes_off == 0);
+  CHECK(cells_off == 0);
+  CHECK(!side_list(a).empty());
+  CHECK(side_list(a) == side_list(b));
+  CHECK(a.get_boundary_info().get_sideset_name_map() == b.get_boundary_info().get_sideset_name_map());
+  CHECK(a.get_subdomain_name_map() == b.get_subdomain_name_map());
+}
+
+void round_trip(const Parallel::Communicator & comm)
+{
+  for (const auto type : cell_types)
+    {
+      ReplicatedMesh a(comm), b(comm);
+      build(a, type, {1, 2, 9, 1e-5}, 7);
+      // two blocks whose cells alternate, with ids that are not 0 and 1
+      for (auto * e : a.element_ptr_range())
+        e->subdomain_id() = e->id() % 2 ? 7 : 3;
+      a.subdomain_name(3) = "even";
+      a.subdomain_name(7) = "odd";
+      a.get_boundary_info().sideset_name(meshgen::wall_side) = "the wall, renamed";
+      meshgen::write_mesh(a, "round_trip.e");
+      meshgen::read_mesh(b, "round_trip.e");
+      check_same(a, b);
+    }
+}
+
+// A file with faults has to come back with them, or the fault check would look at another mesh.
+void faults_survive(const Parallel::Communicator & comm)
+{
+  for (const auto type : cell_types)
+    {
+      ReplicatedMesh a(comm), b(comm);
+      build(a, type, {1, 2, 4, 0}, 4);
+      Node * n0 = a.elem_ptr(0)->node_ptr(0), * n1 = a.elem_ptr(0)->node_ptr(1);
+      a.elem_ptr(0)->set_node(0, n1);
+      a.elem_ptr(0)->set_node(1, n0);
+      a.add_point(Point(5, 5, type == HEX8 ? 5 : 0), a.max_node_id());
+      a.get_boundary_info().add_side(a.elem_ptr(0), 0, 77);
+      a.get_boundary_info().add_side(a.elem_ptr(1), type == HEX8 ? 5 : 2, 78);
+      meshgen::write_mesh(a, "faults.exo");
+      meshgen::read_mesh(b, "faults.exo");
+      check_same(a, b);
+    }
+}
+
+void refusals(const Parallel::Communicator & comm)
+{
+  ReplicatedMesh triangles(comm), quads(comm), again(comm), none(comm), more(comm);
+  MeshTools::Generation::build_square(triangles, 2, 2, 0, 1, 0, 1, TRI3);
+  build(quads, QUAD4, {}, 4);
+  CHECK(refuses([&] { meshgen::write_mesh(triangles, "t.e"); }, "is a TRI3, not a QUAD4, QUAD9 or HEX8"));
+  CHECK(refuses([&] { meshgen::write_mesh(none, "n.e"); }, "a mesh of no cells"));
+  CHECK(refuses([&] { meshgen::write_mesh(quads, "mesh.xda"); }, "ends in .e, .exo or .exd"));
+  CHECK(refuses([&] { meshgen::read_mesh(again, "not-there.e"); }, "no such file"));
+  meshgen::write_mesh(quads, "quads.exd");
+  CHECK(refuses([&] { meshgen::read_mesh(quads, "quads.exd"); }, "is not empty"));
+  // a cell type the solver does not take, in a file another tool wrote
+  triangles.write("triangles.e");
+  CHECK(refuses([&] { meshgen::read_mesh(more, "triangles.e"); }, "is a TRI3"));
+}
+
+// ---------------------------------------------------------------------------------------- the file, seen by another tool
+/// The variables of an Exodus file as ncdump prints them, blanks and line ends removed.
+std::map<std::string, std::string> dump(const std::string & file)
+{
+  const std::string command = std::string(NCDUMP) + " -p 9,17 " + file;
+  const std::unique_ptr<FILE, int (*)(FILE *)> pipe(popen(command.c_str(), "r"), pclose);
+  if (!pipe)
+    throw std::runtime_error("cannot run " + command);
+  std::string text;
+  std::array<char, 4096> part;
+  while (const auto n = std::fread(part.data(), 1, part.size(), pipe.get()))
+    text.append(part.data(), n);
+  std::map<std::string, std::string> out;
+  std::istringstream data(text.substr(std::min(text.size(), text.find("data:") + 5)));
+  for (std::string entry; std::getline(data, entry, ';');)
+    {
+      std::erase_if(entry, [](unsigned char c) { return std::isspace(c); });
+      if (const auto eq = entry.find('='); eq != std::string::npos)
+        out[entry.substr(0, eq)] = entry.substr(eq + 1);
+    }
+  std::istringstream head(text);
+  for (std::string line; std::getline(head, line);)
+    if (const auto at = line.find(":elem_type = "); at != std::string::npos)
+      out["elem_type"] = line.substr(at + 13, line.rfind(';') - at - 14);
+  return out;
+}
+
+Elem * add(MeshBase & mesh, ElemType type, const std::vector<unsigned int> & nodes)
+{
+  auto * e = mesh.add_elem(Elem::build_with_id(type, mesh.n_elem()));
+  for (unsigned int n = 0; n < nodes.size(); ++n)
+    e->set_node(n, mesh.node_ptr(nodes[n]));
+  return e;
+}
+
+// The numbers below are the format's, by hand: nodes, cells and sides count from 1. A quad's sides are its edges 1-2,
+// 2-3, 3-4, 4-1. A hex's are 1-2-6-5, 2-3-7-6, 3-4-8-7, 1-5-8-4, 1-4-3-2 (below) and 5-6-7-8 (above).
+void layout_quad4(const Parallel::Communicator & comm)
+{
+  // two cells side by side, x = 0, 1, 3 and y = 0, 2
+  ReplicatedMesh m(comm, 2);
+  m.allow_renumbering(false);
+  for (unsigned int n = 0; n < 6; ++n)
+    m.add_point(Point(std::array{0, 1, 3}[n % 3], n / 3 * 2), n);
+  auto * a = add(m, QUAD4, {0, 1, 4, 3}), * b = add(m, QUAD4, {1, 2, 5, 4});
+  auto & sets = m.get_boundary_info();
+  sets.add_side(a, 0, 10), sets.add_side(b, 0, 10);
+  sets.add_side(b, 1, 20);
+  sets.add_side(a, 3, 30);
+  sets.sideset_name(20) = "right";
+  m.prepare_for_use();
+  meshgen::write_mesh(m, "layout4.e");
+  auto d = dump("layout4.e");
+  CHECK(d["elem_type"] == "\"QUAD4\"" || d["elem_type"] == "\"QUAD\"");
+  CHECK(d["coordx"] == "0,1,3,0,1,3");
+  CHECK(d["coordy"] == "0,0,0,2,2,2");
+  CHECK(d["connect1"] == "1,2,5,4,2,3,6,5");
+  CHECK(d["ss_prop1"] == "10,20,30");
+  CHECK(d["elem_ss1"] == "1,2" && d["side_ss1"] == "1,1");
+  CHECK(d["elem_ss2"] == "2" && d["side_ss2"] == "2");
+  CHECK(d["elem_ss3"] == "1" && d["side_ss3"] == "4");
+  CHECK(d["ss_names"] == "\"\",\"right\",\"\"");
+}
+
+void layout_quad9(const Parallel::Communicator & comm)
+{
+  // one cell, nodes numbered row by row: the corners, then the edges' middles in the order of the sides, then the centre
+  ReplicatedMesh m(comm, 2);
+  m.allow_renumbering(false);
+  for (unsigned int n = 0; n < 9; ++n)
+    m.add_point(Point(n % 3, 0.25 * (n / 3)), n);
+  auto * a = add(m, QUAD9, {0, 2, 8, 6, 1, 5, 7, 3, 4});
+  for (unsigned int s = 0; s < 4; ++s)
+    m.get_boundary_info().add_side(a, s, 4 - s);
+  m.prepare_for_use();
+  meshgen::write_mesh(m, "layout9.e");
+  auto d = dump("layout9.e");
+  CHECK(d["elem_type"] == "\"QUAD9\"");
+  CHECK(d["coordx"] == "0,1,2,0,1,2,0,1,2");
+  CHECK(d["coordy"] == "0,0,0,0.25,0.25,0.25,0.5,0.5,0.5");
+  CHECK(d["connect1"] == "1,3,9,7,2,6,8,4,5");
+  CHECK(d["ss_prop1"] == "1,2,3,4");
+  CHECK(d["side_ss1"] == "4" && d["side_ss2"] == "3" && d["side_ss3"] == "2" && d["side_ss4"] == "1");
+}
+
+void layout_hex8(const Parallel::Communicator & comm)
+{
+  // one box, 1 by 2 by 4; each side in a set whose id is 100 more than the number of its side in the format
+  ReplicatedMesh m(comm, 3);
+  m.allow_renumbering(false);
+  const int x[] = {0, 1, 1, 0, 0, 1, 1, 0}, y[] = {0, 0, 2, 2, 0, 0, 2, 2}, z[] = {0, 0, 0, 0, 4, 4, 4, 4};
+  for (unsigned int n = 0; n < 8; ++n)
+    m.add_point(Point(x[n], y[n], z[n]), n);
+  auto * a = add(m, HEX8, {0, 1, 2, 3, 4, 5, 6, 7});
+  // by where each side is, not by libMesh's number for it: y = 0, x = 1, y = 2, x = 0, z = 0, z = 4
+  const Point middle[] = {{0.5, 0, 2}, {1, 1, 2}, {0.5, 2, 2}, {0, 1, 2}, {0.5, 1, 0}, {0.5, 1, 4}};
+  for (unsigned int s = 0; s < 6; ++s)
+    for (unsigned int k = 0; k < 6; ++k)
+      if ((a->side_ptr(s)->vertex_average() - middle[k]).norm() < 1e-12)
+        m.get_boundary_info().add_side(a, s, 101 + k);
+  m.prepare_for_use();
+  meshgen::write_mesh(m, "layout8.e");
+  auto d = dump("layout8.e");
+  CHECK(d["elem_type"] == "\"HEX8\"" || d["elem_type"] == "\"HEX\"");
+  CHECK(d["coordx"] == "0,1,1,0,0,1,1,0");
+  CHECK(d["coordy"] == "0,0,2,2,0,0,2,2");
+  CHECK(d["coordz"] == "0,0,0,0,4,4,4,4");
+  CHECK(d["connect1"] == "1,2,3,4,5,6,7,8");
+  CHECK(d["ss_prop1"] == "101,102,103,104,105,106");
+  for (int k = 1; k <= 6; ++k)
+    CHECK(d["side_ss" + std::to_string(k)] == std::to_string(k));
+}
+
+} // namespace
+
+int main(int argc, char ** argv)
+{
+  return run_tests(argc, argv,
+                   {{"what is written is read back exactly", round_trip},
+                    {"a mesh with faults is read back with them", faults_survive},
+                    {"what is not taken is refused by name", refusals},
+                    {"the file's layout, QUAD4", layout_quad4},
+                    {"the file's layout, QUAD9", layout_quad9},
+                    {"the file's layout, HEX8", layout_hex8}});
+}

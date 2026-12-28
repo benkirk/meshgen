@@ -214,6 +214,23 @@ field-line tracing [L, abstract]. Hyperbolic marching (Chan and Steger 1991) nee
 regions and little at the wall [L, read]. Libraries and hexahedral topology are in the appendix; full citations
 are in "Sources".
 
+## What stage A found on the double cone
+
+On a private mesh, reported outside this repository: one flow, viscous, two levels, one run of each of six meshes. [M]
+
+- **Field lines beat straight columns.** With the same layer spacing, the wall pressure and heating changed between
+  levels by 0.45 and 0.46 of what they did on straight columns.
+- **Against the existing hand-made mesh they do at least as well, narrowly:** 0.79 and 0.80 of its change, where the
+  bar was 0.80 in one of the two. The finer-level answers tie.
+- **Sliding did not change the answer,** by more than 0.2%. It improved the cells: the narrowest gap between columns
+  at the compression corner went from 0.28 to 0.47 of the wall spacing at the finer level. It stays for complex
+  bodies (decision 16), where it is untested.
+- **The spacing law is open.** One first-cell height for the whole wall cost accuracy in the heating, and the solver
+  did not fully settle at the finer level. The hand-made mesh's layer fractions, put on field lines, gave rougher
+  layers: smallest scaled Jacobian 0.67, against 0.89.
+- **Not yet made by rule:** the wall nodes and the outer boundary came from the existing mesh, and in some of the
+  meshes the spacing did too.
+
 ## The design
 
 **One field, one set of lines, every level a sample.** A point of the mesh is `X(xi, eta)`: `xi` picks a body
@@ -307,17 +324,17 @@ Each step ends at a gate with a bar set beforehand. One commit a step.
   along the outer boundary, to see how much grid the lean moves into the shock layer. The Mach number normal
   to the exit column, outside the boundary layer, read from an existing state by interpolation: a number for
   the record, not a bar.
-- **A3. The solver on the three meshes,** two levels, started from existing states by interpolation. Wall
-  heating, pressure and skin friction at shared wall nodes, as maximum and rms; whether the difference shrinks
-  with the level; against the noise floor. The inviscid case first: it has an exact stagnation pressure and
-  runs in minutes. The request for the inviscid runs goes in when A2 starts, not after it.
+- **A3. The solver on six meshes,** two levels, viscous: the existing mesh, straight columns, and field lines
+  plain and slid, under one or both of two layer spacings. Wall heating and pressure at shared wall nodes, as the
+  rms change between levels and the distance from the finest answer on record. (Planned as three meshes with the
+  inviscid case first; the user chose viscous runs, and meshes were added as A2 found them worth running.)
 - **Gate A.** A record and the data. Six measures of each mesh are tabulated, the field-line mesh beside the
   existing mesh and the straight-column mesh at the same level: cells with a corner Jacobian at or below zero;
   the wall nodes' distance from the input surface; cells outside the shock; the angle at which a layer meets
   the axis; the largest jump in a layer's turn between neighbouring columns; the largest difference between
   neighbouring first cells. The first three are pass or fail. The axis angle and the layer's evenness are
   read against the solver's rule at the version named in the record, and no number for them is fixed here:
-  that rule may loosen (decision 14). Then A3's wall heating, pressure and skin friction.
+  that rule may loosen (decision 14). Then A3's wall heating and pressure, on its six meshes.
   **Stop** if the field-line mesh's wall quantities are no better than the straight-column mesh's, better
   meaning a smaller change between its two levels, and it has no advantage on a rule the solver still
   enforces. Then the record says the field buys nothing a solver can see in 2D in this proof, and stage C
@@ -473,3 +490,6 @@ Read in full or in the part cited unless marked "abstract".
 - 2026-12-26. Stage A closed: the user gave gate A's go, and decided that sliding stays (decisions 15 and 16). A2 and A3
   used a private mesh and are reported outside this repository; what of their results may be stated here is the
   user's to say. The next step's kickoff is `docs/NEXT-b0-ground.md`.
+- 2026-12-26. The user allowed the conclusions of A2 and A3 to be stated here, in words with ratios ("Yes", to the text
+  as written): the section "What stage A found on the double cone". The mesh, its dimensions, the figures and the
+  wall values stay out. The A3 and gate A text now says what ran: six meshes, viscous.

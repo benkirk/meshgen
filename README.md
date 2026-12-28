@@ -4,8 +4,8 @@ A mesh generator for layered quad and hex meshes about blunt and pointed bodies 
 extruded from a body's surface mesh along the lines of a scalar field that is constant on the body: a potential,
 after Vassberg's electrostatic analogy. Such lines leave the wall along its normal and do not cross.
 
-**Status: the proof of concept's first stage, in Python, is done. The generator itself is not started.** The repository is local; it is
-published only if the preliminary work pans out.
+**Status: the proof of concept's first stage, in Python, is done. The generator, in C++, has its ground: it reads, writes and
+checks meshes, and does not make them yet.** The repository is local; it is published only if the preliminary work pans out.
 
 ## What it is meant to do
 
@@ -25,14 +25,39 @@ It is a companion to a finite element flow solver that reads its meshes; it cont
 | path | what it is |
 |:--|:--|
 | `docs/` | the plan, the decisions, notes with their sources |
-| `etc/` | the Python environment: its pins, the versions they resolved to, and the script that builds and activates it |
+| `etc/` | the Python environment: its pins, the versions they resolved to, and the script that builds and activates it; and `etc/image`, the base image the C++ is built in |
+| `bin/dev` | runs a command inside that image |
 | `python/meshgen/` | code the experiments share |
 | `experiments/` | the proof of concept's scripts on analytic shapes, each with a `REPORT.md`; the first is `experiments/a1-exact-fields/` |
-| `test/py/` | checks that run in seconds |
-| `src/`, `apps/` | the generator, in C++ on libMesh (not started) |
-| `examples/` | sample general meshes |
+| `src/` | the generator's library, in C++ on libMesh: the Exodus II reader and writer, the fault check, two analytic shapes |
+| `apps/` | its programs: `mesh_check` and `mesh_sample` |
+| `test/py/`, `test/cxx/` | checks that run in seconds |
+| `examples/` | sample general meshes (none yet) |
 
-## Setup
+## The generator, in C++
+
+With Docker installed, at the top of any checkout or worktree. `bin/dev` runs a command in the image `etc/image` names, which
+holds libMesh and the build tools; the first use downloads it.
+
+```sh
+bin/dev cmake -S . -B build -G Ninja
+bin/dev cmake --build build
+bin/dev ctest --test-dir build --output-on-failure
+```
+
+Without the image, a libMesh 1.9 with Exodus should do, though that has not been tried: set `LIBMESH_DIR` to where it is
+installed and drop `bin/dev`.
+
+```sh
+bin/dev build/mesh_sample annulus4 build/annulus.e    # or annulus9, shell8: a QUAD4, QUAD9 or HEX8 mesh
+bin/dev build/mesh_check build/annulus.e              # what a mesh holds, and what is wrong with it
+```
+
+`mesh_check` looks for cells turned over or flat, boundary sides not in exactly one side set, inner sides in one, sides of more
+than two cells, two nodes at one place, and nodes of no cell. What its Jacobian test proves, and does not, is in `src/faults.h`.
+The files are netCDF-4, which SciPy's reader does not open.
+
+## The experiments, in Python
 
 With conda installed, from bash or zsh at the top of any checkout or worktree:
 
