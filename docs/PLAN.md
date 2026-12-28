@@ -1,7 +1,7 @@
 # The plan: layers extruded along the lines of a field
 
-Status: **stage A, the proof in Python, is done, and stage B has the user's go; the generator is not started**
-(2026-12-26). The decisions listed under "Decisions on
+Status: **stage A, the proof in Python, is done; of stage B, the generator, step B0 is done and B1 is next**
+(2026-12-28). The decisions listed under "Decisions on
 record" are the user's. Everything else is proposed.
 
 **The companion solver.** The generator is a companion to fins2, a finite element solver for high-speed
@@ -72,7 +72,7 @@ The proof of concept is done when the user can decide, from measurements, whethe
 
 ## Decisions on record
 
-All are the user's, 2026-12-26. Quotation marks hold the user's words.
+All are the user's, 2026-12-26 unless dated otherwise. Quotation marks hold the user's words.
 
 1. **Quad and hex only in the proof of concept.** The solver will gain hybrid element types in work of its own;
    the generator supports them as a long-term goal, when the solver is ready.
@@ -121,6 +121,8 @@ All are the user's, 2026-12-26. Quotation marks hold the user's words.
 16. **Sliding stays in the generator.** "We will keep sliding and it will earn its keep making isotropic layers when we
     extrude complex bodies". Columns that slide along the field's levels, under a cap on their tilt
     (`python/meshgen/slide.py`), are part of B2, as a control the caller sets.
+
+17. **The license is MIT.** "License is MIT" (2026-12-28).
 
 ## Proposed, waiting on the user
 
@@ -493,3 +495,8 @@ Read in full or in the part cited unless marked "abstract".
 - 2026-12-26. The user allowed the conclusions of A2 and A3 to be stated here, in words with ratios ("Yes", to the text
   as written): the section "What stage A found on the double cone". The mesh, its dimensions, the figures and the
   wall values stay out. The A3 and gate A text now says what ran: six meshes, viscous.
+- 2026-12-28. B0 done, its gate met. The reader and writer are libMesh's `ExodusII_IO`, which the solver reads with, so none
+  of the solver's helpers was lifted for them; the user agreed to that with the bars. The build and its tests pass from a
+  clean clone by the README's commands. fins2 opened a QUAD4 and a QUAD9 annulus and a HEX8 piece of a spherical shell,
+  counted their nodes, cells and every side set as written, and took one step on each. The flow answer was not judged. The
+  axis rule is not in the general fault check: it belongs to B2.

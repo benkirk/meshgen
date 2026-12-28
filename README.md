@@ -68,3 +68,7 @@ pytest test/py
 
 Checkouts are nested: this one is `meshgen/main`, and a worktree for a topic sits beside it as `meshgen/<topic>`.
 The environment lives in the main checkout and worktrees share it.
+
+## License
+
+MIT: see [LICENSE](LICENSE).
