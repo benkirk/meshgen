@@ -31,12 +31,19 @@ AlongWall stations(const std::vector<libMesh::Real> & places, const std::vector<
 /// longer passes exactly through its stations. It is asked for up to `reach` beyond the wall's ends.
 AlongWall eased(AlongWall quantity, libMesh::Real reach);
 
+/// A spacing wanted at a place on the wall, and within `band` of it: round a small nose, or where a flow separates.
+struct WallSize
+{
+  libMesh::Real at, size, band = 0;
+};
+
 /// Where the wall's nodes go: `largest` apart at most, `at_corner` at each corner, neighbours differing by `growth` at most. The
 /// number of spacings between two corners is a multiple of `whole`, so that each corner is a node of every level of a family.
-/// `at_tip`, when above 0: the spacing at the wall's first end, for a pointed body whose tip that is.
+/// `at_tip`, when above 0: the spacing at the wall's first end, for a pointed body whose tip that is. With spacings `wanted`, the
+/// largest is made a little smaller to come out at a whole number; without, all of them are.
 std::vector<libMesh::Real> wall_nodes(const Outline & wall, libMesh::Real largest, libMesh::Real at_corner, libMesh::Real growth,
                                       unsigned int whole,
-                                      libMesh::Real at_tip = 0);
+                                      libMesh::Real at_tip = 0, const std::vector<WallSize> & wanted = {});
 
 /// The outer boundary. One of the first two is given: it is where the field is 1.
 struct Outer

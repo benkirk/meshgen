@@ -251,6 +251,49 @@ void smooth(const Parallel::Communicator & comm)
   CHECK(psi < 1e-5 * pi / ellipses.depth);
 }
 
+Outline double_cone();
+
+/// A hollow cylinder-flare, mm: back from 50.8 on a 10 degree bevel to a fillet at the leading edge, along the cylinder, up a 30 degree flare
+struct Flare
+{
+  double radius;
+  Outline wall() const
+  {
+    const Complex nose(radius, 32.5 - radius), low = nose + std::polar(radius, -100 * deg), corner(101.7, 32.5);
+    return Outline({line(low + std::polar((50.8 - low.real()) / std::cos(10 * deg), -10 * deg), low), arc(nose, low, -170 * deg),
+                    line({radius, 32.5}, corner), line(corner, corner + std::polar((219.99 - 101.7) / std::cos(30 * deg), 30 * deg))});
+  }
+  double arc_length() const { return radius * 170 * deg; }
+  double nose(const Outline & w) const { return w.pieces()[0]->length() + arc_length() / 2; } ///< the fillet's middle
+};
+
+/// Spacings wanted at places on the wall: met there, let go of at the growth asked for, and seen from across a corner
+void wall_sizes(const Parallel::Communicator & comm)
+{
+  const Flare flare{0.05};
+  const auto wall = flare.wall();
+  const double nose = flare.nose(wall), half = flare.arc_length() / 2, edge = nose + half, corner = wall.corners()[0].at;
+  const std::vector<meshgen::WallSize> wanted{{nose, 0.006, half}, {edge + 54, 0.3, 4}, {corner + 2, 0.1, 1}};
+  const auto nodes = wall_nodes(wall, 1, 0.5, 1.1, 8, 0, wanted);
+  double widest = 0, ratio = 1;
+  for (std::size_t k = 0; k + 1 < nodes.size(); ++k)
+    {
+      const double gap = nodes[k + 1] - nodes[k];
+      widest = std::max(widest, gap);
+      for (const auto & w : wanted)
+        if (nodes[k] >= w.at - w.band && nodes[k + 1] <= w.at + w.band)
+          CHECK(gap <= w.size * (1 + 1e-9));
+      if (k > 0)
+        ratio = std::max({ratio, gap / (nodes[k] - nodes[k - 1]), (nodes[k] - nodes[k - 1]) / gap});
+    }
+  const auto at = std::find(nodes.begin(), nodes.end(), corner) - nodes.begin();
+  std::printf("  %zu nodes, %.3f apart at most, neighbours differing by %.3f; beside the corner %.3f and %.3f\n", nodes.size(), widest, ratio,
+              nodes[at] - nodes[at - 1], nodes[at + 1] - nodes[at]);
+  CHECK(widest <= 1 && ratio < 1.1 * 1.001 && at % 8 == 0 && (nodes.size() - 1) % 8 == 0);
+  CHECK(refuses([&] { wall_nodes(wall, 1, 0.5, 1.1, 8, 0, {{-1, 0.1}}); }, "not on the wall"));
+  (void)comm;
+}
+
 /// The solver's axis rule on the off-centre circles, nose and rear, beside the same mesh from exact lines
 void axis(const Parallel::Communicator & comm)
 {
@@ -854,6 +897,7 @@ int main(int argc, char ** argv)
 {
   return run_tests(argc, argv, {{"concentric circles", concentric},
                                 {"smooth shapes", smooth},
+                                {"wall sizes", wall_sizes},
                                 {"the axis rule", axis},
                                 {"the exit column", lean},
                                 {"corners", corners},

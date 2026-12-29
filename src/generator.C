@@ -41,11 +41,15 @@ AlongWall eased(AlongWall quantity, Real reach)
   };
 }
 
-std::vector<Real> wall_nodes(const Outline & wall, Real largest, Real at_corner, Real growth, unsigned int whole, Real at_tip)
+std::vector<Real> wall_nodes(const Outline & wall, Real largest, Real at_corner, Real growth, unsigned int whole, Real at_tip,
+                             const std::vector<WallSize> & wanted)
 {
   if (!(largest > 0) || !(at_corner > 0) || !(growth > 1) || whole < 1 || !(at_tip >= 0))
     throw std::invalid_argument("wall nodes: spacings above 0, a growth above 1, one spacing or more between corners");
   const Real all = wall.length();
+  for (const auto & w : wanted)
+    if (!(w.at >= 0 && w.at <= all))
+      throw std::invalid_argument("a spacing is wanted at arc length " + std::to_string(w.at) + ", which is not on the wall");
   std::vector<Real> ends{0};
   for (const auto & c : wall.corners())
     if (c.at > 0 && c.at < all)
@@ -68,8 +72,23 @@ std::vector<Real> wall_nodes(const Outline & wall, Real largest, Real at_corner,
         sizes.want(0, at_corner);
       if (sharp(ends[k + 1]))
         sizes.want(piece, at_corner);
-      const Real count = sizes.count();
+      for (const auto & w : wanted) // from beyond a corner too, less and less
+        sizes.want(w.at - ends[k], w.size, w.band);
+      Real count = sizes.count();
       const unsigned int n = whole * std::max(1, int(std::ceil(count / whole - 1e-9)));
+      if (!wanted.empty())
+        {
+          // A whole number of spacings by a smaller largest one, so that what is wanted stays as it is and both sides of a corner agree
+          Real low = piece / n / 2, high = largest;
+          for (int turn = 0; turn < 60; ++turn)
+            {
+              const Real middle = std::sqrt(low * high);
+              sizes.cap(middle);
+              (sizes.count() > n ? low : high) = middle;
+            }
+          sizes.cap(high);
+          count = sizes.count();
+        }
       for (unsigned int c = 0; c < n; ++c)
         nodes.push_back(ends[k] + sizes.place(count * c / n));
     }
