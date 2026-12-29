@@ -1,5 +1,6 @@
 // The distance to the wall and the direction from it: each kind of side against a dense sampling of itself, then whole meshes
-// against shapes known in closed form. The bars X2, X3 and X4 are those of docs/SPRINT-b4-wall-distance.md.
+// against shapes known in closed form. Every mesh is searched by the tree and plainly, and the
+// two must agree to the bit (X1). The bars X1 to X4 and X6 are those of docs/SPRINT-b4-wall-distance.md.
 
 #include "check.h"
 #include "shapes.h"
@@ -31,6 +32,19 @@ double largest(const MeshBase & mesh) // the mesh's size
     for (int k = 0; k < 3; ++k)
       low(k) = std::min(low(k), (*n)(k)), high(k) = std::max(high(k), (*n)(k));
   return (high - low).norm();
+}
+
+/// The distance and direction by the tree, and by the plain search too, unless that would take long. X1.
+FromWall from(const MeshBase & mesh, const std::vector<boundary_id_type> & wall)
+{
+  const auto found = wall_distance(mesh, wall);
+  if (double(wall_sides(mesh, wall).size()) * mesh.n_nodes() < 3e7)
+    {
+      const auto plain = wall_distance_plain(mesh, wall);
+      CHECK(found.distance == plain.distance);
+      CHECK(found.direction == plain.direction);
+    }
+  return found;
 }
 
 double degrees(const Point & a, const Point & b) { return std::atan2(a.cross(b).norm(), a * b) * 180 / pi; }
@@ -175,6 +189,7 @@ struct Truth
   std::function<double(const Point &)> distance;
   std::function<Point(const Point &)> direction;
   std::function<bool(const Point &)> counts = [](const Point &) { return true; }; ///< whether the wall under the node is in the mesh
+  std::function<bool(const Point &)> ends = [](const Point &) { return false; };  ///< whether the wall ends at this node of it
 };
 
 struct Off
@@ -189,17 +204,18 @@ Off off(const MeshBase & mesh, boundary_id_type wall, const Truth & truth)
 {
   Off e;
   const auto sides = wall_sides(mesh, {wall});
-  const bool edges = sides[0].shape != Shape::face;
+  const bool edges = sides[0].shape == Shape::straight_edge || sides[0].shape == Shape::curved_edge;
   std::map<dof_id_type, std::vector<Point>> normals;
-  std::set<dof_id_type> middles;
   for (const auto & s : sides)
     {
-      if (s.shape == Shape::curved_edge)
-        middles.insert(s.nodes[2]);
       const int n = edges ? 60 : 20;
       for (int i = 0; i <= n; ++i)
         for (int j = 0; j <= (edges ? 0 : n); ++j)
-          e.sag = std::max(e.sag, std::abs(truth.distance(s.at(2. * i / n - 1, 2. * j / n - 1))));
+          {
+            const Point p = s.shape != Shape::triangle ? s.at(2. * i / n - 1, 2. * j / n - 1)
+                                                       : s.points[0] + ((s.points[1] - s.points[0]) * (n - j) + (s.points[2] - s.points[0]) * j) * (double(i) / n / n);
+            e.sag = std::max(e.sag, std::abs(truth.distance(p)));
+          }
       for (unsigned int k = 0; k < s.number; ++k)
         normals[s.nodes[k]].push_back(s.normal(0, 0));
     }
@@ -207,7 +223,7 @@ Off off(const MeshBase & mesh, boundary_id_type wall, const Truth & truth)
     for (const auto & a : all)
       for (const auto & b : all)
         e.half = std::max(e.half, degrees(a, b) / 2);
-  const auto found = wall_distance_plain(mesh, {wall});
+  const auto found = from(mesh, {wall});
   double unit = 0;
   for (const auto * n : mesh.node_ptr_range())
     {
@@ -217,8 +233,7 @@ Off off(const MeshBase & mesh, boundary_id_type wall, const Truth & truth)
         continue;
       e.distance = std::max(e.distance, std::abs(found.distance[n->id()] - truth.distance(*n)));
       const auto at = normals.find(n->id());
-      const std::size_t whole = !edges ? 4 : sides[0].shape == Shape::curved_edge && middles.count(n->id()) ? 1 : 2;
-      auto & worst = at == normals.end() ? e.direction : at->second.size() < whole ? e.at_edge : e.at_wall;
+      auto & worst = at == normals.end() ? e.direction : truth.ends(*n) ? e.at_edge : e.at_wall;
       worst = std::max(worst, degrees(d, truth.direction(*n)));
       if (normals.count(n->id()))
         CHECK(found.distance[n->id()] == 0);
@@ -294,7 +309,9 @@ void ellipses(const Parallel::Communicator & comm)
                     [&](const Point & p) {
                       const double t = foot(p);
                       return Point(std::cos(t), 2 * std::sin(t)).unit();
-                    }};
+                    },
+                    [](const Point &) { return true; },
+                    [](const Point & p) { return std::abs(p(1)) < 1e-12; }};
   for (const auto type : quads)
     refine((std::string(name(type)) + ", an ellipse").c_str(), type == QUAD9, {48, 96, 192, 384}, [&](int n) {
       ReplicatedMesh mesh(comm);
@@ -303,15 +320,127 @@ void ellipses(const Parallel::Communicator & comm)
     });
 }
 
+/// The sixth of a sphere that a cube's +x face looks out on.
+Truth sphere()
+{
+  const auto side = [](const Point & p) { return std::max(std::abs(p(1)), std::abs(p(2))) / p(0); };
+  return {[](const Point & p) { return p.norm() - 1; }, [](const Point & p) { return p.unit(); },
+          [=](const Point & p) { return side(p) <= 1 + 1e-9; }, [=](const Point & p) { return side(p) >= 1 - 1e-9; }};
+}
+
 void spheres(const Parallel::Communicator & comm)
 {
-  const Truth truth{[](const Point & p) { return p.norm() - 1; }, [](const Point & p) { return p.unit(); },
-                    [](const Point & p) { return std::max(std::abs(p(1)), std::abs(p(2))) <= p(0) * (1 + 1e-9); }};
   refine("HEX8, a sphere", false, {8, 16, 32, 64}, [&](int n) {
     ReplicatedMesh mesh(comm);
     shell(mesh, n);
-    return off(mesh, wall_side, truth);
+    return off(mesh, wall_side, sphere());
   });
+}
+
+// ---------------------------------------------------------------------------------------------- other cells: X6
+
+/// The same piece of a shell in tetrahedra or prisms, from a cube of them; the wall is side set 0, of triangles.
+void shell_of(UnstructuredMesh & mesh, ElemType type, int n)
+{
+  MeshTools::Generation::build_cube(mesh, n, n, 4, -1, 1, -1, 1, 1, 2, type);
+  for (auto * node : mesh.node_ptr_range())
+    {
+      const Point p = *node;
+      const Complex along = Complex(std::tan(pi / 4 * p(0)), std::tan(pi / 4 * p(1)));
+      const double size = p(2) / std::sqrt(1 + std::norm(along));
+      const Complex turned = along * size * std::polar(1., 0.3 * (p(2) - 1));
+      static_cast<Point &>(*node) = Point(size, turned.real(), turned.imag());
+    }
+}
+
+/// The ring, with its cells cut in two: all of them, or every second one, for a mesh of both kinds.
+void ring_of_triangles(MeshBase & mesh, int n, bool all)
+{
+  ring(mesh, QUAD4, n);
+  auto & sets = mesh.get_boundary_info();
+  std::vector<Elem *> cells;
+  for (auto * e : mesh.element_ptr_range())
+    if (all || e->id() % 2)
+      cells.push_back(e);
+  for (auto * e : cells)
+    {
+      std::vector<Node *> x;
+      for (auto & node : e->node_ref_range())
+        x.push_back(&node);
+      auto * low = mesh.add_elem(Elem::build(TRI3)), * high = mesh.add_elem(Elem::build(TRI3));
+      for (int k = 0; k < 3; ++k)
+        low->set_node(k, x[k]), high->set_node(k, x[(k + 2) % 4]); // 0 1 2 and 2 3 0
+      if (sets.has_boundary_id(e, 0, wall_side))
+        sets.add_side(low, 0, wall_side);
+      if (sets.has_boundary_id(e, 2, outer_side))
+        sets.add_side(high, 0, outer_side);
+      mesh.delete_elem(e);
+    }
+}
+
+void other_cells(const Parallel::Communicator & comm)
+{
+  const Truth circle{[](const Point & p) { return p.norm() - 1; }, [](const Point & p) { return p.unit(); }};
+  for (const bool all : {true, false})
+    refine(all ? "TRI3, a circle" : "TRI3 and QUAD4, a circle", false, {32, 64, 128, 256}, [&](int n) {
+      ReplicatedMesh mesh(comm);
+      ring_of_triangles(mesh, n, all);
+      return off(mesh, wall_side, circle);
+    });
+  for (const auto type : {TET4, PRISM6})
+    refine(type == TET4 ? "TET4, a sphere" : "PRISM6, a sphere", false, type == TET4 ? std::vector<int>{8, 16, 32, 64} : std::vector<int>{16, 32, 64, 128}, [&](int n) {
+      ReplicatedMesh mesh(comm);
+      shell_of(mesh, type, n);
+      return off(mesh, 0, sphere());
+    });
+}
+
+// Walls whose nodes are moved at random by up to 0.4 of a spacing, a curved edge's middle too, so that sides cross, fold and bulge past their nodes.
+// The cells are no longer sound, and there is no true shape: only that the tree and the plain search agree (X1).
+void a_ragged_wall(const Parallel::Communicator & comm)
+{
+  std::mt19937 dice(2);
+  std::uniform_real_distribution<double> any(-1, 1);
+  for (const auto type : {QUAD4, QUAD9, HEX8, TET4})
+    for (int trial = 0; trial < 10; ++trial)
+      {
+        ReplicatedMesh mesh(comm);
+        const bool solid = type == HEX8 || type == TET4;
+        type == TET4 ? shell_of(mesh, type, 8) : type == HEX8 ? shell(mesh, 8) : ring(mesh, type, 32);
+        const boundary_id_type wall = type == TET4 ? 0 : wall_side;
+        std::set<dof_id_type> on;
+        for (const auto & s : wall_sides(mesh, {wall}))
+          on.insert(s.nodes.begin(), s.nodes.begin() + s.number);
+        for (const auto n : on)
+          static_cast<Point &>(mesh.node_ref(n)) += Point(any(dice), any(dice), solid ? any(dice) : 0) * (0.4 * (solid ? 0.2 : 2 * pi / 32));
+        from(mesh, {wall});
+      }
+}
+
+// A cube with three of its faces as the wall, in tetrahedra and in prisms: min(x, y, z). The normal at a node where two of the faces meet is
+// the average over the sides that meet there, and one face may bring more triangles than the other: how far that leans is printed.
+void a_box_of_other_cells(const Parallel::Communicator & comm)
+{
+  for (const auto type : {HEX8, PRISM6, TET4})
+    {
+      ReplicatedMesh mesh(comm);
+      MeshTools::Generation::build_cube(mesh, 6, 6, 6, 0, 1, 0, 1, 0, 1, type);
+      const auto found = from(mesh, {4, 1, 0});
+      double distance = 0, direction = 0, lean = 0;
+      for (const auto * n : mesh.node_ptr_range())
+        {
+          const double least = std::min({(*n)(0), (*n)(1), (*n)(2)});
+          Point want;
+          for (int k = 0; k < 3; ++k)
+            want(k) = (*n)(k) <= least + 1e-12;
+          distance = std::max(distance, std::abs(found.distance[n->id()] - least));
+          auto & worst = least == 0 ? lean : direction;
+          worst = std::max(worst, degrees(found.direction[n->id()], want));
+        }
+      std::printf("  %s: the normal on the wall's edges leans by at most %.3g degrees\n", type == HEX8 ? "HEX8" : type == PRISM6 ? "PRISM6" : "TET4", lean);
+      CHECK(distance < 1e-15);
+      CHECK(direction < 1e-12);
+    }
 }
 
 // ---------------------------------------------------------------------------------------------- ties
@@ -334,7 +463,7 @@ void a_compression_corner(const Parallel::Communicator & comm)
         }
       ReplicatedMesh mesh(comm);
       const auto columns = build_columns(mesh, wall, outer, fractions(8, 0), type);
-      const auto found = wall_distance_plain(mesh, {wall_side});
+      const auto found = from(mesh, {wall_side});
       double turned = 0, distance = 0, nearest_wall = 0;
       for (unsigned int j = 0; j < columns.up; ++j)
         {
@@ -367,7 +496,7 @@ void a_box(const Parallel::Communicator & comm)
     for (int k = 0; k < 3; ++k)
       (*n)(k) = (*n)(k) * (1 + (*n)(k)) / 2;
   const std::vector<boundary_id_type> walls{4, 1, 0}; // x = 0, y = 0, z = 0
-  const auto found = wall_distance_plain(mesh, walls);
+  const auto found = from(mesh, walls);
   double distance = 0, direction = 0;
   for (const auto * n : mesh.node_ptr_range())
     {
@@ -387,7 +516,7 @@ void directions_that_cancel(const Parallel::Communicator & comm)
 {
   ReplicatedMesh mesh(comm);
   MeshTools::Generation::build_square(mesh, 3, 4, 0, 1, 0, 1, QUAD4); // cells are numbered from y = 0
-  const auto found = wall_distance_plain(mesh, {0, 2});
+  const auto found = from(mesh, {0, 2});
   for (const auto * n : mesh.node_ptr_range())
     {
       CHECK(std::abs(found.distance[n->id()] - std::min((*n)(1), 1 - (*n)(1))) < 1e-15);
@@ -414,7 +543,7 @@ void a_thin_plate(const Parallel::Communicator & comm)
             mesh.get_boundary_info().add_side(e, low < 0 ? 2 : 0, 1);
         }
     }
-  const auto found = wall_distance_plain(mesh, {1});
+  const auto found = from(mesh, {1});
   for (const auto * n : mesh.node_ptr_range())
     {
       CHECK(found.distance[n->id()] == std::abs((*n)(1)));
@@ -430,8 +559,8 @@ void walls_together(const Parallel::Communicator & comm)
     {
       ReplicatedMesh mesh(comm);
       type == HEX8 ? shell(mesh, 6) : ring(mesh, type, 24);
-      const auto in = wall_distance_plain(mesh, {wall_side}), out = wall_distance_plain(mesh, {outer_side}),
-                 both = wall_distance_plain(mesh, {wall_side, outer_side}), again = wall_distance_plain(mesh, {outer_side, wall_side, outer_side});
+      const auto in = from(mesh, {wall_side}), out = from(mesh, {outer_side}),
+                 both = from(mesh, {wall_side, outer_side}), again = from(mesh, {outer_side, wall_side, outer_side});
       for (std::size_t n = 0; n < both.distance.size(); ++n)
         {
           CHECK(both.distance[n] == std::min(in.distance[n], out.distance[n]));
@@ -445,21 +574,21 @@ void walls_together(const Parallel::Communicator & comm)
       for (const auto & [cell, side, set] : sets.build_side_list())
         if (set == wall_side && ++k % 3)
           sets.remove_side(mesh.elem_ptr(cell), side, set), sets.add_side(mesh.elem_ptr(cell), side, 20 + k % 3);
-      const auto dealt = wall_distance_plain(mesh, {21, wall_side, 22});
+      const auto dealt = from(mesh, {21, wall_side, 22});
       CHECK(dealt.distance == in.distance && dealt.direction == in.direction);
-      CHECK(wall_distance_plain(mesh, {21, wall_side}).distance != in.distance);
+      CHECK(from(mesh, {21, wall_side}).distance != in.distance);
       // a side in two of the sets is one side
       for (const auto & [cell, side, set] : sets.build_side_list())
         if (set == 21)
           sets.add_side(mesh.elem_ptr(cell), side, 22);
-      const auto twice = wall_distance_plain(mesh, {21, wall_side, 22});
+      const auto twice = from(mesh, {21, wall_side, 22});
       CHECK(twice.distance == in.distance && twice.direction == in.direction);
-      CHECK(refuses([&] { wall_distance_plain(mesh, {wall_side, 99}); }, "no side set 99"));
-      CHECK(refuses([&] { wall_distance_plain(mesh, {}); }, "at least one side set"));
+      CHECK(refuses([&] { from(mesh, {wall_side, 99}); }, "no side set 99"));
+      CHECK(refuses([&] { from(mesh, {}); }, "at least one side set"));
     }
   ReplicatedMesh higher(comm);
   MeshTools::Generation::build_cube(higher, 1, 1, 1, 0, 1, 0, 1, 0, 1, HEX27);
-  CHECK(refuses([&] { wall_distance_plain(higher, {0}); }, "is a QUAD9, which has no wall distance"));
+  CHECK(refuses([&] { from(higher, {0}); }, "is a QUAD9, which has no wall distance"));
 }
 
 // The same mesh turned and shifted, or mirrored, has the same distances, and its directions turned or mirrored.
@@ -496,7 +625,7 @@ void moved(const Parallel::Communicator & comm)
                   e->set_node(k, old[order[k]]);
               }
           } // the wall is side 0 of its cells before and after
-        const auto da = wall_distance_plain(a, {wall_side}), db = wall_distance_plain(b, {wall_side});
+        const auto da = from(a, {wall_side}), db = from(b, {wall_side});
         double distance = 0, direction = 0;
         for (std::size_t n = 0; n < da.distance.size(); ++n)
           {
@@ -518,6 +647,9 @@ int main(int argc, char ** argv)
                     {"circles", circles},
                     {"ellipses", ellipses},
                     {"spheres", spheres},
+                    {"other cells", other_cells},
+                    {"a box of other cells", a_box_of_other_cells},
+                    {"a ragged wall", a_ragged_wall},
                     {"a compression corner", a_compression_corner},
                     {"a box", a_box},
                     {"directions that cancel", directions_that_cancel},

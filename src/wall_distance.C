@@ -214,7 +214,9 @@ std::pair<Real, Point> settle(const std::vector<WallSide> & sides, std::vector<s
   if (least <= tol) // on the wall, and not one of its nodes
     {
       std::size_t last = sides.size();
-      std::sort(near.begin(), near.end(), [](const auto & a, const auto & b) { return a.first < b.first; });
+      std::sort(near.begin(), near.end(), [](const auto & a, const auto & b) {
+        return std::tuple(a.first, a.second.u, a.second.v) < std::tuple(b.first, b.second.u, b.second.v);
+      });
       for (const auto & [side, foot] : near)
         if (side != last)
           directions.push_back(sides[last = side].normal(foot.u, foot.v));
@@ -223,8 +225,9 @@ std::pair<Real, Point> settle(const std::vector<WallSide> & sides, std::vector<s
 
   // The nearest first, so that it stands for those that are the same point as it. A distance d grows by e^2 / 2d at e from the
   // least: feet nearer to one another than such an e for `tol` can not be told apart by their distance.
+  // All that tells two feet apart is in the order, so that it does not matter in which order they were found.
   std::sort(near.begin(), near.end(), [](const auto & a, const auto & b) {
-    return std::pair(a.second.distance, a.first) < std::pair(b.second.distance, b.first);
+    return std::tuple(a.second.distance, a.first, a.second.u, a.second.v) < std::tuple(b.second.distance, b.first, b.second.u, b.second.v);
   });
   const Real same = 4 * std::sqrt(2 * least * tol);
   std::vector<std::pair<std::size_t, Foot>> apart;
@@ -240,6 +243,197 @@ std::pair<Real, Point> settle(const std::vector<WallSide> & sides, std::vector<s
   for (const auto & [side, foot] : apart)
     directions.push_back(-foot.from / foot.distance);
   return {least, average(directions)};
+}
+
+// ------------------------------------------------------------------------------------------------ the search
+
+struct Range
+{
+  Point low, high;
+
+  static Range none()
+  {
+    constexpr Real far = std::numeric_limits<Real>::infinity();
+    return {Point(far, far, far), Point(-far, -far, -far)};
+  }
+  void hold(const Point & p)
+  {
+    for (unsigned int k = 0; k < 3; ++k)
+      low(k) = std::min(low(k), p(k)), high(k) = std::max(high(k), p(k));
+  }
+};
+
+/// A box turned to face as the piece of wall in it does. So it is as thick as the piece bulges, which falls as the square of the piece's
+/// length. One along the axes is as thick as a slanted piece is long, and the finer the mesh the more of those are too near to pass over.
+struct Box
+{
+  std::array<Point, 3> way; ///< unit vectors, square to one another
+  Range range = Range::none(); ///< along them
+
+  /// its first way along `facing`, or along x if that is nothing
+  explicit Box(const Point & facing)
+  {
+    const Real size = facing.norm();
+    way[0] = size > 0 ? Point(facing / size) : Point(1, 0, 0);
+    unsigned int k = 0; // the axis furthest from it
+    for (const unsigned int other : {1u, 2u})
+      if (std::abs(way[0](other)) < std::abs(way[0](k)))
+        k = other;
+    Point axis;
+    axis(k) = 1;
+    way[1] = way[0].cross(axis).unit();
+    way[2] = way[0].cross(way[1]);
+  }
+  Point turned(const Point & p) const { return {way[0] * p, way[1] * p, way[2] * p}; }
+  Real distance(const Point & p) const
+  {
+    const Point q = turned(p);
+    Real sum = 0;
+    for (unsigned int k = 0; k < 3; ++k)
+      {
+        const Real d = std::max({range.low(k) - q(k), q(k) - range.high(k), Real(0)});
+        sum += d * d;
+      }
+    return std::sqrt(sum);
+  }
+};
+
+/// Points whose hull holds the side: its nodes, but for a curved edge its ends and where its end tangents meet.
+std::array<Point, 4> hull(const WallSide & side)
+{
+  auto points = side.points;
+  if (side.shape == WallSide::Shape::curved_edge)
+    points[2] = side.points[2] * 2 - (side.points[0] + side.points[1]) / 2;
+  return points;
+}
+
+/// Boxes in boxes: each is parted across its longest way, half of its sides to each part, until few are left.
+class Tree
+{
+public:
+  explicit Tree(const std::vector<WallSide> & sides)
+  {
+    for (std::size_t s = 0; s < sides.size(); ++s)
+      order.push_back(s);
+    part(sides, 0, sides.size());
+  }
+
+  /// Call look(side) for every side that may be within reach() of p, the nearer boxes first; reach() may fall as sides are looked at.
+  template <class Reach, class Look>
+  void operator()(const Point & p, const Reach & reach, const Look & look) const
+  {
+    std::array<std::pair<Real, std::size_t>, 128> waiting; // the parts are halves, so the tree is never as deep as this
+    std::size_t n = 0;
+    waiting[n++] = {branches[0].box.distance(p), 0};
+    while (n > 0)
+      {
+        const auto [off, at] = waiting[--n];
+        if (off > reach())
+          continue;
+        const auto & branch = branches[at];
+        if (branch.other == 0)
+          {
+            for (std::size_t k = branch.first; k < branch.last; ++k)
+              look(order[k]);
+            continue;
+          }
+        std::pair<Real, std::size_t> a{branches[at + 1].box.distance(p), at + 1}, b{branches[branch.other].box.distance(p), branch.other};
+        if (a.first < b.first)
+          std::swap(a, b);
+        waiting[n++] = a, waiting[n++] = b;
+      }
+  }
+
+private:
+  struct Branch
+  {
+    Box box;
+    std::size_t first, last; ///< its sides, in `order`
+    std::size_t other = 0;   ///< its second part; the first is next to it. 0: it has none
+  };
+  std::vector<Branch> branches;
+  std::vector<std::size_t> order;
+
+  void part(const std::vector<WallSide> & sides, std::size_t first, std::size_t last)
+  {
+    const std::size_t at = branches.size();
+    Point facing;
+    for (std::size_t k = first; k < last; ++k)
+      facing += sides[order[k]].normal(0, 0);
+    Box box(facing);
+    Range middles = Range::none();
+    const auto middle = [&](std::size_t s) {
+      Point sum;
+      for (unsigned int k = 0; k < sides[s].number; ++k)
+        sum += sides[s].points[k];
+      return box.turned(sum / sides[s].number);
+    };
+    for (std::size_t k = first; k < last; ++k)
+      {
+        const auto points = hull(sides[order[k]]);
+        for (unsigned int c = 0; c < sides[order[k]].number; ++c)
+          box.range.hold(box.turned(points[c]));
+        middles.hold(middle(order[k]));
+      }
+    branches.push_back({box, first, last});
+    if (last - first <= 4)
+      return;
+    const Point size = middles.high - middles.low;
+    const unsigned int way = size(0) >= size(1) && size(0) >= size(2) ? 0 : size(1) >= size(2) ? 1 : 2;
+    const std::size_t half = (first + last) / 2;
+    std::nth_element(order.begin() + first, order.begin() + half, order.begin() + last,
+                     [&](std::size_t a, std::size_t b) { return std::pair(middle(a)(way), a) < std::pair(middle(b)(way), b); });
+    part(sides, first, half);
+    branches[at].other = branches.size();
+    part(sides, half, last);
+  }
+};
+
+/// The distance and direction at every node, from the sides that `search` offers: search(p, reach, look), as the tree's.
+template <class Search>
+FromWall from_wall(const libMesh::MeshBase & mesh, const std::vector<WallSide> & sides, const Search & search)
+{
+  FromWall out{std::vector<Real>(mesh.max_node_id()), std::vector<Point>(mesh.max_node_id())};
+  Range all = Range::none();
+  for (const auto * node : mesh.node_ptr_range())
+    all.hold(*node);
+  const Real tol = 1e-12 * (all.high - all.low).norm();
+  std::vector<std::vector<Point>> normals(mesh.max_node_id()); // at the wall's own nodes
+  for (const auto & side : sides)
+    for (unsigned int k = 0; k < side.number; ++k)
+      {
+        const auto [u, v] = corner(side.shape, k);
+        if (const Point n = side.normal(u, v); n.norm_sq() > 0)
+          normals[side.nodes[k]].push_back(n);
+      }
+
+  std::vector<Foot> feet;
+  std::vector<std::pair<std::size_t, Foot>> near;
+  for (const auto * node : mesh.node_ptr_range())
+    {
+      const auto n = node->id();
+      if (!normals[n].empty())
+        {
+          out.direction[n] = average(normals[n]);
+          continue;
+        }
+      near.clear();
+      Real least = std::numeric_limits<Real>::infinity();
+      search(
+          *node, [&] { return least + 2 * tol; }, // twice, for the round-off in a box's distance
+          [&](std::size_t s) {
+            feet.clear();
+            sides[s].feet(*node, feet);
+            for (const auto & foot : feet)
+              if (foot.distance <= least + tol)
+                {
+                  near.emplace_back(s, foot);
+                  least = std::min(least, foot.distance);
+                }
+          });
+      std::tie(out.distance[n], out.direction[n]) = settle(sides, near, tol);
+    }
+  return out;
 }
 
 } // namespace
@@ -347,56 +541,19 @@ std::vector<WallSide> wall_sides(const libMesh::MeshBase & mesh, const std::vect
   return sides;
 }
 
+FromWall wall_distance(const libMesh::MeshBase & mesh, const std::vector<libMesh::boundary_id_type> & wall)
+{
+  const auto sides = wall_sides(mesh, wall);
+  return from_wall(mesh, sides, Tree(sides));
+}
+
 FromWall wall_distance_plain(const libMesh::MeshBase & mesh, const std::vector<libMesh::boundary_id_type> & wall)
 {
   const auto sides = wall_sides(mesh, wall);
-  FromWall out{std::vector<Real>(mesh.max_node_id()), std::vector<Point>(mesh.max_node_id())};
-
-  // the mesh's size, and the normals at the wall's own nodes
-  Point low, high;
-  bool first = true;
-  for (const auto * node : mesh.node_ptr_range())
-    {
-      for (unsigned int k = 0; k < 3; ++k)
-        low(k) = first ? (*node)(k) : std::min(low(k), (*node)(k)), high(k) = first ? (*node)(k) : std::max(high(k), (*node)(k));
-      first = false;
-    }
-  const Real tol = 1e-12 * (high - low).norm();
-  std::vector<std::vector<Point>> normals(mesh.max_node_id());
-  for (const auto & side : sides)
-    for (unsigned int k = 0; k < side.number; ++k)
-      {
-        const auto [u, v] = corner(side.shape, k);
-        if (const Point n = side.normal(u, v); n.norm_sq() > 0)
-          normals[side.nodes[k]].push_back(n);
-      }
-
-  std::vector<Foot> feet;
-  std::vector<std::pair<std::size_t, Foot>> near;
-  for (const auto * node : mesh.node_ptr_range())
-    {
-      const auto n = node->id();
-      if (!normals[n].empty())
-        {
-          out.direction[n] = average(normals[n]);
-          continue;
-        }
-      near.clear();
-      Real least = std::numeric_limits<Real>::infinity();
-      for (std::size_t s = 0; s < sides.size(); ++s)
-        {
-          feet.clear();
-          sides[s].feet(*node, feet);
-          for (const auto & foot : feet)
-            if (foot.distance <= least + tol)
-              {
-                near.emplace_back(s, foot);
-                least = std::min(least, foot.distance);
-              }
-        }
-      std::tie(out.distance[n], out.direction[n]) = settle(sides, near, tol);
-    }
-  return out;
+  return from_wall(mesh, sides, [&](const Point &, const auto &, const auto & look) {
+    for (std::size_t s = 0; s < sides.size(); ++s)
+      look(s);
+  });
 }
 
 } // namespace meshgen

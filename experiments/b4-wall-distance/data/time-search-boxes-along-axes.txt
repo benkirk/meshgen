@@ -1,0 +1,9 @@
+quad4     131841 nodes     512 wall sides:    0.074 s,   0.56 us a node; the plain search 1.96 s, the same to the bit
+quad4     525825 nodes    1024 wall sides:    0.395 s,   0.75 us a node, grows as N^1.21
+quad4    2100225 nodes    2048 wall sides:    2.243 s,   1.07 us a node, grows as N^1.25
+quad9     131841 nodes     256 wall sides:    0.087 s,   0.66 us a node; the plain search 0.79 s, the same to the bit
+quad9     525825 nodes     512 wall sides:    0.418 s,   0.80 us a node, grows as N^1.13
+quad9    2100225 nodes    1024 wall sides:    2.016 s,   0.96 us a node, grows as N^1.14
+hex8       35937 nodes    1024 wall sides:    0.142 s,   3.96 us a node; the plain search 5.73 s, the same to the bit
+hex8      274625 nodes    4096 wall sides:    1.665 s,   6.06 us a node, grows as N^1.21
+hex8     2146689 nodes   16384 wall sides:   23.541 s,  10.97 us a node, grows as N^1.29

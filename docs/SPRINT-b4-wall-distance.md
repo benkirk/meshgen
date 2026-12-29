@@ -1,6 +1,6 @@
 # Sprint B4: the wall distance and a wall direction, with the refactoring before it
 
-Status: **agreed by the user, 2026-12-29 (decision 8); step 0, the refactoring, M1 to M5, W1 and W2 are done, and W3 is next, on the user's word.** This document is step
+Status: **agreed by the user, 2026-12-29 (decision 8); step 0, the refactoring, M1 to M5, W1 to W3 are done, and W4 is next, on the user's word.** This document is step
 B4 of `docs/PLAN.md` planned again. It is a volume of its own: `docs/PLAN.md` keeps a line for B4 that points here, and the sprint's text,
 bars, decisions and amendments live here only.
 
@@ -307,3 +307,17 @@ The user is asked before that commit.
   - `side_ptr` of libMesh gives a curved side without its middle; the first version used it, and the orders showed it. `build_side_ptr` is right.
   - The whole suite: 59 of 59 tests. 17 bugs planted, each found; one of them, a shared node counted twice, only after the corner's mesh was changed. An
     eighteenth showed that steps to polish a face's foot changed nothing measurable, and they were deleted. The baseline (R1) was not run: no older source changed.
+- 2026-12-29. W3 done: `wall_distance` goes down a tree of boxes round the wall's sides, and only chooses which of them to look at; the rest is the plain search's
+  code. [M]
+  - X1 met, and to the bit, distance and direction: on every mesh of the tests but the finest spheres, on which the plain search is too slow, and on 40 ragged walls
+    whose nodes were moved at random.
+  - X7 met: N^1.02 to N^1.06 on three sizes of QUAD4, QUAD9 and HEX8; two million nodes take 0.8, 1.4 and 8.3 s. A first tree, of boxes along the
+    axes, missed the bar with N^1.25 and N^1.29; its record is kept, with the cause, in `experiments/b4-wall-distance/REPORT.md`.
+  - X6 met: on triangles, alone and mixed with quads, order 2.00, and on tetrahedra 2.00 (8 to 64 cells each way). Prisms give 2.01, 1.83, 2.00 from 16 to 128, but
+    1.77 from 8 to 16, outside the bar; the error is below the sag on all.
+  - A finding on the rule for a wall node's normal. Where flat faces meet, it is the plain average over the sides there, and one face may bring two
+    triangles where the other brings one: on a cube of prisms with three walls the normal on the edges leans by up to 18.4 degrees; HEX8, and tetrahedra cut
+    evenly, by none. No mesh the reader takes today has triangles on its wall. Weighting each side by its angle at the node would remove it [inferred, not
+    tried]; the rule is the user's.
+  - R2: the whole suite passes, 62 tests, 3 of them new groups; 9 bugs planted, each found, one of them only after the ragged walls were added. R1 was not run: no older
+    source changed.

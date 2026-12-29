@@ -14,7 +14,7 @@ foreach(group "concentric circles" "smooth shapes" "a fine nose" "a fillet" "wal
   add_test(NAME "generator: ${group}" COMMAND test_generator "${group}")
 endforeach()
 
-foreach(group "a side against a sampling of it" "two feet on one edge" "circles" "ellipses" "spheres" "a compression corner" "a box" "directions that cancel"
+foreach(group "a side against a sampling of it" "two feet on one edge" "circles" "ellipses" "spheres" "other cells" "a box of other cells" "a ragged wall" "a compression corner" "a box" "directions that cancel"
               "a thin plate" "walls together" "moved")
   add_test(NAME "wall distance: ${group}" COMMAND test_wall_distance "${group}")
 endforeach()

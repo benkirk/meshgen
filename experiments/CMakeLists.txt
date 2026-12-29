@@ -1,6 +1,6 @@
 # The experiments' programs, one or more a directory; its REPORT.md says how each is run. A new one needs a line here, and nothing
 # in the tests. They are built as build/experiments/NAME.
-foreach(program b1-field/wall_flux b2-tip/tip heg-cylinder/heg heg-cylinder/earlier b3-ellipses/ellipses flare/flare double-cone/double_cone)
+foreach(program b1-field/wall_flux b2-tip/tip heg-cylinder/heg heg-cylinder/earlier b3-ellipses/ellipses flare/flare double-cone/double_cone b4-wall-distance/time_search)
   get_filename_component(name ${program} NAME)
   add_executable(${name} ${program}.C)
   target_link_libraries(${name} PRIVATE meshgen)

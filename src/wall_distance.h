@@ -10,6 +10,9 @@
 // that differ only because a distance hardly changes about its least are one point. At a node of the wall it is the average of the
 // normals, into the mesh, of the wall's sides that meet there. Sides are numbered by cell, then by the side's number on it.
 //
+// THE SEARCH goes down a tree of boxes round the sides, and passes over a box that is further off than the nearest point found so far,
+// by more than a tie allows. It only says which sides to look at: the rest is the same code as for the plain search, which looks at all.
+//
 // Nothing here is of the plane or of one type of cell: what counts is the side. The normals' sign is by libMesh's order of a side's
 // nodes, which holds for a cell that is not turned over: look for faults first (faults.h).
 
@@ -74,7 +77,10 @@ struct FromWall
   std::vector<libMesh::Point> direction; ///< unit vectors
 };
 
-/// By trying every wall side at every node: what a faster search is checked against. The mesh need not be prepared for use.
+/// At every node of `mesh`, from the side sets `wall`. The mesh need not be prepared for use.
+FromWall wall_distance(const libMesh::MeshBase & mesh, const std::vector<libMesh::boundary_id_type> & wall);
+
+/// The same, by trying every wall side at every node: what the search is checked against, to the bit.
 FromWall wall_distance_plain(const libMesh::MeshBase & mesh, const std::vector<libMesh::boundary_id_type> & wall);
 
 } // namespace meshgen
