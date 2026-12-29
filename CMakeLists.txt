@@ -13,13 +13,13 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 include(cmake/LibMesh.cmake)
 
-add_library(meshgen STATIC src/analytic.C src/bodies.C src/columns.C src/competitors.C src/faults.C src/field.C src/generator.C
+add_library(meshgen STATIC src/analytic.C src/bodies.C src/columns.C src/compare.C src/competitors.C src/faults.C src/field.C src/generator.C
                            src/grid.C src/lines.C src/mesh_file.C src/outline.C src/panels.C src/shell.C src/slide.C src/spacing.C)
 target_include_directories(meshgen PUBLIC src)
 target_link_libraries(meshgen PUBLIC libmesh)
 target_compile_options(meshgen PUBLIC -Wall -Wextra -Wno-psabi)
 
-foreach(app mesh_check mesh_sample)
+foreach(app mesh_check mesh_same mesh_sample)
   add_executable(${app} apps/${app}.C)
   target_link_libraries(${app} PRIVATE meshgen)
 endforeach()

@@ -31,8 +31,8 @@ It is a companion to a finite element flow solver that reads its meshes; it cont
 | `bin/dev` | runs a command inside that image |
 | `python/meshgen/` | code the experiments share |
 | `experiments/` | the proof of concept's scripts on analytic shapes, each with a `REPORT.md`: `experiments/a1-exact-fields/` in Python, `experiments/b1-field/`, `experiments/b2-generator/`, `experiments/b2-tip/`, `experiments/heg-cylinder/`, `experiments/b3-ellipses/`, `experiments/flare/` and `experiments/double-cone/` in C++ |
-| `src/` | the generator's library, in C++ on libMesh: the Exodus II reader and writer, the fault check, meshes of straight columns, the field and its gradient, linear panels, two analytic shapes; outlines, spacing laws, lines, sliding, and the generator that puts them together (`src/generator.h`) |
-| `apps/` | its programs: `mesh_check` and `mesh_sample` |
+| `src/` | the generator's library, in C++ on libMesh: the Exodus II reader and writer, the fault check, the comparison of two meshes, meshes of straight columns, the field and its gradient, linear panels, two analytic shapes; outlines, spacing laws, lines, sliding, and the generator that puts them together (`src/generator.h`) |
+| `apps/` | its programs: `mesh_check`, `mesh_same` and `mesh_sample` |
 | `test/py/`, `test/cxx/` | checks that run in seconds |
 | `examples/` | sample general meshes (none yet) |
 
@@ -58,6 +58,8 @@ bin/dev build/mesh_check build/annulus.e              # what a mesh holds, and w
 `cone4` and `cone9`, a double cone's meridian in QUAD4 or QUAD9, come from the generator; `apps/mesh_sample.C` shows how it is
 called. `mesh_check` looks for cells turned over or flat, boundary sides not in exactly one side set, inner sides in one, sides of more
 than two cells, two nodes at one place, and nodes of no cell. What its Jacobian test proves, and does not, is in `src/faults.h`.
+`mesh_same A B` says whether two meshes are the same bit for bit, and what differs. `experiments/baseline.sh` runs every job of the experiments and keeps
+what it makes; `experiments/same.sh` compares two such runs, before and after a change of the code.
 The files are netCDF-3 with 64-bit offsets.
 
 ## The experiments, in Python

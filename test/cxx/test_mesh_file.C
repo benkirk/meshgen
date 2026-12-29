@@ -2,6 +2,7 @@
 // says it must, worked out by hand.
 
 #include "check.h"
+#include "compare.h"
 #include "mesh_file.h"
 #include "shapes.h"
 
@@ -12,6 +13,7 @@
 
 #include <array>
 #include <bit>
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <fstream>
@@ -99,6 +101,52 @@ void faults_survive(const Parallel::Communicator & comm)
       meshgen::write_mesh(a, "faults.exo");
       meshgen::read_mesh(b, "faults.exo");
       check_same(a, b);
+    }
+}
+
+// The comparison that the refactoring rests on: each thing changed by the least there is, written, read back, and found, and nothing else said.
+void compared(const Parallel::Communicator & comm)
+{
+  using Change = std::function<void(MeshBase &)>;
+  const std::vector<std::pair<const char *, Change>> changes{
+      {"1 nodes differ, by at most ", [](MeshBase & m) { Real & x = m.node_ref(5)(0); x = std::nextafter(x, 10); }},
+      {"1 nodes differ, by at most ", [](MeshBase & m) { Real & y = m.node_ref(5)(1); y = std::nextafter(y, 10); }},
+      {"1 cells differ in type, block or nodes, the first of them cell 3", [](MeshBase & m) {
+         Node * a = m.elem_ptr(3)->node_ptr(0), * b = m.elem_ptr(3)->node_ptr(1);
+         m.elem_ptr(3)->set_node(0, b), m.elem_ptr(3)->set_node(1, a);
+       }},
+      {"the side sets' names differ", [](MeshBase & m) { m.get_boundary_info().sideset_name(meshgen::wall_side) = "another"; }},
+      {"the blocks' names differ", [](MeshBase & m) { m.subdomain_name(0) = "another"; }}};
+  for (const auto type : cell_types)
+    {
+      const auto said = [&](const Change & change) {
+        ReplicatedMesh a(comm), b(comm), read_a(comm), read_b(comm);
+        for (auto * m : {&a, &b})
+          build(*m, type, {1, 2, 9, 1e-5}, 7);
+        change(b);
+        meshgen::write_mesh(a, "one.e"), meshgen::write_mesh(b, "other.e");
+        meshgen::read_mesh(read_a, "one.e"), meshgen::read_mesh(read_b, "other.e");
+        return meshgen::differences(read_a, read_b);
+      };
+      CHECK(said([](MeshBase &) {}).empty());
+      for (const auto & [words, change] : changes)
+        {
+          const auto lines = said(change);
+          CHECK(lines.size() == 1 && lines[0].rfind(words, 0) == 0);
+        }
+      const auto moved = said(changes[0].second);
+      CHECK(!moved.empty() && moved[0].find(": node 5 at (") != std::string::npos);
+      // a side moved to another set that is there already: it is missing from one and new in the other
+      const auto sides = said([](MeshBase & m) {
+        auto & sets = m.get_boundary_info();
+        const auto [cell, side, set] = sets.build_side_list()[0];
+        sets.remove_side(m.elem_ptr(cell), side, set);
+        sets.add_side(m.elem_ptr(cell), side, set == meshgen::wall_side ? meshgen::outer_side : meshgen::wall_side);
+      });
+      CHECK(sides.size() == 2 && sides[0].rfind("1 sides are in a side set of the first mesh only", 0) == 0 &&
+            sides[1].rfind("1 sides are in a side set of the second mesh only", 0) == 0);
+      const auto more = said([](MeshBase & m) { m.add_point(Point(5, 5, 0), m.max_node_id()); });
+      CHECK(more.size() == 1 && more[0].ends_with(" nodes"));
     }
 }
 
@@ -245,6 +293,7 @@ int main(int argc, char ** argv)
   return run_tests(argc, argv,
                    {{"what is written is read back exactly", round_trip},
                     {"a mesh with faults is read back with them", faults_survive},
+                    {"a change of one thing is found", compared},
                     {"what is not taken is refused by name", refusals},
                     {"the file's layout, QUAD4", layout_quad4},
                     {"the file's layout, QUAD9", layout_quad9},

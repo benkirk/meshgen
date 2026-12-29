@@ -1,6 +1,6 @@
 # Sprint B4: the wall distance and a wall direction, with the refactoring before it
 
-Status: **agreed by the user, 2026-12-29 (decision 8); no code is written, and step 0 is next, on the user's word.** This document is step
+Status: **agreed by the user, 2026-12-29 (decision 8); step 0 is done, and M1 is next, on the user's word.** This document is step
 B4 of `docs/PLAN.md` planned again. It is a volume of its own: `docs/PLAN.md` keeps a line for B4 that points here, and the sprint's text,
 bars, decisions and amendments live here only.
 
@@ -96,7 +96,8 @@ What the code has today [C]: `solve_laplace` has no source, takes one cell type,
 
 **The refactoring,** after each move.
 
-- R1. Every job's table is the same to the character as the baseline, apart from the ellipses' "made in ... s". Every mesh file is equal
+- R1. Every job's table is the same to the character as the baseline, apart from the ellipses' "made in ... s" and libMesh's own
+  warnings of old calls. Every mesh file is equal
   node for node, cell for cell and side set for side set. A difference in last digits is shown to the user and agreed before the commit.
 - R2. Every test that passed before passes (43 at the start), and each new function has a test, with a bug planted to prove the test.
 - R3. Case files written outside this repository for `double_cone` give their baseline tables.
@@ -143,7 +144,7 @@ One commit each, on the user's word. The tests named run after each.
   files carry a time stamp, so two files can not be compared byte for byte.
 - A script that runs every public job and keeps its table and meshes under `out/`, which git ignores: `heg` (its three arms), `ellipses`
   (30 and 40 degrees, each of field, lines, straight, normals), `flare` and `double_cone` on the made-up cases (block, point, round, and
-  round with straight columns), `tip`, `earlier`, and `mesh_sample`'s five shapes.
+  round with straight columns; and the block with an uneven margin), `tip`, `earlier`, `wall_flux`, and `mesh_sample`'s five shapes.
 - The same for the case files written outside this repository, kept outside it.
 - Test: a node moved by one digit is caught; so is a side moved to another side set.
 
@@ -229,3 +230,13 @@ The user is asked before that commit.
   and X1 covers the direction too, because the generator starts a corner's own column along its bisector; (3) W6's least squares gets its
   weight, 1/d^2, and the finite element average is its equal: the claim that least squares comes down to B1's differences held only with
   that weight; (4) M1's cost is stated, it was "none"; (5) the documentation test takes this file as a plan.
+- 2026-12-29. Step 0 done: `mesh_same` (the comparison is in `src/compare.h`), `experiments/baseline.sh` and `experiments/same.sh`. Commands: `bin/dev
+  experiments/baseline.sh out/baseline`, the same again into another directory, and `same.sh` on the two. [M]
+  - Two runs of unchanged code are the same in all 75 files, 25 tables and 50 meshes. So R1 can ask for the same to the character.
+  - 18 of the 20 tables kept in the repository are today's. Two are older than the generator: `experiments/b2-tip/data/tip.txt` (cells under sin 45 were
+    34 and are 38 in the first row) since commit 55ae559, which brought the rounding of layers over a compression corner, and one last digit
+    of `experiments/b3-ellipses/data/30-field.txt` (axis, 0.0032 and now 0.0031) since one of the commits from 6d0b819 to 185f071. Found by building the commits between.
+    The files are left as they are; the baseline is today's code.
+  - Bugs planted: a tolerance of 1e-14 on nodes, the side sets' numbers ignored, two of a cell's nodes ignored. The test fails for each.
+  - The baseline of the case files kept outside this repository is taken too (R3).
+  - Two items were added to the list of jobs: `wall_flux`, since W1 changes the solver it calls, and the block with an uneven margin.

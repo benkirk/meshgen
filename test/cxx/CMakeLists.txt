@@ -26,6 +26,11 @@ foreach(shape annulus4 annulus9 shell8 cone4 cone9)
   set_tests_properties(sample_${shape} PROPERTIES FIXTURES_SETUP ${shape})
   set_tests_properties(check_${shape} PROPERTIES FIXTURES_REQUIRED ${shape} PASS_REGULAR_EXPRESSION "\nsound\n")
 endforeach()
+# And the one that compares: a mesh with itself, and with another
+add_test(NAME same COMMAND mesh_same annulus4.e annulus4.e)
+set_tests_properties(same PROPERTIES FIXTURES_REQUIRED annulus4 PASS_REGULAR_EXPRESSION "the same: ")
+add_test(NAME not_same COMMAND mesh_same annulus4.e annulus9.e)
+set_tests_properties(not_same PROPERTIES FIXTURES_REQUIRED "annulus4;annulus9" PASS_REGULAR_EXPRESSION "DIFFERENT: [0-9]+ and [0-9]+ nodes")
 
 # Another: experiments/b2-tip/REPORT.md
 add_executable(tip ${PROJECT_SOURCE_DIR}/experiments/b2-tip/tip.C)
