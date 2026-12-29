@@ -1,6 +1,6 @@
 # Sprint B4: the wall distance and a wall direction, with the refactoring before it
 
-Status: **agreed by the user, 2026-12-29 (decision 8); step 0, the refactoring, M1 to M5, W1 to W4 are done, which closes the products, and W5 is next, on the user's word.** This document is step
+Status: **agreed by the user, 2026-12-29 (decision 8); step 0, the refactoring, M1 to M5, W1 to W5 are done, the products with W4, and W6 is next, on the user's word.** This document is step
 B4 of `docs/PLAN.md` planned again. It is a volume of its own: `docs/PLAN.md` keeps a line for B4 that points here, and the sprint's text,
 bars, decisions and amendments live here only.
 
@@ -58,6 +58,10 @@ text is given.
 9. **M3 may move the double cone's meshes.** Offered the old formula for the double cone, so that its meshes stay as they were, or the outline's
    answer in both jobs: "2 seems like the better answer doesn't it??", the second, and "The meshes are like 12 hours old and not disseminated so
    we can do the right thing". So the baseline is taken again after M3.
+
+10. **A detour after W8: the smoothed eikonal equation, by PETSc's iterative solvers.** "We could use petscs significant linear solvers ans snes for the ultimate goal of an ekional approximation maybe even with
+    algebraic multigrid. This could be a mini sprint detour after the rest of W". Offered in answer, and agreed with "Yes": first multigrid on W5's Poisson problem, then the smoothed eikonal by SNES, both judged against the exact
+    distance; at W7 the direction may stay the exact one for now and be chosen for good after the detour. It is a sprint of its own, not planned yet. It lifts "not in scope" for an iterative solver and the screened form there, not here.
 
 Also the user's, from before the sprint: "we've accomplished a lot and I'm happy with a B3 pause for now. The replan should include any
 refactoring necessary to make things more general between modules" (2026-12-29).
@@ -333,3 +337,11 @@ The user is asked before that commit.
     against limits did not: the limits are a case's own table.
   - R1: the same, 75 files. R2: 66 of 66 tests, 4 of them new, and a new group inside `test_mesh_file`. R3: the same, 56 files. 16 bugs planted, 15 found by the tests. The one
     missed, a wrong file left in place after a failure while writing, no test can bring about; it was checked by hand, with a writer that changes one value by 1e-15: the program says so and deletes the file.
+- 2026-12-29. W5 done: `solve_poisson` in `src/field.h`, `circle.py`, `time_poisson.C` and `poisson_reach.sh` in `experiments/b4-wall-distance/`, whose report has the numbers. [M]
+  - The circle's table in "Why B4 changed" comes out the same from the kept script. On a sphere the method is about twice as far off: +35% where the circle has +15%.
+  - The exact phi on a shell, derived here, meets its equation and both conditions; the test checks that first.
+  - P1 met: 1.99 to 2.00 for QUAD4, 3.79 to 3.99 for QUAD9, 1.85 to 2.00 for HEX8. On the shell with its wall outside the largest error's order settles at 1.84 to 1.87, near the bar's edge, from the piece's four corners; the root
+    mean square has 2.00.
+  - P5: in the plane two million nodes take 51 s and 4.6 GB. In 3D the solver the code asks for, PETSc's LU, takes 72 s at 118 thousand nodes and grows as N^2. CHOLMOD, in the same PETSc and by an option only, does 913 thousand in 139 s and
+    11.8 GB. The runs stopped there, before 20 GB. So the second risk, the direct solver's reach, is real in 3D.
+  - R2: 66 of 66 tests, with a new group inside `test_field`; 5 bugs planted, each found. R1 was not run: the solver's code did not change.

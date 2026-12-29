@@ -37,6 +37,10 @@ std::vector<libMesh::Real> solve_field(libMesh::MeshBase & mesh,
                                        const std::vector<libMesh::boundary_id_type> & wall = {wall_side},
                                        const std::vector<libMesh::boundary_id_type> & outer = {outer_side});
 
+/// Poisson's field over a wall: lap(phi) = -1, with phi 0 on the side sets `wall` and no flux through the others. A distance can be made of it and
+/// its gradient, exact over a flat wall only (docs/SPRINT-b4-wall-distance.md); the exact distance is in wall_distance.h.
+std::vector<libMesh::Real> solve_poisson(libMesh::MeshBase & mesh, const std::vector<libMesh::boundary_id_type> & wall = {wall_side});
+
 /// What is known of a field beyond the first or last column of a mesh that is not closed.
 enum class Beyond
 {

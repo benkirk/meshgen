@@ -1,0 +1,26 @@
+== quad4, first cell 1e-5
+quad4      256    131841 nodes, first cell 1e-05:     0.93 s,   0.290 GB in all,   0.092 before the solve; off by at most 2.081e-05, root mean square 3.775e-06
+quad4      512    525825 nodes, first cell 1e-05:     6.35 s,   1.086 GB in all,   0.224 before the solve; off by at most 4.291e-06, root mean square 8.168e-07; time as N^1.39, memory as N^0.95
+quad4     1024   2100225 nodes, first cell 1e-05:    50.57 s,   4.577 GB in all,   0.744 before the solve; off by at most 8.678e-07, root mean square 1.769e-07; time as N^1.50, memory as N^1.04
+== quad9, first cell 1e-5
+quad9      256    131841 nodes, first cell 1e-05:     0.84 s,   0.278 GB in all,   0.074 before the solve; off by at most 1.661e-08, root mean square 1.986e-09
+quad9      512    525825 nodes, first cell 1e-05:     5.84 s,   1.053 GB in all,   0.155 before the solve; off by at most 7.388e-10, root mean square 8.911e-11; time as N^1.40, memory as N^0.96
+quad9     1024   2100225 nodes, first cell 1e-05:    47.44 s,   4.465 GB in all,   0.480 before the solve; off by at most 3.078e-11, root mean square 3.795e-12; time as N^1.51, memory as N^1.04
+== hex8, first cell 1e-5
+hex8        16      4913 nodes, first cell 1e-05:     0.13 s,   0.076 GB in all,   0.049 before the solve; off by at most 0.02707, root mean square 0.006887
+hex8        32     35937 nodes, first cell 1e-05:     6.88 s,   0.400 GB in all,   0.061 before the solve; off by at most 0.006071, root mean square 0.001319; time as N^1.99, memory as N^0.83
+hex8        48    117649 nodes, first cell 1e-05:    71.51 s,   1.818 GB in all,   0.091 before the solve; off by at most 0.002498, root mean square 0.0005201; time as N^1.97, memory as N^1.28
+== quad4, first cell 1e-5, -pc_type cholesky -pc_factor_mat_solver_type cholmod
+quad4      256    131841 nodes, first cell 1e-05:     0.45 s,   0.255 GB in all,   0.090 before the solve; off by at most 2.081e-05, root mean square 3.775e-06
+quad4      512    525825 nodes, first cell 1e-05:     1.97 s,   0.911 GB in all,   0.224 before the solve; off by at most 4.291e-06, root mean square 8.168e-07; time as N^1.07, memory as N^0.92
+quad4     1024   2100225 nodes, first cell 1e-05:    17.94 s,   3.236 GB in all,   0.743 before the solve; off by at most 8.678e-07, root mean square 1.769e-07; time as N^1.60, memory as N^0.92
+== hex8, first cell 1e-5, -pc_type cholesky -pc_factor_mat_solver_type cholmod
+hex8        16      4913 nodes, first cell 1e-05:     0.04 s,   0.077 GB in all,   0.051 before the solve; off by at most 0.02707, root mean square 0.006887
+hex8        32     35937 nodes, first cell 1e-05:     0.66 s,   0.233 GB in all,   0.061 before the solve; off by at most 0.006071, root mean square 0.001319; time as N^1.41, memory as N^0.56
+hex8        48    117649 nodes, first cell 1e-05:     3.91 s,   0.866 GB in all,   0.093 before the solve; off by at most 0.002498, root mean square 0.0005201; time as N^1.50, memory as N^1.11
+hex8        64    274625 nodes, first cell 1e-05:    16.37 s,   2.396 GB in all,   0.152 before the solve; off by at most 0.001327, root mean square 0.0002727; time as N^1.69, memory as N^1.20
+== hex8, first cell 1e-5, -pc_type cholesky -pc_factor_mat_solver_type cholmod
+hex8        64    274625 nodes, first cell 1e-05:    14.92 s,   2.409 GB in all,   0.151 before the solve; off by at most 0.001327, root mean square 0.0002727
+hex8        80    531441 nodes, first cell 1e-05:    50.61 s,   5.887 GB in all,   0.247 before the solve; off by at most 0.000812, root mean square 0.0001664; time as N^1.85, memory as N^1.35
+hex8        96    912673 nodes, first cell 1e-05:   139.45 s,  11.844 GB in all,   0.394 before the solve; off by at most 0.0005433, root mean square 0.0001115; time as N^1.87, memory as N^1.29
+size 112, 1442897 nodes: not run, 21.4113 GB expected

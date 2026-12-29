@@ -201,6 +201,14 @@ std::vector<Real> solve_field(libMesh::MeshBase & mesh, const std::vector<libMes
   return solve_laplace(mesh, values);
 }
 
+std::vector<Real> solve_poisson(libMesh::MeshBase & mesh, const std::vector<libMesh::boundary_id_type> & wall)
+{
+  std::map<libMesh::boundary_id_type, SideValue> values;
+  for (const auto set : wall)
+    values[set] = [](const Point &) { return 0; };
+  return solve_laplace(mesh, values, [](const Point &) { return 1; });
+}
+
 std::vector<RealGradient> nodal_gradient(const libMesh::MeshBase & mesh, const Columns & columns,
                                          const std::vector<Real> & phi, Beyond first, Beyond last,
                                          const std::vector<unsigned int> & breaks)

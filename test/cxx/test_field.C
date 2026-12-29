@@ -537,6 +537,93 @@ void split(MeshBase & mesh, boundary_id_type from, boundary_id_type to)
 }
 
 // A wall in two side sets is the same wall, and the wall and the outer side changed about give 1 - phi.
+// Poisson's field over a wall of radius 1, or inside one, no flux through the other circle or sphere at R2. Bar P1 of docs/SPRINT-b4-wall-distance.md.
+double ring_exact(double r, double R2) { return (1 - r * r) / 4 + R2 * R2 / 2 * std::log(r); }
+double shell_exact(double r, double R2) { return (1 - r * r) / 6 + R2 * R2 * R2 / 3 * (1 - 1 / r); }
+
+void poisson_over_a_wall(const Parallel::Communicator & comm)
+{
+  // the formulas themselves, against the equation, in 2 and 3 dimensions: (r^(d-1) phi')' / r^(d-1) = -1, phi(1) = 0, phi'(R2) = 0
+  for (const int d : {2, 3})
+    for (const double R2 : {0.5, 2., 6.})
+      {
+        const auto phi = [&](double r) { return d == 2 ? ring_exact(r, R2) : shell_exact(r, R2); };
+        const double h = 1e-3;
+        const auto slope = [&](double r) { return (phi(r - 2 * h) - 8 * phi(r - h) + 8 * phi(r + h) - phi(r + 2 * h)) / (12 * h); };
+        CHECK(phi(1) == 0 && std::abs(slope(R2)) < 1e-9);
+        for (const double part : {0.1, 0.4, 0.8})
+          {
+            const double r = 1 + part * (R2 - 1), k = 1e-3;
+            const auto flux = [&](double x) { return std::pow(x, d - 1) * slope(x); };
+            CHECK(std::abs((flux(r - 2 * k) - 8 * flux(r - k) + 8 * flux(r + k) - flux(r + 2 * k)) / (12 * k) / std::pow(r, d - 1) + 1) < 1e-6);
+          }
+      }
+
+  // The order. A whole ring, its columns turned by 0.3 radians on the way out so that the cells are askew; a sixth of a shell, whose ends lie
+  // along the radius and let nothing through. Layers grow by one law, so that each mesh halves the one before.
+  for (const auto type : {QUAD4, QUAD9, HEX8})
+    for (const bool inside : {false, true}) // the wall is the inner circle or the outer one
+      {
+        double before = 0, mean_before = 0;
+        const std::vector<int> numbers = type == HEX8 ? std::vector<int>{4, 8, 16, 24} : std::vector<int>{32, 64, 128, 256};
+        for (std::size_t k = 0; k < numbers.size(); ++k)
+          {
+            const int n = numbers[k], up = type == HEX8 ? n : n / 4;
+            const auto height = [&](int j) { return std::expm1(2. * j / up) / std::expm1(2.); };
+            ReplicatedMesh mesh(comm);
+            if (type == HEX8)
+              {
+                build_shell(mesh, {1, 2, unsigned(up)}, n);
+                for (auto * node : mesh.node_ptr_range())
+                  static_cast<Point &>(*node) *= (1 + height(std::lround((node->norm() - 1) * up))) / node->norm();
+              }
+            else
+              {
+                std::vector<Point> in, out;
+                std::vector<Real> heights;
+                for (int i = 0; i < n; ++i)
+                  in.push_back(space(std::polar(1., -2 * pi * i / n))), out.push_back(in.back() * 2);
+                for (int j = 0; j <= up; ++j)
+                  heights.push_back(j == up ? 1 : height(j));
+                build_columns(mesh, in, out, heights, type, true);
+                for (auto * node : mesh.node_ptr_range())
+                  static_cast<Point &>(*node) = space(plane(*node) * std::polar(1., 0.3 * (node->norm() - 1)));
+              }
+            const double wall = inside ? 2 : 1, other = inside ? 0.5 : 2; // by the wall's radius
+            const auto phi = solve_poisson(mesh, {boundary_id_type(inside ? outer_side : wall_side)});
+            double off = 0, most = 0, squares = 0;
+            for (const auto * node : mesh.node_ptr_range())
+              {
+                const double r = node->norm() / wall, exact = wall * wall * (type == HEX8 ? shell_exact(r, other) : ring_exact(r, other));
+                off = std::max(off, std::abs(phi[node->id()] - exact)), most = std::max(most, exact);
+                squares += std::pow(phi[node->id()] - exact, 2);
+              }
+            const double mean = std::sqrt(squares / mesh.n_nodes());
+            std::printf("  %-6s %-15s %4d: off by at most %9.3g of %.3g", type == HEX8 ? "HEX8" : type == QUAD9 ? "QUAD9" : "QUAD4", inside ? "wall outside" : "wall inside", n, off, most);
+            if (k)
+              {
+                const double finer = std::log(double(n) / numbers[k - 1]), p = std::log(before / off) / finer, of_mean = std::log(mean_before / mean) / finer;
+                std::printf(", order %.2f, of the root mean square %.2f", p, of_mean);
+                CHECK(type == QUAD9 ? p >= 3 : std::abs(p - 2) <= 0.2);
+                CHECK(type == QUAD9 ? of_mean >= 3 : std::abs(of_mean - 2) <= 0.1); // on the shell the largest is where three cells meet, and falls more slowly
+              }
+            std::printf("\n");
+            before = off, mean_before = mean;
+          }
+      }
+
+  ReplicatedMesh mesh(comm);
+  build_annulus(mesh, {1, 2, 4, 0}, 8, QUAD4);
+  CHECK(refuses([&] { solve_poisson(mesh, {}); }, "at least one side set"));
+  // two walls: phi is 0 on both, and at most what one of them alone gives
+  const auto both = solve_poisson(mesh, {wall_side, outer_side}), one = solve_poisson(mesh);
+  for (const auto * node : mesh.node_ptr_range())
+    {
+      const double r = node->norm();
+      CHECK(r < 1 + 1e-9 || r > 2 - 1e-9 ? both[node->id()] == 0 : both[node->id()] > 0 && both[node->id()] < one[node->id()]);
+    }
+}
+
 void side_sets_by_name(const Parallel::Communicator & comm)
 {
   for (const auto type : cell_types)
@@ -630,6 +717,7 @@ int main(int argc, char ** argv)
                     {"between spheres", between_spheres},
                     {"a source that varies", a_source_that_varies},
                     {"a source and values", a_source_and_values},
+                    {"Poisson's field over a wall", poisson_over_a_wall},
                     {"side sets by name", side_sets_by_name},
                     {"refusals", refusals}});
 }
