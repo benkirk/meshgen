@@ -181,6 +181,7 @@ All are the user's, 2026-12-26 unless dated otherwise. Quotation marks hold the 
     comparison says; straight columns are the one competitor run, smoothed normals are not; the wall quantities of bar 6 are still
     reported, with no win or loss drawn from them; bars 4 and 5 hold for the field's mesh as they are. End-in-mind item 3 is read the same way.
     Not met by it: a shape with no grid (decision 8), which waits with the ellipses.
+    **Moved to CUBRC run 42, the sharp body with the bare tip,** the user agreeing (2026-12-29, relayed by the solver's side).
 
 ## Proposed, waiting on the user
 
@@ -664,3 +665,5 @@ Read in full or in the part cited unless marked "abstract".
   one on the sharp body, with both tips.
 - 2026-12-29. B3 is looked at again: its bars that need no solver were met on the ellipses, no competitor has been run by the solver, and the user parks the ellipses and moves the comparison to the blunt double cone, as a
   qualitative one (decision 29).
+- 2026-12-29. The comparison of decision 29 moves from run 50 to run 42, on the sharp body with the bare tip, so that no block has to be joined to straight columns. Both meshes have the same wall nodes, first cells, layers and
+  outer curve.
