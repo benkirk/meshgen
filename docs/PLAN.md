@@ -616,3 +616,6 @@ Read in full or in the part cited unless marked "abstract".
   to get a good wrap in the stagnation layer of the filler but we'll see".
 - 2026-12-28. F1 to F4 are built and tested, and the job of F5 with a made-up case (`experiments/flare/REPORT.md`). F1 came out simpler than its text: `close_body` finds the
   longer extension itself. A trial level 0 was shown to the user; the family proper waits for the first cells' table from the solver's side.
+- 2026-12-28. Run 14's family at a 50 um fillet is finished after three rounds with the companion solver, and bar 8 is met (`experiments/flare/REPORT.md`, "The rounds"). The user allowed its separation and reattachment, and how
+  far the shock moved each round, to be published ("Yes"), and then the same for a 100 um fillet with its changes in pressure and heating ("Yes"). F7 is done: the radius moves separation by 1.4 mm, so 50 um is not yet a sharp edge.
+  Reacting cases chosen by the solver's side follow.
