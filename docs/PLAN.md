@@ -651,3 +651,5 @@ Read in full or in the part cited unless marked "abstract".
 - 2026-12-28. Run 14's family at a 50 um fillet is finished after three rounds with the companion solver, and bar 8 is met (`experiments/flare/REPORT.md`, "The rounds"). The user allowed its separation and reattachment, and how
   far the shock moved each round, to be published ("Yes"), and then the same for a 100 um fillet with its changes in pressure and heating ("Yes"). F7 is done: the radius moves separation by 1.4 mm, so 50 um is not yet a sharp edge.
   Reacting cases chosen by the solver's side follow.
+- 2026-12-29. D1 and D2 are built and tested (`experiments/double-cone/REPORT.md`), with the choices proposed in the step block, which the user took ("Yes please"). The solver's side has asked for five streams and begins with
+  one on the sharp body, with both tips.

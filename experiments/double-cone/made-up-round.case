@@ -1,0 +1,35 @@
+# A made-up case, to test the job: no flow was computed. A round nose, Mach 9.
+# x and r in mm from the sharp tip, first cells in um; see double_cone.C
+stream 9 0              # Mach number, degrees up from x
+sides 1 2 3 4           # wall, inflow, exit, axis
+end 20                  # the mesh ends so far past the shoulder
+nose 6.35               # its radius
+round 12                # cells from the axis to the cone on level 0
+standoff 0.95           # of the front ahead of the nose
+ahead 2.5               # the outer boundary ahead of it, and a radius added there
+radius 1
+front 9.5 5.2
+front 12 9.2
+front 20 15.6           # x and r of the outermost shock
+front 50 30.2
+front 80 47.6
+front 95 57.4
+front 105 67.2
+front 115 81.0
+front 130 105.5
+front 150 139.0
+front 170 172.0
+margin 0.12             # the outer boundary beyond the front, over the front's radius
+largest 1.2             # spacings along the wall on level 0
+corner 0.5
+separation 65 0.7 8     # x, spacing, for so far to each side
+reattachment 112 0.6 8
+first 0 2             # first cells on level 0, by the distance along the wall from the tip or the nose
+first 60 5
+first 100 5
+first 130 2
+first 190 2
+first 208 3
+across 0.25             # the largest cell across the front on level 0
+cells 5                 # for so many to each side
+layers 110

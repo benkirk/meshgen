@@ -45,3 +45,10 @@ target_link_libraries(ellipses PRIVATE meshgen)
 add_executable(flare ${PROJECT_SOURCE_DIR}/experiments/flare/flare.C)
 target_link_libraries(flare PRIVATE meshgen)
 add_test(NAME "flare: a made-up case" COMMAND flare ${PROJECT_SOURCE_DIR}/experiments/flare/made-up.case - 10)
+
+# And the double cone's, for each kind of tip: decision 28
+add_executable(double_cone ${PROJECT_SOURCE_DIR}/experiments/double-cone/double_cone.C)
+target_link_libraries(double_cone PRIVATE meshgen)
+foreach(tip block point round)
+  add_test(NAME "double cone: a made-up ${tip}" COMMAND double_cone ${PROJECT_SOURCE_DIR}/experiments/double-cone/made-up-${tip}.case - 10)
+endforeach()

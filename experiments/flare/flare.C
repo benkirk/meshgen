@@ -2,6 +2,7 @@
 // that holds the stream, the front, the first cells and where the flow separates and reattaches. Lengths there are in mm, first cells in
 // um; the meshes are in metres. Nothing about a stream is built in here. See REPORT.md and docs/PLAN.md, decisions 24 to 27.
 
+#include "../case_file.h"
 #include "faults.h"
 #include "generator.h"
 #include "mesh_file.h"
@@ -12,10 +13,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
-#include <fstream>
 #include <iostream>
-#include <map>
-#include <sstream>
 
 using namespace meshgen;
 
@@ -23,46 +21,6 @@ namespace
 {
 
 const double pi = std::acos(-1.), deg = pi / 180;
-
-/// Lines of a name and numbers; a name may come again, and its rows are kept in order. # starts a comment.
-struct Case
-{
-  std::map<std::string, std::vector<std::vector<double>>> rows;
-  explicit Case(const std::string & name)
-  {
-    std::ifstream file(name);
-    if (!file)
-      throw std::runtime_error("no case file " + name);
-    for (std::string text; std::getline(file, text);)
-      {
-        std::istringstream in(text.substr(0, text.find('#')));
-        std::string key;
-        if (!(in >> key))
-          continue;
-        std::vector<double> row;
-        for (double v; in >> v;)
-          row.push_back(v);
-        rows[key].push_back(row);
-      }
-  }
-  const std::vector<std::vector<double>> & any(const std::string & key) const
-  {
-    const auto found = rows.find(key);
-    if (found == rows.end())
-      throw std::runtime_error("the case file has no " + key);
-    return found->second;
-  }
-  const std::vector<std::vector<double>> & all(const std::string & key, std::size_t width) const
-  {
-    const auto & found = any(key);
-    for (const auto & r : found)
-      if (r.size() != width)
-        throw std::runtime_error("the case file's " + key + " takes " + std::to_string(width) + " numbers");
-    return found;
-  }
-  double one(const std::string & key) const { return all(key, 1)[0][0]; }
-  double one(const std::string & key, double otherwise) const { return rows.count(key) ? one(key) : otherwise; }
-};
 
 /// A front that wraps the nose: heights above and below the leading edge by the distance behind its foremost point, both leaving that
 /// point with one radius, so that the curve is smooth there
