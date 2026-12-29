@@ -5,8 +5,8 @@
 #include "case.h"
 #include "competitors.h"
 #include "faults.h"
+#include "front.h"
 #include "generator.h"
-#include "interpolate.h"
 #include "mesh_file.h"
 
 #include "libmesh/libmesh.h"
@@ -23,43 +23,6 @@ namespace
 {
 
 const double deg = std::acos(-1.) / 180;
-
-/// The front's radius by the distance behind its foremost point: through the measured points, and on along the last slope. By the root
-/// of that distance where the nose is round, so that the front is round there too.
-class Front
-{
-public:
-  Front(const std::vector<std::vector<double>> & points, double start, bool round) : root(round)
-  {
-    std::vector<double> t{0}, r{0};
-    for (const auto & p : points)
-      t.push_back(root ? std::sqrt(p[0] - start) : p[0] - start), r.push_back(p[1]);
-    if (t.size() < 4)
-      throw std::runtime_error("the front takes three points or more");
-    last = points.back()[0] - start, high = r.back();
-    slope = (high - points[points.size() - 3][1]) / (points.back()[0] - points[points.size() - 3][0]);
-    curve = steady(t, r);
-  }
-  double operator()(double x) const { return x <= 0 ? 0 : x > last ? high + slope * (x - last) : curve(root ? std::sqrt(x) : x); }
-
-private:
-  bool root;
-  double last, high, slope;
-  Cubic<double> curve;
-};
-
-/// A curve from x = `from` to `to`, its points closest at the start
-template <class F>
-Outline drawn(const F & r, double from, double to, bool on_axis)
-{
-  std::vector<Complex> z;
-  for (int k = 0; k <= 400; ++k)
-    {
-      const double x = (to - from) * std::pow(k / 400., 2);
-      z.push_back({from + x, r(x)});
-    }
-  return Outline({curve(z, on_axis)});
-}
 
 /// Places from 0 to `length`, `first` apart at the start and `last` at the end, a whole number of `whole` spacings, growing by less than
 /// exp(rate) a spacing
@@ -185,7 +148,7 @@ int main(int argc, char ** argv)
         else
           margin_x = {0}, margins = {given.one("margin")};
       const auto wide = [&, by = stations(margin_x, margins)](double x) { return 1 + by(start + x); }; // by the distance from the front's start
-      const Front front(given.all("front", 2), start, R > 0);
+      const Front front(given.points("front"), start, R > 0);
       const double to = end.real() - 1;
       if (R > 0)
         {

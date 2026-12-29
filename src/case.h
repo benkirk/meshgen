@@ -30,6 +30,8 @@ struct Case
   const std::vector<std::vector<double>> & any(const std::string & key) const;
   /// The same, each of `width` numbers
   const std::vector<std::vector<double>> & all(const std::string & key, std::size_t width) const;
+  /// The rows of a name as points, x and y
+  std::vector<Complex> points(const std::string & key) const;
   double one(const std::string & key) const { return all(key, 1)[0][0]; }
   double one(const std::string & key, double otherwise) const { return has(key) ? one(key) : otherwise; }
 

@@ -4,6 +4,7 @@
 
 #include "case.h"
 #include "faults.h"
+#include "front.h"
 #include "generator.h"
 #include "mesh_file.h"
 
@@ -63,24 +64,19 @@ int main(int argc, char ** argv)
       // where the outside is at an x: the bevel is there too
       const auto along = [&](double x) { return wall.at_x(x, nose, wall.length()); };
 
-      // the front: heights over the leading edge's level by x, on past the last point along its last slope; under the bevel, a straight one
-      std::vector<double> x{0}, h{0};
-      for (const auto & p : given.all("front", 2))
-        x.push_back(p[0]), h.push_back(p[1] - top);
-      const auto heights_there = steady(x, h);
-      const double last = x.back(), slope = (h.back() - h[h.size() - 3]) / (last - x[x.size() - 3]);
-      const AlongWall above = [&](double s) { return s < last ? heights_there(s) : h.back() + slope * (s - last); };
-      // under the bevel by x and r too, or a straight one by its angle
-      const auto & under = given.any("under");
-      std::vector<double> xu{0}, hu{0};
-      if (under[0].size() == 1)
-        xu.insert(xu.end(), {1, 2, 3}), hu.insert(hu.end(), {std::tan(under[0][0] * deg), 2 * std::tan(under[0][0] * deg), 3 * std::tan(under[0][0] * deg)});
+      // the fronts by the distance behind the leading edge: heights over its level, and depths under it, there by x and r too or by an angle
+      auto over = given.points("front");
+      for (auto & p : over)
+        p = {p.real(), p.imag() - top};
+      std::vector<Complex> beneath;
+      if (const auto & under = given.any("under"); under[0].size() == 1)
+        for (const double x : {1, 2, 3})
+          beneath.push_back({x, x * std::tan(under[0][0] * deg)});
       else
-        for (const auto & p : given.all("under", 2))
-          xu.push_back(p[0]), hu.push_back(top - p[1]);
-      const auto depths = steady(xu, hu);
-      const double last_under = xu.back(), slope_under = (hu.back() - hu[hu.size() - 3]) / (last_under - xu[xu.size() - 3]), margin = given.one("margin");
-      const AlongWall below = [&](double s) { return s < last_under ? depths(s) : hu.back() + slope_under * (s - last_under); };
+        for (const auto & p : given.points("under"))
+          beneath.push_back({p.real(), top - p.imag()});
+      const AlongWall above = Front(over), below = Front(beneath);
+      const double margin = given.one("margin");
       const auto out = [&](const AlongWall & f) { return AlongWall([&f, margin](double s) { return (1 + margin) * f(s); }); };
       const Outline front = wrapped(above, below, given.one("standoff"), R, top - R, 300, 90);
 

@@ -43,6 +43,14 @@ const std::vector<std::vector<double>> & Case::all(const std::string & key, std:
   return found;
 }
 
+std::vector<Complex> Case::points(const std::string & key) const
+{
+  std::vector<Complex> z;
+  for (const auto & row : all(key, 2))
+    z.push_back({row[0], row[1]});
+  return z;
+}
+
 std::array<libMesh::boundary_id_type, 4> Case::sides() const
 {
   const auto & given = all("sides", 4)[0];

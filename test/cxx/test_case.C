@@ -26,6 +26,7 @@ void rows(const libMesh::Parallel::Communicator &)
   CHECK(c.one("layers", 7) == 110 && c.one("cells", 7) == 7);
   CHECK(c.has("front") && !c.has("cells") && !c.has("#"));
   CHECK((c.all("front", 2) == std::vector<std::vector<double>>{{1, 2}, {3, 4}})); // in the file's order
+  CHECK((c.points("front") == std::vector<Complex>{{1, 2}, {3, 4}}));
   CHECK(c.any("margin").size() == 2 && c.any("margin")[1].size() == 1);
   CHECK(refuses([&] { c.one("cells"); }, "the case file has no cells"));
   CHECK(refuses([&] { c.all("margin", 2); }, "the case file's margin takes 2 numbers"));

@@ -1,6 +1,6 @@
 # Sprint B4: the wall distance and a wall direction, with the refactoring before it
 
-Status: **agreed by the user, 2026-12-29 (decision 8); step 0 and M1 to M3 are done, and M4 is next, on the user's word.** This document is step
+Status: **agreed by the user, 2026-12-29 (decision 8); step 0 and M1 to M4 are done, and M5 is next, on the user's word.** This document is step
 B4 of `docs/PLAN.md` planned again. It is a volume of its own: `docs/PLAN.md` keeps a line for B4 that points here, and the sprint's text,
 bars, decisions and amendments live here only.
 
@@ -261,3 +261,8 @@ The user is asked before that commit.
     to the bit; with it for all but the shoulder nodes still move by 0.084 mm, and for the shoulder alone by 0.0004.
   - R3: the case files outside this repository move likewise; some of their tables change in a last digit; no faults.
   - Commit ae45267 makes every mesh as it was before this step.
+- 2026-12-29. M4 done: `src/front.h` has `Front`, a measured front as a curve that goes on along its last slope, and `drawn`, a curve by its heights. The
+  double cone's class and the flare's two lambdas are gone; `Case::points` gives a front's rows as points. Both jobs now refuse a front of
+  fewer than three points, or one whose points do not go downstream; the flare's did not look. R1: the same, 75 files. R2: 47 of 47 tests, one of them
+  new (`test/cxx/test_front.C`); six bugs planted, each found. R3: the same, 56 files. [M] `drawn` is a template because as a plain function it moved the
+  double cone's nodes behind a block by 1e-16 m: the compiler then no longer joins a product and a sum in one rounding.
