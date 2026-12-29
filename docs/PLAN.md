@@ -174,6 +174,13 @@ All are the user's, 2026-12-26 unless dated otherwise. Quotation marks hold the 
     of trial meshes: "I like the block as primary but want to try the no block tip to stress the solver at one or two cases. The orchestrator
     will reach out and ask about meshes, I agree the sharp tip block; blunt tip are the better cases with sharp tip no block as a stress test"
     (2026-12-29). The point stays a true point; a tip of 50 um is only a fallback.
+29. **The stacked ellipses are parked, and B3's comparison moves to the blunt double cone, CUBRC run 50; it informs and no longer decides.** Asked to
+    move the three-way contest there with bars 4 to 6 unchanged: "Yes I like that approach. I can tell you now I like field lines because of
+    the lateral smoothing it enables ('sliding beads')"; "We can run some straight columns but the comparison may be more qualitative in the
+    shock layer away from the body, eg the triple point where shocks intersect" (2026-12-29). Read here: field lines stay whatever the
+    comparison says; straight columns are the one competitor run, smoothed normals are not; the wall quantities of bar 6 are still
+    reported, with no win or loss drawn from them; bars 4 and 5 hold for the field's mesh as they are. End-in-mind item 3 is read the same way.
+    Not met by it: a shape with no grid (decision 8), which waits with the ellipses.
 
 ## Proposed, waiting on the user
 
@@ -181,7 +188,7 @@ All are the user's, 2026-12-26 unless dated otherwise. Quotation marks hold the 
    smallest scaled Jacobian reported and no floor; wall nodes on the input surface to round-off; at least as
    many cells outside the shock as the existing mesh has at the same level; and "no better" in the solver's
    wall quantities to mean a change between the two levels within 10% of the straight-column mesh's.
-2. **When the harder turn runs,** 40 degrees, one meant to force separation (decisions 19 and 20).
+2. **When the ellipses are taken up again,** and with them the harder turn of 40 degrees (decisions 19, 20 and 29).
 3. **The repository's name.** "meshgen" is a working name.
 
 The plan decides these, unless the user objects. Finite elements are the generator's first field solver, and
@@ -404,7 +411,9 @@ Each step ends at a gate with a bar set beforehand. One commit a step.
   and 0.009 degrees at the nose axis, at 48 and 96 columns, against the 0.1 limit; 0.08 and 0.05 at the rear
   axis of the test shape, which a real mesh discards. [S]
 - **B3. The double ogive,** axisymmetric, three levels, with the two competitors, straight columns and smoothed
-  normals. Gate: end-in-mind items 1 and 3.
+  normals. Gate: end-in-mind items 1 and 3. **Changed by decision 29:** the blunt double cone at run 50, by the field's lines and by straight
+  columns, with the same wall nodes, first cells, layers and outer boundary. Looked at side by side: where the shocks cross and how sharply,
+  the shear layer and jet that leave the crossing, and how far each moves from level to level; then the wall quantities.
 - **B4. The wall distance** on an annulus, an ellipse and the double ogive's mesh, against the exact distance
   and against arc length along the columns. Gate: error and order.
 - **B5. One pass of the shock loop** on the cylinder: a mesh by distance, the flow, the shock found in it and
@@ -653,3 +662,5 @@ Read in full or in the part cited unless marked "abstract".
   Reacting cases chosen by the solver's side follow.
 - 2026-12-29. D1 and D2 are built and tested (`experiments/double-cone/REPORT.md`), with the choices proposed in the step block, which the user took ("Yes please"). The solver's side has asked for five streams and begins with
   one on the sharp body, with both tips.
+- 2026-12-29. B3 is looked at again: its bars that need no solver were met on the ellipses, no competitor has been run by the solver, and the user parks the ellipses and moves the comparison to the blunt double cone, as a
+  qualitative one (decision 29).
