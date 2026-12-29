@@ -1,0 +1,231 @@
+# Sprint B4: the wall distance and a wall direction, with the refactoring before it
+
+Status: **agreed by the user, 2026-12-29 (decision 8); no code is written, and step 0 is next, on the user's word.** This document is step
+B4 of `docs/PLAN.md` planned again. It is a volume of its own: `docs/PLAN.md` keeps a line for B4 that points here, and the sprint's text,
+bars, decisions and amendments live here only.
+
+How to read the evidence: **[M]** measured here, with the command or formula; **[C]** read in code; **[I]** inferred.
+
+## The done-state
+
+The sprint is done when:
+
+1. **The products exist.** For any mesh the one reader takes, with the wall named as one or several side sets, in 2D and in 3D, a program
+   writes two nodal fields through the one writer: the exact distance to the nearest wall side, and the unit direction from that nearest
+   point. Bars X1 to X7 are met.
+2. **The Poisson arm is measured.** The Poisson distance and the direction of its gradient, in 2D and 3D, are laid beside the products, with
+   the order of the solve (bar P1) and the findings P2 to P5 in a report. The user then decides whether the direction product becomes the
+   smooth one.
+3. **The jobs no longer repeat themselves.** What the flare's and the double cone's jobs share is in `src/`, once, and every job's table
+   and meshes are what they were before the first move (bars R1 to R3).
+4. **Room is left** for B5 (the shock loop) and stage C (3D). Neither is built.
+
+## The terms
+
+| term | meaning |
+|:--|:--|
+| wall side | a side of a cell that lies in a side set named as wall: a straight edge (of a QUAD4), a curved edge (of a QUAD9), a four-node face (of a HEX8); later a triangle |
+| exact distance | from a node to the nearest point of any wall side. Exact for the mesh's own wall; it differs from the true shape's by the sides' sag |
+| sag | how far a wall side lies from the true wall between its nodes: about h^2 / (8 R) for a straight side of length h on a wall of radius R |
+| direction | the unit vector from the nearest wall point to the node; at a wall node, the wall's normal there: the average of the normals of the wall sides that meet at it, made a unit vector |
+| tie | two or more wall points equally near to a node, to 1e-12 of the mesh's size. The direction is then the average of the directions from them, each point counted once, made a unit vector; if they cancel, the one from the lowest-numbered side |
+| Poisson distance | solve lap(phi) = -1 with phi = 0 on the wall and no flux elsewhere; d = -\|grad phi\| + sqrt(\|grad phi\|^2 + 2 phi). Exact for a flat wall only |
+| arm | something built to be measured, not to be used. Its bars may be findings |
+| job | a program under `experiments/` that makes a family of meshes and prints a table of what it measured |
+| baseline | every job's table and mesh files from the code as it was before the first move |
+| plain search | the nearest wall point found by trying every wall side |
+
+## Decisions on record
+
+All are the user's, 2026-12-29. Quotation marks hold the user's words; the rest were picked from options put to the user, and the option's
+text is given.
+
+1. **What it is for, and on which meshes.** "The intent is wall distance for turbulence fields and general direction decision making like
+   'parallel to the body' for stabilization settings. Initial target is fins 2d and 3d meshes with a clear path to hybrid element types".
+   Read here, not said: two readers in the companion solver, a turbulence model for the distance and stabilization settings for the
+   direction; any mesh the one reader takes; the wall given by the caller as side sets.
+2. **The exact distance and direction are the products; Poisson is a measured arm.** Picked: "Exact both; Poisson measured". Whether the
+   direction product changes to the smooth one is the user's decision after the measurement.
+3. **Everything is in 3D in this step.** Picked: "Everything in 3D": the products and the whole Poisson arm, its gradient included.
+4. **The refactoring is the middle one.** Picked: "Middle: shared pieces": what B4 needs, and each repeated thing moved once into `src/`
+   as a function or class with two or more users today. The mains keep their own bodies and tables. No driver.
+5. **The refactoring comes first.** Picked: "Refactoring first": the baseline, then the moves, then the wall distance.
+6. **The bars.** Picked: "Agree, but loosen the arm": R and X as proposed; P1 keeps its bar; P2 and P3 are findings with no bar.
+7. **A sprint document and a fresh session.** "I think this needs its own sprint doc and then handoff to a fresh session", "Because we are
+   outgrowing plan.md as a single doc. We may want volumes like fins2". Read here: this sprint is the first volume. Whether the rest of
+   `docs/PLAN.md` is split into volumes, and how, is not decided.
+8. **The plan is agreed, with five changes** proposed after a second reading: "I agree". The changes are in the amendments.
+
+Also the user's, from before the sprint: "we've accomplished a lot and I'm happy with a B3 pause for now. The replan should include any
+refactoring necessary to make things more general between modules" (2026-12-29).
+
+## Why B4 changed
+
+`docs/PLAN.md` has B4 as the Poisson distance "against the exact distance", gate "error and order". That gate can not be met.
+
+- **The Poisson distance has an error of its own that no mesh removes.** [M] In the plane between a wall circle of radius 1 and an outer
+  circle of radius R2, the exact solution is phi = (1 - r^2)/4 + (R2^2/2) ln r, with gradient R2^2/(2r) - r/2. The distance the formula
+  gives from it, over the true distance r - 1, minus 1:
+
+  | outer circle at | y = 0.01 | y = 0.1 | y = 0.25 | worst |
+  |:--|:--|:--|:--|:--|
+  | radius 2 | +0.50% | +4.6% | +9.9% | +15% at y = 0.66 |
+  | radius 6 | +0.50% | +4.8% | +11% | +50% at y = 2.5 |
+
+  Near the wall it is y / (2 R). Inside a concave wall the sign turns: with phi = 0 on a circle of radius 1 and no flux on one of radius
+  0.5, -0.49% at y = 0.01, -4.4% at 0.1, -8.9% at 0.25. Computed 2026-12-29 by a scratch script from the formulas above; W5 repeats it from
+  a kept script before anything rests on it.
+- **The exact distance needs no solve** and no gradient, and works on any cell type that has sides. [I]
+- **The direction is where the two differ.** The exact one is the nearest wall's normal, and jumps where the nearest wall changes: on the
+  bisector of a compression corner, by the corner's turn. Poisson's turns smoothly there, but is not the nearest wall's. [I] This is what W7
+  shows side by side.
+- **An annulus with radial columns can not show the distance's order.** [M] In the plane, wall radius 1, the mesh out to radius 2, 32 to 256
+  wall sides: the largest error is 4e-16. With the columns twisted by 0.3 radians over the gap it is the sag, 4.8e-3 falling to 7.5e-5, order
+  2.00; with the wall on the outer circle, half the sag, order 2.00. The shell is expected to do the same [I]. By a scratch script,
+  2026-12-29; W2's tests repeat it.
+- **Least squares needs the right weight in long thin cells.** [M] The gradient away from the wall over the exact one, at one node on the third
+  layer of an annulus of 64 columns, even layers, eight neighbours, cells 10,000 times longer than tall: 0.00000 with no weight, 0.99283
+  with a weight of 1/d, 1.00000 with 1/d^2 (d the distance to the neighbour), and 1.00000 by the finite element average. By the same
+  script; W6 repeats it from a kept one.
+- **The double ogive is gone** (PLAN decision 19). The shapes below are all public.
+
+What the code has today [C]: `solve_laplace` has no source, takes one cell type, and runs on one rank with a direct solver;
+`nodal_gradient` needs `Columns` and the plane; `write_mesh` writes the mesh only; `solve_field` fixes the wall as side set 1.
+
+## The bars
+
+**The refactoring,** after each move.
+
+- R1. Every job's table is the same to the character as the baseline, apart from the ellipses' "made in ... s". Every mesh file is equal
+  node for node, cell for cell and side set for side set. A difference in last digits is shown to the user and agreed before the commit.
+- R2. Every test that passed before passes (43 at the start), and each new function has a test, with a bug planted to prove the test.
+- R3. Case files written outside this repository for `double_cone` give their baseline tables.
+
+**The exact distance and direction.**
+
+- X1. Against the mesh's own wall: at every node the distance agrees with the plain search to 1e-12 of the mesh's size, and the direction is
+  the plain search's too, ties included.
+- X2. Against the true shape, on the annulus, the ellipse and the spherical shell: the error is no more than the wall sides' sag, and falls
+  at order 2 for straight sides (within 0.2) and 3 or more for a QUAD9's curved ones, over three refinements. The order is read on meshes
+  whose nodes are not all square above a wall node: the annulus and the shell with twisted columns, and the annulus with its outer circle as
+  the wall. With radial columns about an inner wall the nearest point is always a wall node, and the error is round-off. [M, "Why B4 changed"]
+- X3. The direction is a unit vector; at a wall node, the wall's normal. On the annulus and the shell it is off the radius by at most half
+  the angle between neighbouring wall sides. That is first order, read on the same meshes as X2. On the bisector of a compression corner the
+  direction is the bisector's, at every node of the corner's column.
+- X4. Two walls, and several side sets, give the least of the distances. A mesh mirrored, turned or shifted gives the same distances to
+  1e-12. A side set the mesh does not have is refused.
+- X5. Both fields go through the one writer and come back bit for bit through the one reader. The mesh in the file is unchanged.
+- X6. The path to hybrid cells: the same code meets X1 and X2 on triangles, and on tetrahedra or prisms, built in memory. They are not
+  written: the writer still refuses them.
+- X7. Time against nodes on three sizes, in 2D and in 3D, grows no faster than N^1.2. The time on a mesh of about two million nodes is
+  reported, with no bar.
+
+**The Poisson arm.**
+
+- P1. The order of the solve: phi against the exact phi on the annulus and on the spherical shell, 2 for QUAD4 and HEX8 (within 0.2), 3 or
+  more for QUAD9. In the shell between radii R1 and R2 the exact phi is (R1^2 - r^2)/6 + (R2^3/3)(1/R1 - 1/r). [I, derived here; the test
+  checks it against the equation first]
+- P2. A finding, no bar: the gradient without columns, by both ways of W6, against the exact gradient, with cells up to 10,000 to 1, its order, and in 2D its
+  error beside that of the differences along columns on the same mesh.
+- P3. A finding, no bar: how fast the computed Poisson distance approaches what the formula gives from the exact phi. This separates the
+  mesh's error from the method's own.
+- P4. A finding: the method's own error against the true distance (circle, ellipse, sphere, compression corner), and the angle between its
+  direction and the exact one, with pictures side by side at a compression corner.
+- P5. A finding: the solve's time and memory against nodes, and how far the direct solver reaches.
+
+## The steps
+
+One commit each, on the user's word. The tests named run after each.
+
+**Step 0. The baseline.**
+
+- A program `mesh_same A B` on the one reader: nodes, cells and side sets equal bit for bit, or the largest difference and where. Exodus
+  files carry a time stamp, so two files can not be compared byte for byte.
+- A script that runs every public job and keeps its table and meshes under `out/`, which git ignores: `heg` (its three arms), `ellipses`
+  (30 and 40 degrees, each of field, lines, straight, normals), `flare` and `double_cone` on the made-up cases (block, point, round, and
+  round with straight columns), `tip`, `earlier`, and `mesh_sample`'s five shapes.
+- The same for the case files written outside this repository, kept outside it.
+- Test: a node moved by one digit is caught; so is a side moved to another side set.
+
+**The refactoring.** Bars R1 to R3 after each.
+
+| step | what repeats today [C] | where it goes | what it makes possible | cost |
+|:--|:--|:--|:--|:--|
+| M1 | the experiments' programs are built from `test/cxx/CMakeLists.txt` | `experiments/CMakeLists.txt` | a new job without touching the tests | the tests keep their names, but the programs' paths under `build/` change: six reports and a comment in `wall_flux.C` are corrected in the same commit, and the scripts kept outside this repository beside it |
+| M2 | `experiments/case_file.h` is included by `../`; the keys sides, stream, first, separation and reattachment are read by each job | `src/case.h`, with one function for each shared key | B5 reads a front and a stream the same way | small |
+| M3 | x to arc length on the wall, by hand from each body's angles | a question `Outline` answers | wall sizes by x on any body | last digits may move: shown and agreed |
+| M4 | a measured front as a curve, carried on along its last slope: `Front` and `drawn` in `double_cone.C`, two lambdas in `flare.C` | `src/front.h` | B5's found shock becomes a curve the same way | the flare's two lambdas must give the same numbers |
+| M5 | the neighbours' ratio along the wall (two jobs), the kink of the layers over a corner (three), mm to metres, the refusal when the outer boundary does not face the stream (two) | `src/grid.h` | checks that any job, or `mesh_check`, can call | the kink's three windows become arguments |
+
+**Not moved, and why.**
+
+- `generator.h`, `spacing.h`, the pieces of `outline.h`: general already. They take no solver, case or unit.
+- `between()` in `double_cone.C`: it follows the law `Sizes` does (the least of two sizes that grow with distance) but reaches a whole
+  number of cells by another route, so a swap would move nodes for no gain. [C]
+- The bodies, `wrapped` in `flare.C`, the shock table in `heg.C`: one user each.
+- The loop over the levels: four jobs, four tables, no two alike. A driver waits until B5 shows what a loop needs.
+- Checks kept outside this repository (cells along the wall, first cells against limits, room outside a front): their methods come back in
+  W4 as uses of the distance; their data stays out.
+
+**The wall distance.**
+
+- **W1. Three changes in old code.** The field's wall and outer side are given as side sets, not fixed at 1 and 2. `solve_laplace` takes a
+  source. The writer takes nodal fields by name and the reader gives them back; still one of each. Tests: the baseline again (R1), since
+  every job calls this solver; X5.
+- **W2. The wall's sides, and the nearest point on one:** a straight edge, a curved edge, a four-node face, a triangle. The search is the
+  plain one, with the rule for ties. Nothing in it names a cell type or assumes the plane. Tests: X2, X3, X4, on the annulus and the
+  spherical shell with twisted columns, the annulus with its outer circle as the wall, the ellipse, a compression corner's bisector, and a
+  mesh with two walls.
+- **W3. The search made fast,** by a tree of the sides' boxes. Tests: X1 against the plain search; X6; X7.
+- **W4. The program** `mesh_distance FILE OUT SIDE-SET...`, and `experiments/b4-wall-distance/REPORT.md`. Run on the HEG cylinder, the
+  made-up double cone and flare, and the shell. Beside it, as a diagnostic and not a test: arc length along our own columns, which is the
+  distance on concentric circles and longer wherever a column bends. This closes the products.
+- **W5. The Poisson solve,** in 2D and 3D. The circle's numbers above from a kept script. P1; P5.
+- **W6. The gradient without columns.** Two ways, as equals: least squares over each node's neighbours, weighted by 1/d^2, and the plain
+  finite element average. Least squares needs no cell type, so it serves hybrid cells and 3D; without that weight it fails in long thin
+  cells ("Why B4 changed"). P2 and P3, as findings.
+- **W7. The comparison.** P4, with pictures at the made-up flare's corner and on a shape in 3D. Then the user's decision on the direction.
+- **W8. Close.** The report, a failed arm with its record and data, and the amendments here and in `docs/PLAN.md`.
+
+## Room left, nothing built
+
+- **B5** gets the case reader, a front as a curve, nodal fields through the reader (a flow state to find a shock in), and walls by side set.
+- **Stage C** gets a search and a gradient that never assume the plane, and the solve's cost in 3D from P5.
+- **Hybrid cells:** the search works on sides, and X6 proves it. The reader and writer keep refusing other cells until the solver takes them.
+
+## Not in scope
+
+B3's open items; new meshes for the solver; solver runs; any change to how meshes come out; the screened form of Poisson's equation; a
+solver on more than one rank or an iterative one, unless P5 shows the direct one can not reach the sizes wanted, and then as a finding
+first.
+
+## Risks
+
+- **The gradient in 3D has one user, the arm.** It is the largest piece of new code in the sprint. With P2 a finding nothing fails on it;
+  the user chose it knowingly (decision 3).
+- **The direct solver's reach** at about two million nodes is not measured. P5 measures it.
+- **A curved or twisted wall side** (a QUAD9's edge, a HEX8's face that is not flat) has no closed form for its nearest point; it is found
+  by iteration, and X1 is the check that the iteration and the tree agree with the plain search.
+- **Equal to the character** may be too strict for M3. The bar says what happens then.
+
+## What goes into other tracked files when the user agrees
+
+- `docs/PLAN.md`, kept short: the status line (B3 paused, in the user's words); B4's step and the design's paragraph on the wall distance
+  cut down to a line each that points here; end-in-mind item 5; one decision that names this volume; one amendment. The sprint's own
+  decisions and amendments are not copied there.
+- `README.md`: "No solver has run on them yet"; "The files are netCDF-4, which SciPy's reader does not open" (they are netCDF-3 now [C]);
+  the bullet on the wall distance.
+- `test/py/test_docs.py`: this document is a plan, as `docs/PLAN.md` is, and may name files it intends to create.
+
+The user is asked before that commit.
+
+## Amendments
+
+- 2026-12-29. First written, from a planning session: the hand-off's claims checked (the circle's numbers repeated to the digit; the code
+  read), five questions put to the user one at a time, and the plan drawn from the answers. All tests passed at the start, 43 of 43, on
+  commit 4b9ffde.
+- 2026-12-29. Agreed by the user (decision 8), with five changes from a second reading: (1) X2 and X3 are read on twisted columns and on a
+  wall outside, since radial columns about an inner wall give no error to measure; (2) a rule for ties and for the normal at a wall node,
+  and X1 covers the direction too, because the generator starts a corner's own column along its bisector; (3) W6's least squares gets its
+  weight, 1/d^2, and the finite element average is its equal: the claim that least squares comes down to B1's differences held only with
+  that weight; (4) M1's cost is stated, it was "none"; (5) the documentation test takes this file as a plan.

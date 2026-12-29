@@ -1,7 +1,8 @@
 # The plan: layers extruded along the lines of a field
 
-Status: **stage A, the proof in Python, is done; of stage B, the generator, steps B0 to B2 are done and B3 is next**
-(2026-12-28). The decisions listed under "Decisions on
+Status: **stage A, the proof in Python, is done; of stage B, the generator, steps B0 to B2 are done, B3 is paused ("we've
+accomplished a lot and I'm happy with a B3 pause for now") and B4 is next, in a volume of its own,
+`docs/SPRINT-b4-wall-distance.md`** (2026-12-29). The decisions listed under "Decisions on
 record" are the user's. Everything else is proposed.
 
 **The companion solver.** The generator is a companion to fins2, a finite element solver for high-speed
@@ -43,8 +44,8 @@ The proof of concept is done when the user can decide, from measurements, whethe
    bar, in the solver's wall quantities or on a rule the solver still enforces. If it is not better, the
    record says the field buys nothing in 2D in this proof.
 4. **Tests from theory.** The field solver and the tracer are tested against exact fields, with measured orders.
-5. **The wall distance.** The toolkit computes a wall distance on a mesh with the same solver, tested against the
-   exact distance.
+5. **The wall distance.** The toolkit computes the exact distance to the wall, and a direction from it, on a mesh. The
+   Poisson distance, by the field's solver, is measured against them (decision 30).
 6. **Real 3D.** A sphere's quarter first, against an existing mesh of it; then the double ogive in 3D. At zero
    angle of attack its 3D answer must agree with its axisymmetric one, a test that needs no reference.
 7. **A recommendation.** What to build next, what failed, and what a solver could use from such a mesh.
@@ -184,6 +185,8 @@ All are the user's, 2026-12-26 unless dated otherwise. Quotation marks hold the 
     **Moved to CUBRC run 42, the sharp body with the bare tip,** the user agreeing (2026-12-29, relayed by the solver's side).
     **Closed after two levels of each:** "No need for more straight lines. I know 'for sure' growing from acute corners will benefit from field lines with
     sliding so the capability stays regardless" (2026-12-29). The user's judgement, not a measurement of this plan's.
+30. **B4 is planned again, in a volume of its own:** `docs/SPRINT-b4-wall-distance.md`, "Because we are outgrowing plan.md as a single doc".
+    Agreed: "I agree" (2026-12-29). Its bars, decisions and amendments are there and are not repeated here.
 
 ## Proposed, waiting on the user
 
@@ -349,9 +352,8 @@ seed rule beside it is stated and tested. The tracer stops with a message where 
 fraction of the line's length away from it, which is the law with the smaller skew. The blend between them is a
 dial to be measured.
 
-**The wall distance.** The same solver, another right-hand side: the normalised Poisson distance on any mesh the
-toolkit reads, written as a nodal field. Screened Poisson is the second form. On a mesh the toolkit made itself,
-arc length along the columns is a distance at no cost, and the check on the other two.
+**The wall distance.** The exact distance and a direction, as nodal fields on any mesh the toolkit reads, with the
+Poisson distance measured beside them: `docs/SPRINT-b4-wall-distance.md`.
 
 **Scale** (the user's "extrude coarse, then refine and smooth"). Columns traced from a coarse surface mesh are
 refined across columns by a four-point spline in index space, with new wall nodes put on the true wall. The
@@ -417,8 +419,7 @@ Each step ends at a gate with a bar set beforehand. One commit a step.
   normals. Gate: end-in-mind items 1 and 3. **Changed by decision 29:** the blunt double cone at run 50, by the field's lines and by straight
   columns, with the same wall nodes, first cells, layers and outer boundary. Looked at side by side: where the shocks cross and how sharply,
   the shear layer and jet that leave the crossing, and how far each moves from level to level; then the wall quantities.
-- **B4. The wall distance** on an annulus, an ellipse and the double ogive's mesh, against the exact distance
-  and against arc length along the columns. Gate: error and order.
+- **B4. The wall distance** and a wall direction, with the refactoring before it. Steps and bars: `docs/SPRINT-b4-wall-distance.md`.
 - **B5. One pass of the shock loop** on the cylinder: a mesh by distance, the flow, the shock found in it and
   pushed out by a margin in cells, the mesh rebuilt to it, the flow again from the interpolated state. Gate: the
   cells outside the shock, the layers' angle to it, the wall quantities before and after. The solver has a
@@ -670,3 +671,5 @@ Read in full or in the part cited unless marked "abstract".
 - 2026-12-29. The comparison of decision 29 moves from run 50 to run 42, on the sharp body with the bare tip, so that no block has to be joined to straight columns. Both meshes have the same wall nodes, first cells, layers and
   outer curve.
 - 2026-12-29. The comparison of columns is closed (decision 29): both kinds were run on two levels of run 42, and no third level of straight columns is run. Its numbers are not published here.
+- 2026-12-29. B3 is paused at the user's word, and B4 is planned again in a volume of its own (decision 30). Its old gate, the Poisson distance's
+  error and order against the exact distance, can not be met: that distance has an error of its own about a curved wall, which no mesh removes.

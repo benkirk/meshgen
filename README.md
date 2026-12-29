@@ -5,7 +5,7 @@ extruded from a body's surface mesh along the lines of a scalar field that is co
 after Vassberg's electrostatic analogy. Such lines leave the wall along its normal and do not cross.
 
 **Status: the proof of concept's first stage, in Python, is done. The generator, in C++, makes 2D meshes: nested levels of
-quads from a wall's outline. No solver has run on them yet.** The repository is local; it is published only if the
+quads from a wall's outline. The companion solver has run on them.** The repository is local; it is published only if the
 preliminary work pans out.
 
 ## What it is meant to do
@@ -17,7 +17,8 @@ preliminary work pans out.
 - **The outer boundary** comes from a level of the field, from a distance in body lengths, or from the shock of
   a flow solution, in a loop that rebuilds the mesh.
 - **Spacing** along each line follows a written law: a first-cell height and a growth rate.
-- **A wall distance** on any mesh, from the same field solver, is a second capability.
+- **A wall distance** on any mesh, exact, with a direction away from the wall, is a second capability. It is planned and not built yet:
+  `docs/SPRINT-b4-wall-distance.md`.
 
 It is a companion to a finite element flow solver that reads its meshes; it contains none of that solver's code.
 
@@ -57,7 +58,7 @@ bin/dev build/mesh_check build/annulus.e              # what a mesh holds, and w
 `cone4` and `cone9`, a double cone's meridian in QUAD4 or QUAD9, come from the generator; `apps/mesh_sample.C` shows how it is
 called. `mesh_check` looks for cells turned over or flat, boundary sides not in exactly one side set, inner sides in one, sides of more
 than two cells, two nodes at one place, and nodes of no cell. What its Jacobian test proves, and does not, is in `src/faults.h`.
-The files are netCDF-4, which SciPy's reader does not open.
+The files are netCDF-3 with 64-bit offsets.
 
 ## The experiments, in Python
 
