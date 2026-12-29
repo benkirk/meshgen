@@ -7,10 +7,10 @@ competitors. 2026-12-28. **No solver has run on them.** The bars are decision 20
 
 ```sh
 mkdir -p build/ell
-bin/dev build/test/cxx/ellipses 30 field build/ell      # and 40; and lines, straight, normals: data/30-field.txt and so on, 3 to 13 s each
-bin/dev build/test/cxx/ellipses 40 field - 0.5 20       # slid by up to 20 degrees, no mesh written; this and others: data/sliding.txt
-bin/dev build/test/cxx/ellipses 40 field - 0            # layers at equal distances: data/40-field-unrounded.txt; `- 0 20`: -unrounded-20.txt
-bin/dev build/test/cxx/ellipses 40 normals 2            # another reach of the smoothing
+bin/dev build/experiments/ellipses 30 field build/ell      # and 40; and lines, straight, normals: data/30-field.txt and so on, 3 to 13 s each
+bin/dev build/experiments/ellipses 40 field - 0.5 20       # slid by up to 20 degrees, no mesh written; this and others: data/sliding.txt
+bin/dev build/experiments/ellipses 40 field - 0            # layers at equal distances: data/40-field-unrounded.txt; `- 0 20`: -unrounded-20.txt
+bin/dev build/experiments/ellipses 40 normals 2            # another reach of the smoothing
 ```
 
 **Terms.** *Field*: the field's lines, slid by at most 10 degrees unless said; *lines*: not slid. *Straight*: straight columns, the wall's ends and corner matched with

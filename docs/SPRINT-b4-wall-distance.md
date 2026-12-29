@@ -1,6 +1,6 @@
 # Sprint B4: the wall distance and a wall direction, with the refactoring before it
 
-Status: **agreed by the user, 2026-12-29 (decision 8); step 0 is done, and M1 is next, on the user's word.** This document is step
+Status: **agreed by the user, 2026-12-29 (decision 8); step 0 and M1 are done, and M2 is next, on the user's word.** This document is step
 B4 of `docs/PLAN.md` planned again. It is a volume of its own: `docs/PLAN.md` keeps a line for B4 that points here, and the sprint's text,
 bars, decisions and amendments live here only.
 
@@ -240,3 +240,6 @@ The user is asked before that commit.
   - Bugs planted: a tolerance of 1e-14 on nodes, the side sets' numbers ignored, two of a cell's nodes ignored. The test fails for each.
   - The baseline of the case files kept outside this repository is taken too (R3).
   - Two items were added to the list of jobs: `wall_flux`, since W1 changes the solver it calls, and the block with an uneven margin.
+- 2026-12-29. M1 done: the experiments' programs are built by `experiments/CMakeLists.txt`, as `build/experiments/NAME`. A build directory made before keeps the
+  old programs under `build/test/cxx`, with the old code: delete them there. R1: the same, 75 files. R2: 45 of 45 tests, their names as
+  before. R3: the same, 56 files. [M]

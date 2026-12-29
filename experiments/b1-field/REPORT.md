@@ -8,7 +8,7 @@ known. 2026-12-28.
 ```sh
 bin/dev build/test/cxx/test_field     # data/field.txt, 10 s
 bin/dev build/test/cxx/test_panels    # data/panels.txt
-bin/dev build/test/cxx/wall_flux      # data/wall_flux.txt
+bin/dev build/experiments/wall_flux      # data/wall_flux.txt
 ```
 
 The first two are tests and run under `ctest`; the third only measures.

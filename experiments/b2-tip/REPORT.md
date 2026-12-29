@@ -4,7 +4,7 @@ A double cone, 25 then 55 degrees, sides of length 1, meshed so that its first c
 2026-12-28. The user's request: "imagine instead the symmetric cone, and we extrude from that surface. this would give us an axis of
 symmetry and a highly skewed first cell ... I suspect we want the field lines with 20 degree slidng".
 
-**To repeat it:** build as the README says, then `bin/dev build/test/cxx/tip` (data/tip.txt, 6 s). It measures; the test is
+**To repeat it:** build as the README says, then `bin/dev build/experiments/tip` (data/tip.txt, 6 s). It measures; the test is
 `test_generator "a pointed tip"`. `mesh_sample cone4` and `cone9` write such a mesh.
 
 The generator already laid the first column on the axis. New is `at_tip` of `wall_nodes`: the wall's spacing at the tip. The first

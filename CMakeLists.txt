@@ -26,3 +26,4 @@ endforeach()
 
 enable_testing()
 add_subdirectory(test/cxx)
+add_subdirectory(experiments)

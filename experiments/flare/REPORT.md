@@ -7,7 +7,7 @@ for CUBRC's run 14, by the companion solver: see "The rounds". The bars are deci
 **To repeat it:** build as the README says, then
 
 ```sh
-bin/dev build/test/cxx/flare experiments/flare/made-up.case - 10     # data/made-up.txt, 13 s; a directory in place of - writes the meshes
+bin/dev build/experiments/flare experiments/flare/made-up.case - 10     # data/made-up.txt, 13 s; a directory in place of - writes the meshes
 bin/dev build/test/cxx/test_generator "a fine nose" "a fillet" "wall sizes" "facing the stream" "a shock over a corner"
 ```
 

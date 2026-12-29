@@ -5,7 +5,7 @@
 //
 // Its running sum along the wall is the conjugate function there, which is set beside a second solve for it.
 //
-//   bin/dev build/test/cxx/wall_flux
+//   bin/dev build/experiments/wall_flux
 
 #include "exact.h"
 #include "field.h"

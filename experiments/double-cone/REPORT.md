@@ -8,7 +8,7 @@ By the drawings' dimensions D is C with 8.68 mm cut from its tip, to about 0.02 
 **To repeat it:** build as the README says, then, for `block`, `point` and `round`,
 
 ```sh
-bin/dev build/test/cxx/double_cone experiments/double-cone/made-up-block.case - 10    # data/made-up-block.txt, 12 s; a directory in place of - writes the meshes
+bin/dev build/experiments/double_cone experiments/double-cone/made-up-block.case - 10    # data/made-up-block.txt, 12 s; a directory in place of - writes the meshes
 bin/dev build/test/cxx/test_generator "an inflow plane"
 bin/dev build/test/cxx/test_lines "a body and its mirror image"
 ```

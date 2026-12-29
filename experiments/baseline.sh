@@ -10,7 +10,7 @@
 # line, as below. AT_ONCE jobs run side by side, 8 if not given.
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-export root jobs="$root/build/test/cxx" apps="$root/build" here="$root/experiments"
+export root jobs="$root/build/experiments" apps="$root/build" here="$root/experiments"
 [ $# -ge 1 ] || { echo "usage: baseline.sh DIRECTORY [LIST]" >&2; exit 2; }
 [ ! -e "$1" ] || { echo "baseline.sh: $1 is there already" >&2; exit 2; }
 if [ $# -gt 1 ]; then list="$(cat "$2")"; else list='

@@ -8,10 +8,10 @@ meshes; no flow solution is reported here.**
 
 ```sh
 mkdir -p build/heg
-bin/dev build/test/cxx/heg build/heg              # data/eased.txt, and heg.L0.exo to heg.L2.exo
-bin/dev build/test/cxx/heg build/heg table        # data/table.txt
-bin/dev build/test/cxx/heg build/heg relaxed      # data/relaxed.txt
-bin/dev build/test/cxx/earlier test/data/cylinder.txt   # data/earlier.txt, 8 s
+bin/dev build/experiments/heg build/heg              # data/eased.txt, and heg.L0.exo to heg.L2.exo
+bin/dev build/experiments/heg build/heg table        # data/table.txt
+bin/dev build/experiments/heg build/heg relaxed      # data/relaxed.txt
+bin/dev build/experiments/earlier test/data/cylinder.txt   # data/earlier.txt, 8 s
 ```
 
 **Terms.** *L0* is the coarsest of three nested meshes. A *layer's turn* is the angle between its two segments at a node; what is given is its
