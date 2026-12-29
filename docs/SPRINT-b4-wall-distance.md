@@ -1,6 +1,6 @@
 # Sprint B4: the wall distance and a wall direction, with the refactoring before it
 
-Status: **agreed by the user, 2026-12-29 (decision 8); step 0, the refactoring, M1 to M5, W1 to W5 are done, the products with W4, and W6 is next, on the user's word.** This document is step
+Status: **agreed by the user, 2026-12-29 (decision 8); step 0, the refactoring, M1 to M5, W1 to W6 are done, the products with W4, and W7 is next.** This document is step
 B4 of `docs/PLAN.md` planned again. It is a volume of its own: `docs/PLAN.md` keeps a line for B4 that points here, and the sprint's text,
 bars, decisions and amendments live here only.
 
@@ -345,3 +345,11 @@ The user is asked before that commit.
   - P5: in the plane two million nodes take 51 s and 4.6 GB. In 3D the solver the code asks for, PETSc's LU, takes 72 s at 118 thousand nodes and grows as N^2. CHOLMOD, in the same PETSc and by an option only, does 913 thousand in 139 s and
     11.8 GB. The runs stopped there, before 20 GB. So the second risk, the direct solver's reach, is real in 3D.
   - R2: 66 of 66 tests, with a new group inside `test_field`; 5 bugs planted, each found. R1 was not run: the solver's code did not change.
+- 2026-12-29. W6 done: `src/recover.h` has the two gradients without columns and the distance made of Poisson's field; `poisson_gradient` measures them. The user agreed beforehand that W6 and W7 be committed without asking, but for a missed bar, a
+  change from the baseline, or the choice at W7. [M]
+  - "Weighted by 1/d^2" is read as each neighbour's miss divided by d^2 before it is squared: it is the reading that gives the plan's 0.99283 for 1/d, by hand too. The plan's four numbers are now a test's.
+  - P2: order 2 inside the mesh by both ways, in cells 10,000 to 1, in 2D and 3D; order 1 at nodes with neighbours on one side only. Differences along columns are no better inside on QUAD4, better on its outer side, and better everywhere on QUAD9. On QUAD9 least squares fails at 10 million to 1.
+  - P3: first order on linear cells, from the outer side; at the finest a sixth of the method's own error in the plane, a third in space.
+  - In the plane libMesh turns a cell's tangents round by their products, which loses twice the digits in a thin cell: 1e-7 on a triangle 10,000 to 1. The element average does it from the tangents and has 5e-11. The solver uses libMesh's; it was not looked into.
+  - R2: 67 of 67 tests, one of them new (`test/cxx/test_recover.C`); 14 bugs planted, each found. Three were not at first: two showed that sorting the equations and choosing the order of the unknowns changed nothing, and that code was deleted; for the third the
+    test of a flat neighbourhood was made slanted. R1 was not run: no older source changed.

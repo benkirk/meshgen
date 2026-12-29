@@ -1,11 +1,11 @@
 find_program(NCDUMP ncdump REQUIRED HINTS "$ENV{LIBMESH_DIR}/bin") # the layout tests look at a file with it
 
-foreach(name mesh_file case faults field front grid panels spacing lines competitors generator wall_distance)
+foreach(name mesh_file case faults field front grid panels spacing lines competitors generator recover wall_distance)
   add_executable(test_${name} test_${name}.C)
   target_link_libraries(test_${name} PRIVATE meshgen)
   target_compile_definitions(test_${name} PRIVATE NCDUMP="${NCDUMP}" TEST_DATA="${PROJECT_SOURCE_DIR}/test/data")
 endforeach()
-foreach(name mesh_file case faults field front grid panels spacing lines competitors)
+foreach(name mesh_file case faults field front grid panels recover spacing lines competitors)
   add_test(NAME ${name} COMMAND test_${name})
 endforeach()
 # The generator's and the wall distance's tests one group at a time, so that they run side by side

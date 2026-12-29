@@ -1,8 +1,8 @@
 # The wall distance
 
-Sprint B4 (`docs/SPRINT-b4-wall-distance.md`): the program and four shapes (step W4), then the search's time (step W3), then the first piece of
-the Poisson arm (step W5). That the distance and direction are right is
-shown by the tests, against shapes known in closed form; what is here on the shapes is a diagnostic. The Poisson direction (W6, W7) is not here yet.
+Sprint B4 (`docs/SPRINT-b4-wall-distance.md`): the program and four shapes (step W4), then the search's time (step W3), then
+the Poisson arm (steps W5 and W6). That the distance and direction are right is
+shown by the tests, against shapes known in closed form; what is here on the shapes is a diagnostic. The Poisson direction beside the exact one (W7) is not here yet.
 
 ## The program
 
@@ -156,3 +156,50 @@ bin/dev $reach hex8 1e-5 20 "16 32 48 64 80 96 112" -pc_type cholesky -pc_factor
   every mesh the generator makes, which is the user's to decide.
 - At 35,937 nodes UMFPACK took 2.4 s and 0.8 GB, and SuperLU 25 s and 1.2 GB. At 117,649 UMFPACK stopped, saying that it was out of memory. [measured once, by hand; not in `data/`]
 - Up to five solves ran side by side, on 12 cores. One HEX8 size took 5.6 to 6.9 s over the runs, so a time is good to about a fifth.
+
+## The gradient without columns: findings P2 and P3
+
+The Poisson distance and its direction need the field's gradient at the nodes. Two ways that know nothing of columns (`src/recover.h`): least squares over a node's neighbours, each one's miss divided by the square of
+its distance, and the plain average of the gradients in the elements round it. In the plane, beside the differences along our own columns. The first cells are about 10,000 times longer than tall on every mesh. [measured, 2026-12-29, 17 s]
+
+```sh
+bin/dev build/experiments/poisson_gradient quad4 "64 128 256 512"        # and quad9; data/poisson-gradient.txt has all three
+bin/dev build/experiments/poisson_gradient hex8 "8 16 32 64" -pc_type cholesky -pc_factor_mat_solver_type cholmod
+```
+
+A ring (columns turned by 0.3 radians) and a sixth of a shell, wall at radius 1, no flux at 2. The largest error of the gradient, over the largest gradient there is, on the finest mesh; in brackets the order from the mesh before.
+
+| cells, nodes | way | inside the mesh | on the wall | on the outer side | angle, degrees |
+|:--|:--|--:|--:|--:|--:|
+| QUAD4, 131,584 | least squares | 4.5e-4 (1.9) | 4.4e-5 (2.0) | 1.4e-2 (1.0) | 0.19 (0.9) |
+| | elements | 2.6e-4 (1.9) | 3.8e-5 (2.0) | 1.4e-2 (1.0) | 0.001 (2.0) |
+| | columns | 4.9e-4 (2.0) | 3.9e-5 (2.0) | 8.7e-4 (1.9) | 0 |
+| QUAD9, 131,584 | least squares | 5.9e-5 (2.0) | 1.2e-7 (3.0) | 2.0e-4 (1.9) | 0.07 (1.0) |
+| | elements | 8.9e-4 (1.9) | 2.0e-7 (2.7) | 9.0e-4 (1.9) | 0 |
+| | columns | 4.0e-6 (3.2) | 1.2e-7 (3.0) | 1.5e-5 (3.2) | 0 |
+| HEX8, 274,625 | least squares | 4.5e-3 (1.8) | 1.8e-2 (1.0) | 3.8e-2 (0.9) | 0.9 (1.0) |
+| | elements | 2.6e-3 (2.0) | 2.5e-2 (1.0) | 3.8e-2 (0.9) | 1.3 (1.0) |
+
+The angle is at nodes with a gradient of a hundredth of the largest or more. A ring is kind to it: a mistake that is the same all the way round turns nothing.
+
+- **P2: both ways work in cells 10,000 to 1, in the plane and in space, at order 2 inside the mesh.** On linear cells they do as well there as the differences along columns; on QUAD9 those are 15 and more times better at this size, with order 3.2 against 2.
+- **At a node with all its neighbours on one side the order drops to 1** on linear cells: the outer side, and on the shell the wall's nodes too, which has ends where the ring has none [the ends: inferred]. Differences along columns reach further in and keep order 2.
+- **Neither is better throughout.** The elements' average is smaller inside on linear cells, by about 1.7; least squares is 15 times smaller inside on QUAD9, and a quarter better on the shell's wall.
+- **The weight matters as the plan said.** On a ring's third layer, 64 columns, the slope away from the wall comes out as 0.00000 of the true one with no weight, 0.99283 with misses over the distance, 1.00000 with misses over its square, and 1.00000 by
+  elements. [the test "the weight" in `test/cxx/test_recover.C`]
+- **Least squares on QUAD9 has a limit.** It is exact to 1e-10 on straight cells 10,000 to 1, and useless at 10 million to 1, off by 3%: its quadratic needs a height squared, which the coordinates' round-off drowns. Sorting the equations or choosing the
+  order of the unknowns does not help. The linear fits and the elements are good to 2e-7 there. [the same test]
+- Both ways take triangles, tetrahedra, prisms and two types in one mesh, and give a linear field's gradient exactly. [the same test]
+
+**P3: how fast the computed Poisson distance approaches what the formula gives from the exact field.** The largest difference, over a gap of 1:
+
+| | coarsest | | | finest | order at the end | the method's own error |
+|:--|--:|--:|--:|--:|--:|--:|
+| QUAD4, least squares or elements | 0.136 | 0.075 | 0.039 | 0.020 | 1.0 | 0.128 |
+| QUAD4, columns | 0.057 | 0.018 | 0.0051 | 0.0013 | 1.9 | |
+| QUAD9, least squares | 0.0090 | 0.0034 | 0.0011 | 0.0003 | 1.9 | 0.128 |
+| HEX8, least squares or elements | 0.44 | 0.28 | 0.16 | 0.087 | 0.9 | 0.291 |
+
+- It is the outer side's error, 1.5 to 2.3 times the gradient's there. **So the mesh's error is first order on linear cells, and on the coarser meshes it is as large as the method's own;** on the finest it is a sixth of it in the plane and a third in space. Refining then only brings out the
+  method's own error, which stays.
+- **The gradient is nothing on an outer side that lets no flux through, when it is concentric with the wall.** There the Poisson direction does not exist, and near it, it means little. The exact direction has no such place there.
