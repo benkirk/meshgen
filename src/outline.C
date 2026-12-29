@@ -353,11 +353,11 @@ Outline close_body(const Outline & wall, Real extension)
     throw std::invalid_argument("an extension has a length above 0");
   auto pieces = wall.pieces();
   const Real all = wall.length();
-  const Complex a = wall.at(0), b = wall.at(all), ta = wall.along(0), tb = wall.along(all, Side::before),
-                end = b + tb * extension;
-  pieces.push_back(line(b, end));
+  const Complex a = wall.at(0), b = wall.at(all), ta = wall.along(0), tb = wall.along(all, Side::before);
+  Complex end = b + tb * extension;
   if (std::abs(a.imag()) <= 1e-9 * all) // back to y = 0, on a circle about a point of it that the extension touches
     {
+      pieces.push_back(line(b, end));
       const Real radius = end.imag() / tb.real();
       if (!(tb.real() > 0) || !(radius > 0))
         throw std::invalid_argument("the extension of a half body must run downstream, above y = 0");
@@ -366,11 +366,22 @@ Outline close_body(const Outline & wall, Real extension)
       return Outline(pieces);
     }
   // a circle that both extensions touch: its centre is as far to the right of the one's end as of the other's start
-  const Complex start = a - ta * extension, across = end - start, apart = I * (tb - ta);
+  Complex start = a - ta * extension;
+  const Complex apart = I * (tb - ta);
+  if (!(std::abs(apart) > 1e-6))
+    throw std::invalid_argument("a round cap needs a wall whose two ends do not run the same way");
+  // It is there when the line from the one to the other runs along `apart`. If not, one end goes on until it does.
+  if (const Real off = cross(unit(apart), end - start); std::abs(off) > 1e-9 * all)
+    {
+      const Real more = off / cross(unit(apart), tb);
+      (more < 0 ? end : start) -= (more < 0 ? tb : ta) * more;
+    }
+  const Complex across = end - start;
   const Real radius = std::abs(across) / std::abs(apart);
   const Complex centre = end - I * tb * radius;
-  if (!(std::abs(apart) > 1e-6) || !(dot(across, apart) > 0) || std::abs(start - I * ta * radius - centre) > 1e-9 * all)
-    throw std::invalid_argument("a round cap needs the wall's two ends to be mirror images of each other");
+  if (!(dot(across, apart) > 0))
+    throw std::invalid_argument("the wall's two ends run into each other before a round cap can join them: a shorter extension");
+  pieces.push_back(line(b, end));
   pieces.push_back(arc(centre, end, -positive(std::arg((end - centre) / (start - centre)))));
   pieces.push_back(line(start, a));
   return Outline(pieces);

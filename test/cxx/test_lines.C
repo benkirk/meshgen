@@ -67,7 +67,23 @@ void outlines(const Parallel::Communicator &)
   CHECK(refuses([&] { close_body(half, 1); }, "open wall"));
   CHECK(refuses([&] { close_body(cone, 0); }, "above 0"));
   CHECK(refuses([&] { close_body(Outline({line(0, 1. + I), line(1. + I, 1.)}), 1); }, "extension"));
-  CHECK(refuses([&] { close_body(Outline({line(-I, -1. + I), line(-1. + I, 2. + I)}), 1); }, "mirror images"));
+  CHECK(refuses([&] { close_body(Outline({line(-I, I), arc(1. + I, I, -pi / 2), line(1. + 2. * I, 2. + 2. * I), arc(2. + 3. * I, 2. + 2. * I, pi / 2)}), 1); },
+                "run the same way"));
+  CHECK(refuses([&] { close_body(Outline({line(1. - 0.2 * I, -I), line(-I, I), line(I, 1. + 0.2 * I)}), 3); }, "run into each other"));
+  // ends that are no mirror images: up a bevel, round a small nose, along a cylinder and up a flare. One end goes on further, the other
+  // as asked, the cap meets both without a corner, and the wall's own places stay
+  for (const double radius : {0.5, 5e-5})
+    {
+      const Complex nose(radius, 1 - radius), low = nose + std::polar(radius, -100 * deg), back = low + std::polar(1.5, -10 * deg);
+      const Outline flare({line(back, low), arc(nose, low, -170 * deg), line({radius, 1}, {3, 1}), line({3, 1}, Complex(3, 1) + std::polar(4., 30 * deg))});
+      const auto round = close_body(flare, 2);
+      CHECK(round.kind() == Outline::Kind::closed && round.corners().size() == 1 && std::abs(round.corners()[0].angle - 150 * deg) < 1e-12);
+      CHECK(round.pieces().size() == 7 && std::abs(round.pieces()[4]->length() - 2) < 1e-14 && round.pieces()[6]->length() > 2);
+      double off = 0;
+      for (int k = 0; k <= 100; ++k)
+        off = std::max(off, std::abs(round.at(flare.length() * k / 100) - flare.at(flare.length() * k / 100)));
+      CHECK(off < 1e-14);
+    }
   // ends that part
   const auto wide = close_body(Outline({line(1. - I, -1), line(-1, 1. + I)}), 1);
   CHECK(wide.kind() == Outline::Kind::closed && wide.corners().size() == 1 && std::abs(wide.at(wide.nearest(100.)).imag()) < 1e-12);

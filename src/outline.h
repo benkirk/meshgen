@@ -124,7 +124,8 @@ private:
 
 /// An open wall made into a body: carried straight on at its open ends by `extension` along its own tangents, and closed by a round
 /// cap. Places on the wall keep their arc lengths. If the wall starts on y = 0 its last end is extended, the body is a half,
-/// and the cap comes back to it; otherwise both ends are extended, and must be mirror images of each other in some line.
+/// and the cap comes back to it; otherwise both ends are extended, one of them further unless they are mirror images of each other
+/// in some line, so that one circle touches both.
 Outline close_body(const Outline & wall, libMesh::Real extension);
 
 /// The curve at a distance outside an outline: round at its convex corners, cut where its pieces cross at the others. Throws if
