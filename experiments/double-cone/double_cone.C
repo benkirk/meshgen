@@ -1,8 +1,9 @@
-// double_cone CASE [DIRECTORY|-] [tilt] [levels to write]: meshes of the 25/55 degree double cone by a case file: with a sharp tip behind
+// double_cone CASE [DIRECTORY|-] [tilt|straight] [levels to write]: meshes of the 25/55 degree double cone by a case file: with a sharp tip behind
 // a short inflow block, with a sharp tip and no block, or with a round nose. x is from the sharp tip for all of them, so that one body
 // lies on the other. Lengths there are in mm, first cells in um; the meshes are in metres. See REPORT.md and docs/PLAN.md, decision 28.
 
 #include "../case_file.h"
+#include "competitors.h"
 #include "faults.h"
 #include "generator.h"
 #include "interpolate.h"
@@ -68,14 +69,15 @@ int main(int argc, char ** argv)
   libMesh::LibMeshInit init(one, argv);
   if (argc < 2)
     {
-      std::cerr << "usage: double_cone CASE [DIRECTORY|-] [tilt] [levels to write]\n";
+      std::cerr << "usage: double_cone CASE [DIRECTORY|-] [tilt|straight] [levels to write]\n";
       return 2;
     }
   try
     {
       const Case given(argv[1]);
       const std::string where = argc > 2 ? argv[2] : "-";
-      const double tilt = argc > 3 ? std::stod(argv[3]) : 10;
+      const bool straight = argc > 3 && std::string(argv[3]) == "straight"; // straight columns in place of the field's lines, to compare
+      const double tilt = straight ? 0 : argc > 3 ? std::stod(argv[3]) : 10;
       const int written = argc > 4 ? std::stoi(argv[4]) : 3;
 
       // the body: Knight and Mortazavi, CCD 2018-1, figures 9 and 10
@@ -167,13 +169,17 @@ int main(int argc, char ** argv)
       r.levels = levels, r.named = 0, r.growth = 1.15, r.layers = given.one("layers");
       if (tilt > 0)
         r.slide = {tilt, R > 0 ? R : 10 * small, 1.5, 4};
+      if (straight && block > 0)
+        throw std::runtime_error("straight columns are for a body without a block");
+      if (straight)
+        r.given = straight_lines(wall, outer_surface(r), r.nodes);
       const auto family = generate(init.comm(), r);
 
       const auto sides = given.all("sides", 4)[0]; // the solver's numbers: wall, inflow, exit, axis
       const auto id = [&](int k) { return static_cast<libMesh::boundary_id_type>(sides[k]); };
       const auto stream = given.all("stream", 2)[0]; // Mach number, and degrees up from x
       const double mach = std::asin(1 / stream[0]) / deg;
-      std::printf("%s: Mach %.2f, nose %.3f mm, block %.2f mm, slid by up to %.0f degrees\n", argv[1], stream[0], R, block, tilt);
+      std::printf("%s: Mach %.2f, nose %.3f mm, block %.2f mm, %s by up to %.0f degrees\n", argv[1], stream[0], R, block, straight ? "straight columns, slid" : "slid", tilt);
       std::printf("level     cells   faults   scaled Jacobian   skew   growth up   along   ahead of the tip   at the tip: length/height, least angle   boundary faces the stream by, at x   kink over the corner\n");
       for (unsigned int l = 0; l < levels; ++l)
         {

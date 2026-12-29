@@ -41,6 +41,22 @@ below the outer boundary; the mirror image does not.
 **The two sharp meshes differ off the wall too,** though their nodes on it are the same: one body is closed by a half circle on the axis and the other by its mirror image, and the
 columns lean a little differently for it, more toward the exit.
 
+## Straight columns on the round nose, to compare (decision 29)
+
+`double_cone CASE - straight` puts straight columns in place of the field's lines: the same nodes on the wall, first cells, number of layers and outer curve. The ends, the corner and the
+shoulder are matched with the outer curve by the line that halves their angle, and equal parts of the arc length are taken between. No faults (`data/made-up-round-straight.txt`). Level 0, on the made-up front:
+
+| column's foot, x | columns apart at the front: field, straight | column to layer there: field, straight |
+|--:|--:|--:|
+| 92.08, the corner | 0.27, 0.51 | 91, 94 degrees |
+| 100.10 | 1.07, 1.11 | 89, 77 |
+| 110.16 | 0.59, 0.60 | 88, 62 |
+| 130.08 | 1.17, 1.19 | 87, 58 |
+
+The least scaled Jacobian is 0.887 for the field and 0.474 for the straight columns, which lean by up to 30 degrees all along the rear cone. That lean comes from the way they are paired at the corner and the
+shoulder; another pairing would lean less there and more elsewhere. The two exits differ too: the last straight column stands upright, the field's leans forward by 32 degrees. **This is geometry only;** what it does to
+the place where the shocks cross is for the solver.
+
 **Planted bugs:** four, in the mirrored curve, the body's depth, the axis's side set and the plane. All are caught.
 
 ## What got in the way
