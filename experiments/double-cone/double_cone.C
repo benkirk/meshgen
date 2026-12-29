@@ -92,7 +92,7 @@ int main(int argc, char ** argv)
         pieces = {line(0, corner)};
       pieces.insert(pieces.end(), {line(corner, shoulder), line(shoulder, end)});
       const Outline wall(pieces);
-      const double tip = block, compression = tip + arcs + std::abs(corner - (R > 0 ? pieces[1]->at(0) : Complex(0)));
+      const double tip = block;
       const auto along = [&](double x) { return wall.at_x(x); };
 
       const unsigned int levels = 3, fine = 1u << (levels - 1);
@@ -203,23 +203,12 @@ int main(int argc, char ** argv)
           unsigned int before = 0; // so many cells ahead of the tip
           while (at(before) < tip * (1 - 1e-12))
             ++before;
-          Grid metres = g;
-          for (auto & p : metres.points)
-            p *= 1e-3;
           libMesh::ReplicatedMesh mesh(init.comm());
           SideNumbers numbers{sides[0], sides[1], block > 0 ? sides[1] : sides[3], sides[2]};
           numbers.axis = sides[3], numbers.ahead = before;
-          metres.fill(mesh, libMesh::QUAD4, numbers);
+          g.scaled(1e-3).fill(mesh, libMesh::QUAD4, numbers);
           const auto report = look_over(mesh);
-          double ratio = 1, kink = 0, least = 90;
-          for (unsigned int i = 1; i + 1 < g.across; ++i)
-            {
-              const double a = at(i) - at(i - 1), b = at(i + 1) - at(i);
-              ratio = std::max({ratio, a / b, b / a});
-              for (unsigned int j = 1; j + 1 < g.up; ++j)
-                if (std::abs(at(i) - compression) < 20 && std::abs(g.at(i, j) - g.at(i, 0)) > 1.5)
-                  kink = std::max(kink, std::abs(std::arg((g.at(i + 1, j) - g.at(i, j)) / (g.at(i, j) - g.at(i - 1, j)))) / deg);
-            }
+          double least = 90;
           for (unsigned int i = 0; i + 1 < g.across; ++i) // within 0.1 of the tip or the nose
             for (unsigned int j = 0; j + 1 < g.up && std::abs(g.at(i, j) - nose) < 0.1; ++j)
               {
@@ -229,10 +218,9 @@ int main(int argc, char ** argv)
               }
           const auto f = facing(g, stream.way);
           std::printf("%5u %5ux%-4u %7zu %14.3f %10.1f %10.4f %8.4f %14u %22.1f, %12.1f %24.2f, %7.1f %22.1f\n", l, g.across - 1, g.up - 1, report.faults.size(),
-                      m.scaled_jacobian, m.skew, m.growth, ratio, before, (at(before + 1) - at(before)) / std::abs(g.at(before, 1) - g.at(before, 0)), least, f.least,
-                      g.at(f.column, g.up - 1).real(), kink);
-          if (f.least < std::max(6., stream.mach_angle))
-            throw std::runtime_error("the outer boundary does not face the stream by 6 degrees and the Mach angle");
+                      m.scaled_jacobian, m.skew, m.growth, neighbours(r.nodes, 1u << (levels - 1 - l)), before, (at(before + 1) - at(before)) / std::abs(g.at(before, 1) - g.at(before, 0)), least, f.least,
+                      g.at(f.column, g.up - 1).real(), kink(g, {corner, 20, 1.5}));
+          require_facing(f, std::max(6., stream.mach_angle));
           if (!report.faults.empty())
             throw std::runtime_error("the mesh has faults and is not written");
           if (where != "-" && int(l) < written)

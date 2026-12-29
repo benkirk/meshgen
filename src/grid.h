@@ -8,6 +8,7 @@
 
 #include "libmesh/enum_elem_type.h"
 
+#include <limits>
 #include <vector>
 
 namespace libMesh
@@ -31,6 +32,9 @@ struct Grid
   /// The mesh of every n-th column and layer.
   Grid every(unsigned int n) const;
 
+  /// The same mesh with every length so many times as long: 1e-3 for metres from mm.
+  Grid scaled(Real by) const;
+
   /// Fill the empty `mesh` with it. For QUAD9 every second column and layer is of middle nodes.
   void fill(libMesh::MeshBase & mesh, libMesh::ElemType type, const SideNumbers & numbers = {}) const;
 };
@@ -48,6 +52,21 @@ struct GridMeasures
 };
 GridMeasures measure(const Grid & grid);
 
+/// The largest ratio, either way, between neighbouring spacings of nodes at `places` along a wall; `every`: of every n-th of them, as
+/// a coarser level of a family has them.
+libMesh::Real neighbours(const std::vector<libMesh::Real> & places, unsigned int every = 1);
+
+/// Where the layers over a corner of the wall are looked at: on columns whose foot is within `reach` of it, from a height of `above`
+/// over their foot to one of `below`.
+struct OverCorner
+{
+  Complex corner;
+  libMesh::Real reach, above, below = std::numeric_limits<libMesh::Real>::infinity();
+};
+/// The layers' kink there: the largest angle, in degrees, by which one turns at a node. The outer boundary is not looked at. A layer that
+/// is rounded over the corner halves it with each level; one with the corner's own bend in it does not.
+libMesh::Real kink(const Grid & grid, const OverCorner & where);
+
 /// How the outer boundary faces a stream: over its sides, the least angle, in degrees, by which one is tilted against it. Where it is
 /// above 0 the outward normal dotted with the stream is negative and the stream comes in; at 90 the side is square to it; below 0 the
 /// stream would leave through a boundary that is meant to let it in. `column`: the first of that side's two.
@@ -57,6 +76,8 @@ struct Facing
   unsigned int column;
 };
 Facing facing(const Grid & grid, Complex stream);
+/// Throws std::runtime_error if that is less than `least`, in degrees.
+void require_facing(const Facing & found, libMesh::Real least);
 
 /// The solver's axis rule: the largest angle, in degrees and over the layers, at which one meets the line y = 0 off square, on the
 /// first or on the last column. By the parabola through its node there and the next two, so that a smooth layer's own curvature is

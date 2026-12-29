@@ -1,6 +1,6 @@
 # Sprint B4: the wall distance and a wall direction, with the refactoring before it
 
-Status: **agreed by the user, 2026-12-29 (decision 8); step 0 and M1 to M4 are done, and M5 is next, on the user's word.** This document is step
+Status: **agreed by the user, 2026-12-29 (decision 8); step 0 and the refactoring, M1 to M5, are done, and W1 is next, on the user's word.** This document is step
 B4 of `docs/PLAN.md` planned again. It is a volume of its own: `docs/PLAN.md` keeps a line for B4 that points here, and the sprint's text,
 bars, decisions and amendments live here only.
 
@@ -266,3 +266,8 @@ The user is asked before that commit.
   fewer than three points, or one whose points do not go downstream; the flare's did not look. R1: the same, 75 files. R2: 47 of 47 tests, one of them
   new (`test/cxx/test_front.C`); six bugs planted, each found. R3: the same, 56 files. [M] `drawn` is a template because as a plain function it moved the
   double cone's nodes behind a block by 1e-16 m: the compiler then no longer joins a product and a sum in one rounding.
+- 2026-12-29. M5 done, and with it the refactoring: `src/grid.h` has `neighbours`, the ratio of spacings along a wall; `kink`, over a corner, for the three jobs
+  that measured it; `Grid::scaled`; and `require_facing`. The kink's columns are now chosen by their foot's straight distance from the corner, where two jobs
+  used the arc length; near these corners the walls are straight and it is the same. The refusal now gives the angle found, the side and the angle asked for.
+  R1: the same, 75 files. R2: 48 of 48 tests, one of them new (`test/cxx/test_grid.C`); seven bugs planted. One, a wrong step over the nodes of a coarser
+  level, was not found at first; the test was made longer and finds it. R3: the same, 56 files. [M]

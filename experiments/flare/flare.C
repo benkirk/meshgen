@@ -106,31 +106,22 @@ int main(int argc, char ** argv)
         {
           const auto & g = family.levels[l];
           const auto m = measure(g);
-          Grid metres = g;
-          for (auto & p : metres.points)
-            p *= 1e-3;
           libMesh::ReplicatedMesh mesh(init.comm());
-          metres.fill(mesh, libMesh::QUAD4, {sides[0], sides[1], sides[2], sides[3]});
+          g.scaled(1e-3).fill(mesh, libMesh::QUAD4, {sides[0], sides[1], sides[2], sides[3]});
           const auto report = look_over(mesh);
-          double ratio = 1, long_cells = 0, kink = 0;
+          double long_cells = 0;
           int about = 0;
           const auto at = [&](unsigned int i) { return r.nodes[std::size_t(i) << (levels - 1 - l)]; };
           for (unsigned int i = 0; i + 1 < g.across; ++i)
             {
               const double gap = at(i + 1) - at(i);
-              if (i > 0)
-                ratio = std::max({ratio, gap / (at(i) - at(i - 1)), (at(i) - at(i - 1)) / gap});
               if (std::abs((at(i) + at(i + 1)) / 2 - nose) < half)
                 ++about, long_cells = std::max(long_cells, gap / std::abs(g.at(i, 1) - g.at(i, 0)));
-              for (unsigned int j = 1; i > 0 && j + 1 < g.up; ++j)
-                if (const double up = std::abs(g.at(i, j) - g.at(i, 0)); std::abs(at(i) - wall.corners()[0].at) < 20 && up > 1.5)
-                  kink = std::max(kink, std::abs(std::arg((g.at(i + 1, j) - g.at(i, j)) / (g.at(i, j) - g.at(i - 1, j)))) / deg);
             }
           const auto f = facing(g, stream.way);
           std::printf("%5u %5ux%-4u %7zu %14.3f %10.1f %10.4f %8.4f %12d %16.1f %16.2f, %7.1f %22.1f\n", l, g.across - 1, g.up - 1, report.faults.size(),
-                      m.scaled_jacobian, m.skew, m.growth, ratio, about, long_cells, f.least, g.at(f.column, g.up - 1).real(), kink);
-          if (f.least < std::max(6., stream.mach_angle))
-            throw std::runtime_error("the outer boundary does not face the stream by 6 degrees and the Mach angle");
+                      m.scaled_jacobian, m.skew, m.growth, neighbours(r.nodes, 1u << (levels - 1 - l)), about, long_cells, f.least, g.at(f.column, g.up - 1).real(), kink(g, {corner, 20, 1.5}));
+          require_facing(f, std::max(6., stream.mach_angle));
           if (!report.faults.empty())
             throw std::runtime_error("the mesh has faults and is not written");
           if (where != "-" && int(l) < written)

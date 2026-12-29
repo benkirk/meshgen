@@ -80,12 +80,6 @@ int main(int argc, char ** argv)
                            x = z.real() / a, y = z.imag() / b;
               off = std::max(off, x > 0 ? std::abs(z.imag() - b) : std::abs(x * x + y * y - 1) / 2 / std::hypot(x / a, y / b));
             }
-          // a layer's sharpest turn from 0.03 above the corner up, near the corner
-          double kink = 0;
-          for (unsigned int j = 1; j < g.up; ++j)
-            for (unsigned int i = 1; i + 1 < g.across; ++i)
-              if (std::abs(g.at(i, 0) - body.corner()) < 0.1 && std::abs(g.at(i, j) - g.at(i, 0)) > 0.03 && std::abs(g.at(i, j) - g.at(i, 0)) < 0.5)
-                kink = std::max(kink, std::abs(std::arg((g.at(i + 1, j) - g.at(i, j)) / (g.at(i, j) - g.at(i - 1, j)))) * 180 / std::acos(-1.));
           double wide = 0, narrow = 1e9, beside = 1;
           for (unsigned int i = 0; i + 1 < g.across; ++i)
             {
@@ -100,7 +94,7 @@ int main(int argc, char ** argv)
             for (unsigned int i = 0; i < g.across; ++i)
               first = std::max(first, std::abs(std::abs(g.at(i, 1) - g.at(i, 0)) / 1e-4 - 1));
           std::printf("  %5d %4ux%-4u %8zu %20.3f %8.1f %8.4f %12.2f (%.3f, %u) %20.4f %12.1e %12.1e %12.1f %20.1f %8.2f\n", l, g.across - 1, g.up - 1, report.faults.size(), m.scaled_jacobian,
-                      m.skew, m.growth, m.turn_jump, g.at(m.turn_column, 0).real(), m.turn_layer, axis_angle(g, false), off, first, kink, wide / narrow, beside);
+                      m.skew, m.growth, m.turn_jump, g.at(m.turn_column, 0).real(), m.turn_layer, axis_angle(g, false), off, first, kink(g, {body.corner(), 0.1, 0.03, 0.5}), wide / narrow, beside);
           if (!number && !more.empty())
             if (more != "-") write_mesh(mesh, more + "/ellipses" + argv[1] + "-" + way + ".L" + std::to_string(l) + ".e");
         }

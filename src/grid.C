@@ -35,6 +35,14 @@ Grid Grid::every(unsigned int n) const
   return g;
 }
 
+Grid Grid::scaled(Real by) const
+{
+  Grid g = *this;
+  for (auto & p : g.points)
+    p *= by;
+  return g;
+}
+
 void Grid::fill(libMesh::MeshBase & mesh, libMesh::ElemType type, const SideNumbers & numbers) const
 {
   if (mesh.n_nodes() != 0)
@@ -82,6 +90,27 @@ GridMeasures measure(const Grid & g)
   return m;
 }
 
+Real neighbours(const std::vector<Real> & places, unsigned int every)
+{
+  if (every < 1 || places.size() < 2 || (places.size() - 1) % every)
+    throw std::invalid_argument("the nodes have no coarser ones of every so many");
+  Real most = 1;
+  for (std::size_t i = every; i + every < places.size(); i += every)
+    most = std::max(most, ratio(places[i] - places[i - every], places[i + every] - places[i]));
+  return most;
+}
+
+Real kink(const Grid & g, const OverCorner & where)
+{
+  Real most = 0;
+  for (unsigned int i = 1; i + 1 < g.across; ++i)
+    if (std::abs(g.at(i, 0) - where.corner) < where.reach)
+      for (unsigned int j = 1; j + 1 < g.up; ++j)
+        if (const Real up = std::abs(g.at(i, j) - g.at(i, 0)); up > where.above && up < where.below)
+          most = std::max(most, std::abs(std::arg((g.at(i + 1, j) - g.at(i, j)) / (g.at(i, j) - g.at(i - 1, j)))) * degrees);
+  return most;
+}
+
 Facing facing(const Grid & grid, Complex stream)
 {
   if (grid.across < 2 || grid.up < 1 || !(std::abs(stream) > 0))
@@ -95,6 +124,13 @@ Facing facing(const Grid & grid, Complex stream)
         found = {tilt, i};
     }
   return found;
+}
+
+void require_facing(const Facing & found, Real least)
+{
+  if (!(found.least >= least))
+    throw std::runtime_error("the outer boundary faces the stream by " + std::to_string(found.least) + " degrees at its side " +
+                             std::to_string(found.column) + ", and " + std::to_string(least) + " are asked for");
 }
 
 Real axis_angle(const Grid & g, bool last)
