@@ -19,7 +19,9 @@ front 115 81.0
 front 130 105.5
 front 150 139.0
 front 170 172.0
-margin 0.12             # the outer boundary beyond the front, over the front's radius
+margin 0 0.12           # the outer boundary beyond the front, over the front's radius: one number, or x and the number there
+margin 40 0.12
+margin 60 0.16
 largest 1.2             # spacings along the wall on level 0
 corner 0.5
 shoulder 0.03           # and at the shoulder

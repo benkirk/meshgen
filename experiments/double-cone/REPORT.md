@@ -68,6 +68,8 @@ cells about as long as they are high along the axis and just behind the tip. In 
 the tip is 34 degrees, against 76 with 5 rising to 6 over the whole millimetre, and the least scaled Jacobian 0.533 against 0.887. First cells that rise fast behind the shoulder also tilt the layers there; no number is given for
 that here. The price of even, square cells is columns: 152 on the axis where 32 had done.
 
+`margin` may be one number, or rows of x and the number there, for a flow whose shock stands far off the rear cone and may still move. The two sharp made-up cases go from 0.12 at x = 40 to 0.16 at 60.
+
 ## What got in the way
 
 An outer line that copied the front's slope at the plane started too steeply, because a measured front is steep and round just at a tip: a scaled Jacobian of 0.45 at the top of the plane. Its slope is

@@ -181,13 +181,20 @@ int main(int argc, char ** argv)
 
       // the front, and the outer boundary outside it. Ahead of a sharp tip the front is held off the axis: the shock starts at the tip,
       // and layers can not follow it into a point
-      const double standoff = given.one("standoff"), margin = given.one("margin"), start = nose - standoff, ahead = given.one("ahead");
+      const double standoff = given.one("standoff"), start = nose - standoff, ahead = given.one("ahead");
+      std::vector<double> margin_x, margins; // one number, or rows of x and the margin there
+      for (const auto & m : given.any("margin"))
+        if (m.size() == 2)
+          margin_x.push_back(m[0]), margins.push_back(m[1]);
+        else
+          margin_x = {0}, margins = {given.one("margin")};
+      const auto wide = [&, by = stations(margin_x, margins)](double x) { return 1 + by(start + x); }; // by the distance from the front's start
       const Front front(given.all("front", 2), start, R > 0);
       const double to = end.real() - 1;
       if (R > 0)
         {
           const double round = given.one("radius");
-          r.outer.curve = close_body(drawn([&](double x) { return std::sqrt(2 * round * x + std::pow((1 + margin) * front(x), 2)); }, nose - ahead, to, true), 90);
+          r.outer.curve = close_body(drawn([&](double x) { return std::sqrt(2 * round * x + std::pow(wide(x) * front(x), 2)); }, nose - ahead, to, true), 90);
           r.shock = ToShock{drawn(front, start, to + 60, true), 0, 0};
         }
       else
@@ -197,7 +204,8 @@ int main(int argc, char ** argv)
           const double high = given.one("height"), less = 0.4, near = 0.3 * ahead;
           const auto soft = [](double u) { return u > 40 ? u : std::log1p(std::exp(u)); };
           const auto line = [&](double x) { // by the distance from the plane. A front is steep and round just at the tip: its slope is taken from `ahead` on
-            return high + (1 + margin) * (front(ahead + less * x + (1 - less) * ahead / 2 * (soft(2 * (x - ahead) / ahead) - soft(-2))) - front(ahead));
+            const double eased = ahead + less * x + (1 - less) * ahead / 2 * (soft(2 * (x - ahead) / ahead) - soft(-2));
+            return high + wide(eased) * (front(eased) - front(ahead));
           };
           const auto held = [&](double x) { return std::hypot(high / 2, front(x)); }; // by the distance from the front's start
           const auto closed = [](double x, double by) { return std::sqrt(-std::expm1(-x / by)); };
