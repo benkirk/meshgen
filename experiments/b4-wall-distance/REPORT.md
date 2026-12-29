@@ -244,4 +244,5 @@ The circle's 1.153 and the sphere's 1.353 are what the formula gives with no mes
 - On the flare and the double cone the equation is solved in the plane of the mesh, not for the body of revolution. The exact distance is the same for both [inferred: the nearest point is in the same plane through the axis].
 
 **What it says for the choice:** Poisson's direction is smooth where the exact one jumps, but on bodies like ours it is wrong over a fifth of the mesh by more than 20 degrees, in places that matter, at the nose and at the shock. The smoothed eikonal
-equation is meant to be smooth at corners and right elsewhere; it has not been tried. The choice is the user's (`docs/SPRINT-b4-wall-distance.md`, decisions 2 and 10).
+equation is meant to be smooth at corners and right elsewhere; it has not been tried. The user keeps the exact direction for now, to be looked at again once
+that has been tried (`docs/SPRINT-b4-wall-distance.md`, decisions 10 and 11).

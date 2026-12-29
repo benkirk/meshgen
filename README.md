@@ -18,7 +18,7 @@ preliminary work pans out.
   a flow solution, in a loop that rebuilds the mesh.
 - **Spacing** along each line follows a written law: a first-cell height and a growth rate.
 - **A wall distance** on any mesh, exact for the mesh's own wall, with a unit direction away from the wall, is a second capability: `mesh_distance`,
-  below. Whether a smoother direction should take its place is being measured: `docs/SPRINT-b4-wall-distance.md`.
+  below. A smoother direction by Poisson's equation was measured and not taken; another is to be tried: `docs/SPRINT-b4-wall-distance.md`.
 
 It is a companion to a finite element flow solver that reads its meshes; it contains none of that solver's code.
 

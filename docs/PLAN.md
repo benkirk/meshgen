@@ -1,8 +1,8 @@
 # The plan: layers extruded along the lines of a field
 
 Status: **stage A, the proof in Python, is done; of stage B, the generator, steps B0 to B2 are done, B3 is paused ("we've
-accomplished a lot and I'm happy with a B3 pause for now") and B4 is next, in a volume of its own,
-`docs/SPRINT-b4-wall-distance.md`** (2026-12-29). The decisions listed under "Decisions on
+accomplished a lot and I'm happy with a B3 pause for now") and B4 is done, in a volume of its own,
+`docs/SPRINT-b4-wall-distance.md`** (2026-12-29). What comes next, the detour that volume's decision 10 names or B5, is the user's to say. The decisions listed under "Decisions on
 record" are the user's. Everything else is proposed.
 
 **The companion solver.** The generator is a companion to fins2, a finite element solver for high-speed
@@ -419,7 +419,7 @@ Each step ends at a gate with a bar set beforehand. One commit a step.
   normals. Gate: end-in-mind items 1 and 3. **Changed by decision 29:** the blunt double cone at run 50, by the field's lines and by straight
   columns, with the same wall nodes, first cells, layers and outer boundary. Looked at side by side: where the shocks cross and how sharply,
   the shear layer and jet that leave the crossing, and how far each moves from level to level; then the wall quantities.
-- **B4. The wall distance** and a wall direction, with the refactoring before it. Steps and bars: `docs/SPRINT-b4-wall-distance.md`.
+- **B4. The wall distance** and a wall direction, with the refactoring before it. Done. Steps, bars and results: `docs/SPRINT-b4-wall-distance.md`.
 - **B5. One pass of the shock loop** on the cylinder: a mesh by distance, the flow, the shock found in it and
   pushed out by a margin in cells, the mesh rebuilt to it, the flow again from the interpolated state. Gate: the
   cells outside the shock, the layers' angle to it, the wall quantities before and after. The solver has a
@@ -673,3 +673,5 @@ Read in full or in the part cited unless marked "abstract".
 - 2026-12-29. The comparison of columns is closed (decision 29): both kinds were run on two levels of run 42, and no third level of straight columns is run. Its numbers are not published here.
 - 2026-12-29. B3 is paused at the user's word, and B4 is planned again in a volume of its own (decision 30). Its old gate, the Poisson distance's
   error and order against the exact distance, can not be met: that distance has an error of its own about a curved wall, which no mesh removes.
+- 2026-12-29. B4 is done (`docs/SPRINT-b4-wall-distance.md`, `experiments/b4-wall-distance/REPORT.md`). End-in-mind item 5 is met: `mesh_distance` writes the exact distance and direction on a mesh in 2D or 3D, and the Poisson distance
+  is measured against them. The exact direction stays for now; a smoothed eikonal equation is to be tried in a short sprint of its own, not planned yet.

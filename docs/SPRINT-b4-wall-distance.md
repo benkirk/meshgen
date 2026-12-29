@@ -1,6 +1,6 @@
 # Sprint B4: the wall distance and a wall direction, with the refactoring before it
 
-Status: **agreed by the user, 2026-12-29 (decision 8); step 0, the refactoring, M1 to M5, W1 to W7 are done, the products with W4; the user's choice of the direction is next, then W8.** This document is step
+Status: **done, 2026-12-29: step 0, the refactoring, M1 to M5, and W1 to W8. The exact distance and the exact direction are the products (decision 11).** This document is step
 B4 of `docs/PLAN.md` planned again. It is a volume of its own: `docs/PLAN.md` keeps a line for B4 that points here, and the sprint's text,
 bars, decisions and amendments live here only.
 
@@ -62,6 +62,7 @@ text is given.
 10. **A detour after W8: the smoothed eikonal equation, by PETSc's iterative solvers.** "We could use petscs significant linear solvers ans snes for the ultimate goal of an ekional approximation maybe even with
     algebraic multigrid. This could be a mini sprint detour after the rest of W". Offered in answer, and agreed with "Yes": first multigrid on W5's Poisson problem, then the smoothed eikonal by SNES, both judged against the exact
     distance; at W7 the direction may stay the exact one for now and be chosen for good after the detour. It is a sprint of its own, not planned yet. It lifts "not in scope" for an iterative solver and the screened form there, not here.
+11. **The exact direction stays the product for now,** to be looked at again after the detour of decision 10. Asked, with W7's numbers and pictures, whether to record that and close the sprint: "Yes".
 
 Also the user's, from before the sprint: "we've accomplished a lot and I'm happy with a B3 pause for now. The replan should include any
 refactoring necessary to make things more general between modules" (2026-12-29).
@@ -358,3 +359,9 @@ The user is asked before that commit.
   - Along an outer boundary that lets nothing through it runs with the boundary, 70 to 80 degrees off, and round the flare's nose it is up to 98 degrees off and the distance 73% too long. On a fifth of the flare's area it is over 20 degrees off.
   - "Why B4 changed" expected it to turn smoothly at a corner, and it does. It did not foresee the outer boundary and the nose.
   - R2: 67 of 67 tests, none new: the program puts together pieces that are tested, and gives the circle's and the sphere's numbers of W5. R1 was not run: no older source changed.
+- 2026-12-29. W8 done; the sprint is closed. The direction stays the exact one for now (decision 11). [M]
+  - The last checks, on W7's code: 67 of 67 C++ tests and 25 of 25 in Python; R1 the same, 75 files, and R3 the same, 56 files, against the baseline taken after M3. So nothing from W1 to W7 changed a mesh or a table of the jobs.
+  - The done-state: 1 and 3 are met. 2 is met, with the user's choice made for now. 4 holds: neither B5 nor stage C was begun.
+  - The arm that is not used, Poisson's distance and direction, keeps its code in `src/`, its tests and its data. Least squares fails on QUAD9 cells 10 million times longer than tall; that is on record in the report.
+  - Left open. The solver has not read a file with our fields yet. With triangles on the wall, the plain average of the sides' normals leans by up to 18.4 degrees where flat faces meet: to be weighted by angle before hybrid meshes, proposed and not
+    decided. libMesh's own gradient in 2D loses digits in cells 10,000 times longer than tall; the field's solve still uses it, and what that costs is not measured.
