@@ -147,6 +147,7 @@ All are the user's, 2026-12-26 unless dated otherwise. Quotation marks hold the 
     and not as a loss for the mesh.
 21. **The HEG cylinder goes before B3's meshes.** "let's support the orchestrators investigation and incorporate any friction
     observed. Let's support orchestrator then come back to the ellipse" (2026-12-28).
+22. **B3's columns slide by up to 10 degrees,** not 20: "yes 10 deg" (2026-12-28).
 
 ## Proposed, waiting on the user
 
@@ -549,3 +550,7 @@ Read in full or in the part cited unless marked "abstract".
   solution. It feeds B5, which wants a shock found on a mesh of ours. The generator gained easing of the first cells' curve, a size at the
   shock that varies along the wall, a refusal that names the layers all columns need, side sets by the solver's numbers, and
   files in netCDF-3, since the companion solver's other machine cannot open netCDF-4.
+- 2026-12-28. B3's meshes are made, at 30 and at 40 degrees, with both competitors (`experiments/b3-ellipses/REPORT.md`); the bars that need
+  no solver are met. At the corner the layers on the field's lines kinked more sharply than the wall does, and more so with each
+  refinement; asked whether to mend it before the solver runs, the user: "Yes". Layers are now rounded over a compression corner, for all
+  three ways alike, and the kink halves with each refinement. The field's columns slide by up to 10 degrees (decision 22).

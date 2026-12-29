@@ -1,0 +1,20 @@
+turn 30, field slid by up to 20.0 degrees, rounding 0.50: made in 17.7 s; the last column ends at (3.338, 2.434)
+  level     cells   faults  least scaled Jacobian   skew   growth   turn's change, where (x, layer)   axis, degrees   wall off   first cells off   kink from 0.03 up   outer nodes: widest over narrowest, neighbours
+      0   60x72          0                0.901     24.9   1.1444        30.97 (1.055, 10)               0.0464      4.0e-13      2.4e-06          8.5                  3.5     1.10
+      1  120x144         0                0.903     25.0   1.0700        31.66 (1.055, 20)               0.0160      7.0e-13      0.0e+00          4.4                  3.5     1.06
+      2  240x288         0                0.905     25.1   1.0344        33.12 (1.055, 39)               0.0045      7.0e-13      0.0e+00          2.2                  3.6     1.08
+turn 40, field slid by up to 5.00 degrees, rounding 0.50: made in 20.0 s; the last column ends at (3.437, 2.551)
+  level     cells   faults  least scaled Jacobian   skew   growth   turn's change, where (x, layer)   axis, degrees   wall off   first cells off   kink from 0.03 up   outer nodes: widest over narrowest, neighbours
+      0   62x72          0                0.938     16.2   1.1425        41.79 (1.055, 11)               0.0091      4.1e-13      3.3e-06         11.4                 12.0     1.24
+      1  124x144         0                0.934     16.3   1.0691        43.26 (1.055, 22)               0.0010      7.0e-13      0.0e+00          5.6                 12.6     1.12
+      2  248x288         0                0.926     16.4   1.0340        46.18 (1.055, 42)               0.0001      7.0e-13      0.0e+00          2.8                 13.1     1.08
+turn 40, field slid by up to 15.0 degrees, rounding 0.50: made in 18.9 s; the last column ends at (3.437, 2.551)
+  level     cells   faults  least scaled Jacobian   skew   growth   turn's change, where (x, layer)   axis, degrees   wall off   first cells off   kink from 0.03 up   outer nodes: widest over narrowest, neighbours
+      0   62x72          0                0.918     22.7   1.1425        41.79 (1.055, 11)               0.0212      4.1e-13      3.3e-06         11.4                  4.3     1.12
+      1  124x144         0                0.920     22.8   1.0691        43.26 (1.055, 22)               0.0083      7.0e-13      0.0e+00          5.6                  4.4     1.07
+      2  248x288         0                0.921     22.8   1.0340        46.18 (1.055, 42)               0.0024      7.0e-13      0.0e+00          2.8                  4.5     1.08
+turn 40, field slid by up to 20.0 degrees, rounding 0.50: made in 18.4 s; the last column ends at (3.437, 2.551)
+  level     cells   faults  least scaled Jacobian   skew   growth   turn's change, where (x, layer)   axis, degrees   wall off   first cells off   kink from 0.03 up   outer nodes: widest over narrowest, neighbours
+      0   62x72          0                0.889     26.5   1.1425        41.79 (1.055, 11)               0.0449      4.1e-13      3.3e-06         11.5                  3.6     1.11
+      1  124x144         0                0.891     26.7   1.0691        43.26 (1.055, 22)               0.0156      7.0e-13      0.0e+00          5.7                  3.6     1.06
+      2  248x288         0                0.892     26.7   1.0340        46.18 (1.055, 42)               0.0044      7.0e-13      0.0e+00          2.8                  3.6     1.07

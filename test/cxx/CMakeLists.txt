@@ -1,11 +1,11 @@
 find_program(NCDUMP ncdump REQUIRED HINTS "$ENV{LIBMESH_DIR}/bin") # the layout tests look at a file with it
 
-foreach(name mesh_file faults field panels spacing lines generator)
+foreach(name mesh_file faults field panels spacing lines competitors generator)
   add_executable(test_${name} test_${name}.C)
   target_link_libraries(test_${name} PRIVATE meshgen)
   target_compile_definitions(test_${name} PRIVATE NCDUMP="${NCDUMP}" TEST_DATA="${PROJECT_SOURCE_DIR}/test/data")
 endforeach()
-foreach(name mesh_file faults field panels spacing lines)
+foreach(name mesh_file faults field panels spacing lines competitors)
   add_test(NAME ${name} COMMAND test_${name})
 endforeach()
 # The generator's tests one group at a time, so that they run side by side
@@ -36,3 +36,7 @@ foreach(name heg earlier)
   add_executable(${name} ${PROJECT_SOURCE_DIR}/experiments/heg-cylinder/${name}.C)
   target_link_libraries(${name} PRIVATE meshgen)
 endforeach()
+
+# And one that writes meshes of the stacked ellipses: experiments/b3-ellipses/REPORT.md
+add_executable(ellipses ${PROJECT_SOURCE_DIR}/experiments/b3-ellipses/ellipses.C)
+target_link_libraries(ellipses PRIVATE meshgen)

@@ -1,0 +1,5 @@
+turn 40, straight, rounding 0.50: made in 3.9 s; the last column ends at (3.443, 2.551)
+  level     cells   faults  least scaled Jacobian   skew   growth   turn's change, where (x, layer)   axis, degrees   wall off   first cells off   kink from 0.03 up   outer nodes: widest over narrowest, neighbours
+      0   62x72          0                0.873     27.4   1.1444        40.36 (1.055, 0)               0.0033      4.1e-13      3.2e-06         14.5                 11.3     1.34
+      1  124x144         0                0.880     27.4   1.0698        40.16 (1.055, 0)               0.0003      7.0e-13      0.0e+00          8.3                 11.9     1.34
+      2  248x288         0                0.884     27.5   1.0343        40.07 (1.055, 0)               0.0000      7.0e-13      0.0e+00          4.6                 12.1     1.34
