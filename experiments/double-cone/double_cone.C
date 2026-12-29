@@ -61,6 +61,36 @@ Outline drawn(const F & r, double from, double to, bool on_axis)
   return Outline({curve(z, on_axis)});
 }
 
+/// Places from 0 to `length`, `first` apart at the start and `last` at the end, a whole number of `whole` spacings, growing by less than
+/// exp(rate) a spacing
+std::vector<double> between(double length, double first, double last, double rate, unsigned int whole)
+{
+  const int parts = 20000;
+  std::vector<double> s(parts + 1), count(parts + 1);
+  for (int k = 0; k <= parts; ++k) // closest at the start
+    s[k] = length * std::pow(double(k) / parts, 2);
+  const auto fill = [&](double g) {
+    const auto size = [&](double x) { return std::min(first + g * x, last + g * (length - x)); };
+    for (int k = 1; k <= parts; ++k)
+      count[k] = count[k - 1] + (s[k] - s[k - 1]) / size((s[k] + s[k - 1]) / 2);
+    return count.back();
+  };
+  const unsigned int n = whole * static_cast<unsigned int>(std::ceil(fill(rate) / whole));
+  double low = 0, high = rate;
+  for (int turn = 0; turn < 50; ++turn)
+    (fill((low + high) / 2) > n ? low : high) = (low + high) / 2;
+  fill(high);
+  std::vector<double> out{0};
+  for (unsigned int c = 1; c < n; ++c)
+    {
+      const double want = count.back() * c / n;
+      const auto k = std::lower_bound(count.begin(), count.end(), want) - count.begin();
+      out.push_back(s[k - 1] + (s[k] - s[k - 1]) * (want - count[k - 1]) / (count[k] - count[k - 1]));
+    }
+  out.push_back(length);
+  return out;
+}
+
 } // namespace
 
 int main(int argc, char ** argv)
@@ -107,6 +137,19 @@ int main(int argc, char ** argv)
       const unsigned int levels = 3, fine = 1u << (levels - 1);
       const double growth = 1.10, small = given.one("tip", 5) * 1e-3; // the spacing at a sharp tip on level 0
       std::vector<WallSize> sizes{R > 0 ? WallSize{0, arcs / given.one("round", 12) / fine * 0.999, arcs} : WallSize{tip, small / fine, 0}};
+      // Behind a block the cells at the tip may be asked to be about as high as they are long: their length, for so far to each side, and the
+      // largest on the axis. The bare tip keeps its own, `tip`, and has the block's nodes from 1 mm on
+      const bool square = given.rows.count("square");
+      if (square && R > 0)
+        throw std::runtime_error("square cells at the tip are for a sharp one");
+      if (square)
+        {
+          const auto q = given.all("square", 3)[0];
+          const double half = given.one("ahead") / 2; // for the bare tip too, whose nodes past 1 mm are cut from the same list
+          sizes = {{tip, q[0] * 1e-3 / fine, q[1]}, {tip - half, q[2] * 1e-3 / fine, half}};
+        }
+      if (given.rows.count("shoulder"))
+        sizes.push_back({along(shoulder.real()), given.one("shoulder") / fine, 0});
       for (const char * name : {"separation", "reattachment"})
         if (given.rows.count(name))
           for (const auto & p : given.all(name, 3)) // x, spacing on level 0, for so far to each side
@@ -123,6 +166,15 @@ int main(int argc, char ** argv)
           for (const double s : spaced(Outline({line(-off, 0), line(0, corner), line(corner, shoulder), line(shoulder, end)})))
             if (s > off * (1 - 1e-12))
               r.nodes.push_back(s - off);
+          if (square)
+            {
+              std::size_t k = 0;
+              while (r.nodes[k] < 1)
+                k += fine;
+              auto own = between(r.nodes[k], small / fine, r.nodes[k + 1] - r.nodes[k], std::log(growth) / fine, fine);
+              own.insert(own.end(), r.nodes.begin() + k + 1, r.nodes.end());
+              r.nodes = own;
+            }
           r.nodes.front() = 0, r.nodes.back() = wall.length();
         }
       r.extension = 60, r.inflow = block > 0;

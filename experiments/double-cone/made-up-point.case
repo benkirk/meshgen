@@ -5,6 +5,7 @@ sides 1 2 3 4           # wall, inflow, exit, axis
 end 20                  # the mesh ends so far past the shoulder
 nose 0                  # its radius: a sharp tip
 tip 5                   # the spacing there on level 0, um
+square 5 0.05 6.8       # behind a block: the spacing at the tip, um, for so far to each side, and the largest on the axis, um
 block 0                 # 1: a stretch of the axis ahead of it is meshed, up to an inflow plane; 0: not
 ahead 1                 # that plane, or the outer boundary without it, ahead of the tip
 height 1                # of the outer boundary there
@@ -21,6 +22,7 @@ front 170 172.0
 margin 0.12             # the outer boundary beyond the front, over the front's radius
 largest 1.2             # spacings along the wall on level 0
 corner 0.5
+shoulder 0.03           # and at the shoulder
 separation 65 0.7 8     # x, spacing, for so far to each side
 reattachment 112 0.6 8
 first 0 3             # first cells on level 0, by the distance along the wall from the tip or the nose

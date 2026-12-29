@@ -1,5 +1,5 @@
 experiments/double-cone/made-up-round.case: Mach 9.00, nose 6.350 mm, block 0.00 mm, slid by up to 10 degrees
 level     cells   faults   scaled Jacobian   skew   growth up   along   ahead of the tip   at the tip: length/height, least angle   boundary faces the stream by, at x   kink over the corner
-    0   253x110        0          0.887       16.0     1.1445   1.0943              0                  271.4,         87.6                    27.46,    35.2                    9.0
-    1   506x220        0          0.887       17.6     1.0700   1.0466              0                  279.8,         88.8                    27.46,    35.7                    4.7
-    2  1012x440        0          0.887       18.1     1.0344   1.0310              0                  284.0,         89.4                    27.46,    35.9                    2.2
+    0   305x110        0          0.887       17.6     1.1445   1.1000              0                  271.4,         87.6                    27.46,    35.2                    9.0
+    1   610x220        0          0.887       17.6     1.0700   1.0488              0                  279.8,         88.8                    27.46,    35.7                    4.7
+    2  1220x440        0          0.887       17.6     1.0344   1.0310              0                  284.0,         89.4                    27.46,    35.9                    2.2
