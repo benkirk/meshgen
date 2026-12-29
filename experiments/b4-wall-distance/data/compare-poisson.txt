@@ -1,0 +1,96 @@
+== circle 512: 66048 nodes
+furthest from the wall 1
+  of the furthest     nodes   Poisson's distance over the exact   angle between: half, 95%, most   turn along an edge: exact, Poisson   the most of the angle at, of Poisson's turn at
+    0.0% to   0.1%       512     1.0004 to   1.0004                0.00    0.00    0.00                 0.70    0.70   (0.8111, 0.5863, 0), (0.8768, 0.4826, 0)
+    0.1% to   1.0%      5120     1.0008 to   1.0049                0.00    0.00    0.00                 0.70    0.70   (-0.6542, 0.7584, 0), (0.0987, -1.002, 0)
+    1.0% to  10.0%     22016     1.0055 to   1.0454                0.00    0.00    0.00                 0.70    0.70   (-0.9688, 0.5178, 0), (-0.9238, 0.5692, 0)
+   10.0% to  30.0%     16896     1.0469 to   1.1110                0.00    0.00    0.00                 0.70    0.70   (-0.9015, -0.7215, 0), (-0.9756, -0.537, 0)
+   30.0% to  60.0%     11776     1.1133 to   1.1519                0.00    0.00    0.00                 0.70    0.70   (-0.09638, -1.569, 0), (1.554, 0.05724, 0)
+   60.0% to 100.0%      9216     1.1137 to   1.1531                0.00    0.00    0.00                 0.70    0.70   (-0.1226, 1.996, 0), (-0.8772, 1.797, 0)
+  least squares against elements: the distance differs by at most 0.00036 of the furthest; the direction, in the lower half, by at most 5.6e-13 degrees
+== ellipse 512: 66048 nodes
+furthest from the wall 1
+  of the furthest     nodes   Poisson's distance over the exact   angle between: half, 95%, most   turn along an edge: exact, Poisson   the most of the angle at, of Poisson's turn at
+    0.0% to   0.1%       512     1.0001 to   1.0008                0.01    0.02    0.02                 1.41    1.40   (1.892, -0.3258, 0), (2.001, -0.01229, 0)
+    0.1% to   1.0%      5120     1.0002 to   1.0098                0.05    0.20    0.25                 1.41    1.40   (1.891, 0.3427, 0), (2.002, 0, 0)
+    1.0% to  10.0%     22016     1.0014 to   1.0830                0.35    1.49    2.03                 1.41    1.39   (-1.934, 0.4329, 0), (-2.011, -1.252e-16, 0)
+   10.0% to  30.0%     16896     1.0122 to   1.1784                1.50    3.71    4.46                 1.41    1.29   (-2.021, -0.6293, 0), (2.102, -0.01478, 0)
+   30.0% to  60.0%     11776     1.0319 to   1.2132                3.28    6.67    7.92                 1.41    1.18   (-2.148, -0.9182, 0), (2.303, -0.0197, 0)
+   60.0% to 100.0%      9216     1.0333 to   1.2118                8.57   57.35   73.96                 1.41   19.18   (-2.333, -1.301, 0), (0.9037, 1.887, 0)
+  least squares against elements: the distance differs by at most 0.00041 of the furthest; the direction, in the lower half, by at most 0.0047 degrees
+== corner 96: 18721 nodes
+furthest from the wall 1
+  of the furthest     nodes   Poisson's distance over the exact   angle between: half, 95%, most   turn along an edge: exact, Poisson   the most of the angle at, of Poisson's turn at
+    0.1% to   1.0%      1544     0.8754 to   1.0063                0.04    0.93    7.74                15.00   13.63   (-0.01295, 0.009552, 0), (0.008739, 0.006249, 0)
+    1.0% to  10.0%      6176     0.8640 to   1.0000                0.39    6.33   13.81                15.00    6.71   (-0.03584, 0.09589, 0), (-0.01332, 0.01096, 0)
+   10.0% to  30.0%      4825     0.8646 to   0.9993                1.76   11.57   14.55                15.00    1.14   (-0.08732, 0.29, 0), (-0.02696, 0.1006, 0)
+   30.0% to  60.0%      3281     0.8685 to   0.9939                4.00   13.25   14.74                15.00    0.44   (-0.1634, 0.577, 0), (-0.07271, 0.3071, 0)
+   60.0% to 100.0%      2702     0.8791 to   0.9808                9.39   40.70   59.18                15.00   18.73   (-0.4738, 1, 0), (-0.366, 0.9618, 0)
+  least squares against elements: the distance differs by at most 0.0015 of the furthest; the direction, in the lower half, by at most 0.15 degrees
+== corner 192: 74305 nodes
+furthest from the wall 1
+  of the furthest     nodes   Poisson's distance over the exact   angle between: half, 95%, most   turn along an edge: exact, Poisson   the most of the angle at, of Poisson's turn at
+    0.0% to   0.1%       385     0.9828 to   1.0046                0.01    0.10    1.38                15.00   13.62   (0.00437, 0.003125, 0), (0.00437, 0.003125, 0)
+    0.1% to   1.0%      5775     0.8656 to   1.0063                0.04    0.98   10.44                15.00   12.39   (0.001916, 0.01224, 0), (-0.0002818, 0.001052, 0)
+    1.0% to  10.0%     25025     0.8636 to   1.0000                0.40    6.59   14.41                15.00    4.32   (-0.0221, 0.1014, 0), (-0.002771, 0.01034, 0)
+   10.0% to  30.0%     19250     0.8646 to   0.9993                1.81   11.77   14.78                15.00    0.58   (-0.07547, 0.2996, 0), (-0.0322, 0.1013, 0)
+   30.0% to  60.0%     13090     0.8684 to   0.9938                4.08   13.35   14.87                15.00    0.22   (-0.1623, 0.5895, 0), (-0.08128, 0.3034, 0)
+   60.0% to 100.0%     10395     0.8790 to   0.9806                9.41   47.19   73.34                15.00   19.45   (-0.4738, 1, 0), (-0.2329, 0.9981, 0)
+  least squares against elements: the distance differs by at most 0.00099 of the furthest; the direction, in the lower half, by at most 0.075 degrees
+== sphere 40: 68921 nodes
+furthest from the wall 1
+  of the furthest     nodes   Poisson's distance over the exact   angle between: half, 95%, most   turn along an edge: exact, Poisson   the most of the angle at, of Poisson's turn at
+    0.1% to   1.0%      5043     1.0021 to   1.0109                0.00    1.16    2.00                 2.25    2.25   (0.5788, 0.5788, -0.5788), (1.008, 0, 0)
+    1.0% to  10.0%     23534     1.0109 to   1.0966                0.00    1.16    1.82                 2.25    2.25   (0.584, -0.584, 0.584), (1.098, 0, 0)
+   10.0% to  30.0%     16810     1.1056 to   1.2440                0.01    1.16    1.68                 2.25    2.25   (0.6408, -0.6408, -0.6408), (1.284, 0.05043, 0)
+   30.0% to  60.0%     11767     1.2612 to   1.3485                0.01    1.15    1.68                 2.25    2.25   (0.759, -0.759, 0.759), (1.565, 0, 0)
+   60.0% to 100.0%     10086     1.2453 to   1.3528                0.02    1.15    1.75                 2.25    2.25   (1.155, -1.155, -1.155), (2, 0, 0)
+  least squares against elements: the distance differs by at most 0.0043 of the furthest; the direction, in the lower half, by at most 2.1 degrees
+== box 20: 9261 nodes
+furthest from the wall 1
+  of the furthest     nodes   Poisson's distance over the exact   angle between: half, 95%, most   turn along an edge: exact, Poisson   the most of the angle at, of Poisson's turn at
+    0.1% to   1.0%      1141     0.6185 to   1.0006                3.31   22.15   25.31                45.00   26.25   (0.01, 0.02148, 0.02148), (0.02148, 0.01, 0.01)
+    1.0% to  10.0%      4115     0.6338 to   1.0004               10.17   34.73   44.72                54.74   19.67   (0.08709, 0.11, 0.11), (0.03466, 0.03466, 0.02148)
+   10.0% to  30.0%      2232     0.6402 to   0.9931               19.44   39.03   46.61                54.74    9.29   (0.2864, 0.2408, 0.2864), (0.11, 0.1362, 0.1362)
+   30.0% to  60.0%       448     0.6517 to   0.9329               26.00   42.21   46.46                54.74   11.58   (0.3388, 0.3989, 0.3989), (1, 0.7425, 0.5472)
+   60.0% to 100.0%        64     0.6329 to   0.8090               23.35   35.17   41.65                54.74   20.31   (0.6381, 0.7425, 0.7425), (0.7425, 0.8624, 0.8624)
+  least squares against elements: the distance differs by at most 0.0077 of the furthest; the direction, in the lower half, by at most 3.1 degrees
+== box 40: 68921 nodes
+furthest from the wall 1
+  of the furthest     nodes   Poisson's distance over the exact   angle between: half, 95%, most   turn along an edge: exact, Poisson   the most of the angle at, of Poisson's turn at
+    0.1% to   1.0%      4681     0.6162 to   1.0001                1.81   15.15   26.33                45.00   25.45   (0.01035, 0.005, 0.01035), (0.005, 0.01035, 0.005)
+    1.0% to  10.0%     37367     0.6323 to   1.0001                9.21   36.45   49.68                54.74   18.18   (0.1007, 0.08948, 0.1007), (0.01608, 0.01035, 0.01608)
+   10.0% to  30.0%     17856     0.6394 to   0.9935               21.70   41.76   50.75                54.74    4.92   (0.2674, 0.2912, 0.2912), (0.1257, 0.1257, 0.1007)
+   30.0% to  60.0%      3753     0.6500 to   0.9401               29.42   44.64   50.73                54.74    7.05   (0.3437, 0.3166, 0.3437), (0.5955, 0.8643, 1)
+   60.0% to 100.0%       343     0.6509 to   0.8087               28.91   44.17   48.79                54.74   19.42   (0.6923, 0.6923, 0.6423), (0.9298, 0.8643, 0.9298)
+  least squares against elements: the distance differs by at most 0.004 of the furthest; the direction, in the lower half, by at most 1.6 degrees
+== flare.L0.exo 1: 43179 nodes
+furthest from the wall 0.02959
+  of the furthest     nodes   Poisson's distance over the exact   angle between: half, 95%, most   turn along an edge: exact, Poisson   the most of the angle at, of Poisson's turn at
+    0.0% to   0.1%      2967     0.9995 to   1.1124                0.01    1.19    9.33                15.00   14.93   (8.892e-05, 0.03228, 0), (0.1017, 0.0325, 0)
+    0.1% to   1.0%      6746     0.9115 to   1.5984                0.08   13.29   27.72                30.00   14.43   (4.153e-05, 0.03206, 0), (0.1017, 0.03253, 0)
+    1.0% to  10.0%     14905     0.8200 to   1.7280                5.46   52.19   94.26                30.00   84.47   (-0.001408, 0.03284, 0), (-0.0004785, 0.03093, 0)
+   10.0% to  30.0%      7357     0.7786 to   1.0079                4.92   57.27   78.15                30.00    5.37   (0.0269, 0.01989, 0), (0.04642, 0.01537, 0)
+   30.0% to  60.0%      6980     0.7960 to   1.0349                8.45   49.95   77.97                30.00   18.56   (0.03463, 0.01712, 0), (0.04689, 0.01304, 0)
+   60.0% to 100.0%      3835     0.8247 to   1.0418               26.16   72.77   80.29                30.00   49.22   (0.1373, 0.07563, 0), (0.1456, 0.08032, 0)
+  least squares against elements: the distance differs by at most 0.00057 of the furthest; the direction, in the lower half, by at most 1.8 degrees
+== flare.L1.exo 1: 171717 nodes
+furthest from the wall 0.0296
+  of the furthest     nodes   Poisson's distance over the exact   angle between: half, 95%, most   turn along an edge: exact, Poisson   the most of the angle at, of Poisson's turn at
+    0.0% to   0.1%     12531     0.9934 to   1.1217                0.01    1.23   11.32                15.00   14.93   (8.112e-05, 0.03227, 0), (0.1017, 0.0325, 0)
+    0.1% to   1.0%     26522     0.8766 to   1.6059                0.08   13.22   28.31                30.00   13.84   (3.444e-05, 0.03203, 0), (0.1017, 0.03253, 0)
+    1.0% to  10.0%     59612     0.8158 to   1.7283                5.41   51.74   97.62                30.00   98.90   (-0.0006104, 0.03103, 0), (-0.0004785, 0.03093, 0)
+   10.0% to  30.0%     29321     0.7789 to   1.0082                4.93   56.81   79.19                30.00    3.06   (0.03021, 0.0187, 0), (0.04811, 0.01484, 0)
+   30.0% to  60.0%     27865     0.7961 to   1.0355                8.46   49.19   79.15                30.00   18.59   (0.03463, 0.01712, 0), (0.04687, 0.01298, 0)
+   60.0% to 100.0%     15089     0.8244 to   1.0423               25.83   72.21   83.83                30.00   50.38   (0.1387, 0.07634, 0), (0.1451, 0.08004, 0)
+  least squares against elements: the distance differs by at most 0.00027 of the furthest; the direction, in the lower half, by at most 1.4 degrees
+== cone.L0.exo 1: 57276 nodes
+furthest from the wall 0.03558
+  of the furthest     nodes   Poisson's distance over the exact   angle between: half, 95%, most   turn along an edge: exact, Poisson   the most of the angle at, of Poisson's turn at
+    0.0% to   0.1%      2451     0.9573 to   1.7044                0.02    3.95   35.80                44.62   26.28   (-1.369e-05, 3.117e-05, 0), (-1.084e-06, 4.89e-06, 0)
+    0.1% to   1.0%      7888     0.8816 to   1.7407                0.53   28.77   36.02                30.00   13.95   (-2.706e-05, 5.822e-05, 0), (0.09205, 0.04297, 0)
+    1.0% to  10.0%     29370     0.8557 to   1.7058               13.63   61.75   87.87                30.00   70.30   (-5.638e-05, 0.001388, 0), (0.0003465, 0.001607, 0)
+   10.0% to  30.0%     11315     0.8578 to   1.2906               10.53   45.07   80.18                30.00   25.25   (0.03758, 0.02694, 0), (0.1056, 0.08073, 0)
+   30.0% to  60.0%      5321     0.8278 to   1.1919               37.19   76.59   92.36                30.00   78.45   (0.08023, 0.05657, 0), (0.07777, 0.05482, 0)
+   60.0% to 100.0%       567     0.8386 to   1.0012               27.31   48.84   58.90                 1.46   19.39   (0.1422, 0.1489, 0), (0.152, 0.166, 0)
+  least squares against elements: the distance differs by at most 0.0011 of the furthest; the direction, in the lower half, by at most 9 degrees

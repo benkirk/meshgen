@@ -1,8 +1,8 @@
 # The wall distance
 
 Sprint B4 (`docs/SPRINT-b4-wall-distance.md`): the program and four shapes (step W4), then the search's time (step W3), then
-the Poisson arm (steps W5 and W6). That the distance and direction are right is
-shown by the tests, against shapes known in closed form; what is here on the shapes is a diagnostic. The Poisson direction beside the exact one (W7) is not here yet.
+the Poisson arm (steps W5 to W7). That the distance and direction are right is
+shown by the tests, against shapes known in closed form; what is here on the shapes is a diagnostic.
 
 ## The program
 
@@ -203,3 +203,45 @@ The angle is at nodes with a gradient of a hundredth of the largest or more. A r
 - It is the outer side's error, 1.5 to 2.3 times the gradient's there. **So the mesh's error is first order on linear cells, and on the coarser meshes it is as large as the method's own;** on the finest it is a sixth of it in the plane and a third in space. Refining then only brings out the
   method's own error, which stays.
 - **The gradient is nothing on an outer side that lets no flux through, when it is concentric with the wall.** There the Poisson direction does not exist, and near it, it means little. The exact direction has no such place there.
+
+## Poisson beside the exact: finding P4
+
+**What was run,** 2026-12-29, 7 s once the meshes are made. The gradient is the average over the elements; least squares moves the distance by 0.8% of the furthest at most. [measured, `data/compare-poisson.txt`, `data/flare-area.txt`]
+
+```sh
+bin/dev experiments/b4-wall-distance/compare_poisson.sh out/meshes out/poisson       # meshes from experiments/baseline.sh
+python experiments/b4-wall-distance/pictures.py out/poisson
+```
+
+Poisson's distance over the exact one, and the angle between the two directions, over all nodes off the wall and near it. The finest mesh run of each: the flare's level 1 and the double cone's level 0, not their last.
+
+| shape | distance over the exact, anywhere | within 1% of the furthest | angle, degrees: most, within 1% | most, from 10% to 60% | most, beyond 60% |
+|:--|:--|:--|--:|--:|--:|
+| circle, the other side at 2 | 1.00 to 1.15 | 1.000 to 1.005 | 0 | 0 | 0 |
+| ellipse of half axes 2 and 1, the other side 1 off | 1.00 to 1.21 | 1.000 to 1.010 | 0.3 | 7.9 | 74 |
+| sphere, the other side at 2 | 1.00 to 1.35 | 1.002 to 1.011 | 2.0, the mesh's own | 1.7 | 1.8 |
+| corner, a compression of 30 degrees | 0.86 to 1.01 | 0.87 to 1.006 | 10 | 15 | 73 |
+| corner of three walls, in space | 0.62 to 1.00 | 0.62 to 1.000 | 26 | 51 | 49 |
+| the made-up flare | 0.78 to 1.73 | 0.88 to 1.61 | 28 | 79 | 84 |
+| the made-up double cone | 0.83 to 1.74 | 0.88 to 1.74 | 36 | 92 | 59 |
+
+The circle's 1.153 and the sphere's 1.353 are what the formula gives with no mesh (above): the comparison reads what it should.
+
+![The flare's corner: the exact direction, Poisson's, and the angle between](figures/flare-corner.png)
+
+![A corner of three walls, on the plane z = 0.51](figures/three-walls.png)
+
+![The whole flare: the angle between the directions, and Poisson's distance against the exact one](figures/flare-whole.png)
+
+- **At a compression corner Poisson does what was hoped.** The exact direction turns by the whole 30 degrees over two cells on the bisector, on every mesh. Poisson's turns gradually: from 1% of the height up to 60% of it by 4.3 degrees a cell
+  at most on 192 cells a side, and 6.7 on 96. The price is up to 15 degrees between the two, and a distance up to 14% too short on the bisector; where three walls meet, 51 degrees and 38%.
+- **It fails along the outer boundary.** Nothing is let through there, so Poisson's direction runs along the boundary wherever that is not parallel to the wall: 70 to 80 degrees off on the ellipse, the corner and the flare. On our meshes the shock is just
+  inside that boundary.
+- **It fails round a nose.** The flare's outer boundary is 1.5 mm ahead of the leading edge and tens of mm off elsewhere; the field rises toward the wide part of the gap, not away from the nose. There the distance is up to 73% too long and the direction up to 98 degrees off.
+- **So it has jumps of its own.** On the flare it turns by 99 degrees along one cell's edge near the nose, and by 50 at the outer boundary, where its gradient is nothing. The exact one never turns by more than the corner's 30 there.
+- **How much of the flare:** the directions are over 5 degrees apart on half of the area, over 10 on 34%, over 20 on 20% and over 45 on 8%. The distance is over 5% off on 22%, over 10% on 7%.
+- **Near the wall they agree,** corners and noses apart: within 0.1% of the furthest, 95 in 100 of the flare's nodes are within 1.3 degrees.
+- On the flare and the double cone the equation is solved in the plane of the mesh, not for the body of revolution. The exact distance is the same for both [inferred: the nearest point is in the same plane through the axis].
+
+**What it says for the choice:** Poisson's direction is smooth where the exact one jumps, but on bodies like ours it is wrong over a fifth of the mesh by more than 20 degrees, in places that matter, at the nose and at the shock. The smoothed eikonal
+equation is meant to be smooth at corners and right elsewhere; it has not been tried. The choice is the user's (`docs/SPRINT-b4-wall-distance.md`, decisions 2 and 10).

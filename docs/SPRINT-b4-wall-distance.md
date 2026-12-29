@@ -1,6 +1,6 @@
 # Sprint B4: the wall distance and a wall direction, with the refactoring before it
 
-Status: **agreed by the user, 2026-12-29 (decision 8); step 0, the refactoring, M1 to M5, W1 to W6 are done, the products with W4, and W7 is next.** This document is step
+Status: **agreed by the user, 2026-12-29 (decision 8); step 0, the refactoring, M1 to M5, W1 to W7 are done, the products with W4; the user's choice of the direction is next, then W8.** This document is step
 B4 of `docs/PLAN.md` planned again. It is a volume of its own: `docs/PLAN.md` keeps a line for B4 that points here, and the sprint's text,
 bars, decisions and amendments live here only.
 
@@ -353,3 +353,8 @@ The user is asked before that commit.
   - In the plane libMesh turns a cell's tangents round by their products, which loses twice the digits in a thin cell: 1e-7 on a triangle 10,000 to 1. The element average does it from the tangents and has 5e-11. The solver uses libMesh's; it was not looked into.
   - R2: 67 of 67 tests, one of them new (`test/cxx/test_recover.C`); 14 bugs planted, each found. Three were not at first: two showed that sorting the equations and choosing the order of the unknowns changed nothing, and that code was deleted; for the third the
     test of a flat neighbourhood was made slanted. R1 was not run: no older source changed.
+- 2026-12-29. W7 done, but for the user's choice: `compare_poisson` puts Poisson's distance and direction beside the exact ones on five shapes, the made-up flare and the double cone; the report has the table and three pictures. [M]
+  - At a compression corner Poisson's direction turns gradually where the exact one jumps by 30 degrees, at the price of up to 15 degrees between them and a distance up to 14% short; where three walls meet, 51 degrees and 38%.
+  - Along an outer boundary that lets nothing through it runs with the boundary, 70 to 80 degrees off, and round the flare's nose it is up to 98 degrees off and the distance 73% too long. On a fifth of the flare's area it is over 20 degrees off.
+  - "Why B4 changed" expected it to turn smoothly at a corner, and it does. It did not foresee the outer boundary and the nose.
+  - R2: 67 of 67 tests, none new: the program puts together pieces that are tested, and gives the circle's and the sphere's numbers of W5. R1 was not run: no older source changed.
