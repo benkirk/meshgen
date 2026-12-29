@@ -2,7 +2,7 @@
 // that holds the stream, the front, the first cells and where the flow separates and reattaches. Lengths there are in mm, first cells in
 // um; the meshes are in metres. Nothing about a stream is built in here. See REPORT.md and docs/PLAN.md, decisions 24 to 27.
 
-#include "../case_file.h"
+#include "case.h"
 #include "faults.h"
 #include "generator.h"
 #include "mesh_file.h"
@@ -86,31 +86,24 @@ int main(int argc, char ** argv)
       const unsigned int levels = 3, fine = 1u << (levels - 1);
       const double growth = 1.10, round = given.one("round", 24); // cells round the fillet on level 0
       std::vector<WallSize> sizes{{nose, 2 * half / round / fine * 0.999, half}};
-      for (const char * name : {"separation", "reattachment"})
-        for (const auto & p : given.all(name, 3)) // x, spacing on level 0, for so far to each side
-          sizes.push_back({along(p[0]), p[1] / fine, p[2]});
+      const auto separated = given.separated(along, fine, true);
+      sizes.insert(sizes.end(), separated.begin(), separated.end());
       Request r{wall};
       r.nodes = wall_nodes(wall, given.one("largest") / fine, given.one("corner") / fine, std::pow(growth, 1. / fine), fine, 0, sizes);
       r.extension = 60;
       const Outline boundary = wrapped(out(above), out(below), given.one("ahead"), given.one("radius"), top - R, 260, 75);
       r.outer.curve = close_body(boundary, 70);
 
-      // the first cells, by the distance along the wall from the nose, below it under 0
-      std::vector<double> places, cells;
-      for (const auto & c : given.all("first", 2))
-        places.push_back(nose + c[0]), cells.push_back(c[1] * 1e-3);
-      r.first = stations(places, cells);
+      r.first = given.first_cells(nose);
       r.levels = levels, r.named = 0, r.growth = 1.15, r.layers = given.one("layers");
       r.shock = ToShock{front, given.one("across"), given.one("cells")};
       if (tilt > 0)
         r.slide = {tilt, R, 1.5, 4};
       const auto family = generate(init.comm(), r);
 
-      const auto sides = given.all("sides", 4)[0]; // the solver's numbers: wall, inflow, the exit under the bevel, the exit over the flare
-      const auto id = [&](int k) { return static_cast<libMesh::boundary_id_type>(sides[k]); };
-      const auto stream = given.all("stream", 2)[0]; // Mach number, and degrees up from x
-      const double mach = std::asin(1 / stream[0]) / deg;
-      std::printf("%s: Mach %.2f, fillet %.3f mm, slid by up to %.0f degrees\n", argv[1], stream[0], R, tilt);
+      const auto sides = given.sides(); // wall, inflow, the exit under the bevel, the exit over the flare
+      const auto stream = given.stream();
+      std::printf("%s: Mach %.2f, fillet %.3f mm, slid by up to %.0f degrees\n", argv[1], stream.mach, R, tilt);
       std::printf("level     cells   faults   scaled Jacobian   skew   growth up   along   round the fillet, length/height   boundary faces the stream by, at x   kink over the corner\n");
       for (unsigned int l = 0; l < levels; ++l)
         {
@@ -120,7 +113,7 @@ int main(int argc, char ** argv)
           for (auto & p : metres.points)
             p *= 1e-3;
           libMesh::ReplicatedMesh mesh(init.comm());
-          metres.fill(mesh, libMesh::QUAD4, {id(0), id(1), id(2), id(3)});
+          metres.fill(mesh, libMesh::QUAD4, {sides[0], sides[1], sides[2], sides[3]});
           const auto report = look_over(mesh);
           double ratio = 1, long_cells = 0, kink = 0;
           int about = 0;
@@ -136,10 +129,10 @@ int main(int argc, char ** argv)
                 if (const double up = std::abs(g.at(i, j) - g.at(i, 0)); std::abs(at(i) - wall.corners()[0].at) < 20 && up > 1.5)
                   kink = std::max(kink, std::abs(std::arg((g.at(i + 1, j) - g.at(i, j)) / (g.at(i, j) - g.at(i - 1, j)))) / deg);
             }
-          const auto f = facing(g, std::polar(1., stream[1] * deg));
+          const auto f = facing(g, stream.way);
           std::printf("%5u %5ux%-4u %7zu %14.3f %10.1f %10.4f %8.4f %12d %16.1f %16.2f, %7.1f %22.1f\n", l, g.across - 1, g.up - 1, report.faults.size(),
                       m.scaled_jacobian, m.skew, m.growth, ratio, about, long_cells, f.least, g.at(f.column, g.up - 1).real(), kink);
-          if (f.least < std::max(6., mach))
+          if (f.least < std::max(6., stream.mach_angle))
             throw std::runtime_error("the outer boundary does not face the stream by 6 degrees and the Mach angle");
           if (!report.faults.empty())
             throw std::runtime_error("the mesh has faults and is not written");

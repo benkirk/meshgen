@@ -2,7 +2,7 @@
 // a short inflow block, with a sharp tip and no block, or with a round nose. x is from the sharp tip for all of them, so that one body
 // lies on the other. Lengths there are in mm, first cells in um; the meshes are in metres. See REPORT.md and docs/PLAN.md, decision 28.
 
-#include "../case_file.h"
+#include "case.h"
 #include "competitors.h"
 #include "faults.h"
 #include "generator.h"
@@ -139,7 +139,7 @@ int main(int argc, char ** argv)
       std::vector<WallSize> sizes{R > 0 ? WallSize{0, arcs / given.one("round", 12) / fine * 0.999, arcs} : WallSize{tip, small / fine, 0}};
       // Behind a block the cells at the tip may be asked to be about as high as they are long: their length, for so far to each side, and the
       // largest on the axis. The bare tip keeps its own, `tip`, and has the block's nodes from 1 mm on
-      const bool square = given.rows.count("square");
+      const bool square = given.has("square");
       if (square && R > 0)
         throw std::runtime_error("square cells at the tip are for a sharp one");
       if (square)
@@ -148,12 +148,10 @@ int main(int argc, char ** argv)
           const double half = given.one("ahead") / 2; // for the bare tip too, whose nodes past 1 mm are cut from the same list
           sizes = {{tip, q[0] * 1e-3 / fine, q[1]}, {tip - half, q[2] * 1e-3 / fine, half}};
         }
-      if (given.rows.count("shoulder"))
+      if (given.has("shoulder"))
         sizes.push_back({along(shoulder.real()), given.one("shoulder") / fine, 0});
-      for (const char * name : {"separation", "reattachment"})
-        if (given.rows.count(name))
-          for (const auto & p : given.all(name, 3)) // x, spacing on level 0, for so far to each side
-            sizes.push_back({along(p[0]), p[1] / fine, p[2]});
+      const auto separated = given.separated(along, fine, false);
+      sizes.insert(sizes.end(), separated.begin(), separated.end());
       Request r{wall};
       const auto spaced = [&](const Outline & w) { return wall_nodes(w, given.one("largest") / fine, given.one("corner") / fine, std::pow(growth, 1. / fine), fine, 0, sizes); };
       if (R > 0 || block > 0)
@@ -222,10 +220,7 @@ int main(int argc, char ** argv)
         }
       r.shock->size = given.one("across"), r.shock->cells = given.one("cells");
 
-      std::vector<double> places, cells; // the first cells, by the distance along the wall from the tip or the nose
-      for (const auto & c : given.all("first", 2))
-        places.push_back(tip + c[0]), cells.push_back(c[1] * 1e-3);
-      r.first = stations(places, cells);
+      r.first = given.first_cells(tip);
       r.levels = levels, r.named = 0, r.growth = 1.15, r.layers = given.one("layers");
       if (tilt > 0)
         r.slide = {tilt, R > 0 ? R : 10 * small, 1.5, 4};
@@ -235,11 +230,9 @@ int main(int argc, char ** argv)
         r.given = straight_lines(wall, outer_surface(r), r.nodes);
       const auto family = generate(init.comm(), r);
 
-      const auto sides = given.all("sides", 4)[0]; // the solver's numbers: wall, inflow, exit, axis
-      const auto id = [&](int k) { return static_cast<libMesh::boundary_id_type>(sides[k]); };
-      const auto stream = given.all("stream", 2)[0]; // Mach number, and degrees up from x
-      const double mach = std::asin(1 / stream[0]) / deg;
-      std::printf("%s: Mach %.2f, nose %.3f mm, block %.2f mm, %s by up to %.0f degrees\n", argv[1], stream[0], R, block, straight ? "straight columns, slid" : "slid", tilt);
+      const auto sides = given.sides(); // wall, inflow, exit, axis
+      const auto stream = given.stream();
+      std::printf("%s: Mach %.2f, nose %.3f mm, block %.2f mm, %s by up to %.0f degrees\n", argv[1], stream.mach, R, block, straight ? "straight columns, slid" : "slid", tilt);
       std::printf("level     cells   faults   scaled Jacobian   skew   growth up   along   ahead of the tip   at the tip: length/height, least angle   boundary faces the stream by, at x   kink over the corner\n");
       for (unsigned int l = 0; l < levels; ++l)
         {
@@ -253,8 +246,8 @@ int main(int argc, char ** argv)
           for (auto & p : metres.points)
             p *= 1e-3;
           libMesh::ReplicatedMesh mesh(init.comm());
-          SideNumbers numbers{id(0), id(1), block > 0 ? id(1) : id(3), id(2)};
-          numbers.axis = id(3), numbers.ahead = before;
+          SideNumbers numbers{sides[0], sides[1], block > 0 ? sides[1] : sides[3], sides[2]};
+          numbers.axis = sides[3], numbers.ahead = before;
           metres.fill(mesh, libMesh::QUAD4, numbers);
           const auto report = look_over(mesh);
           double ratio = 1, kink = 0, least = 90;
@@ -273,11 +266,11 @@ int main(int argc, char ** argv)
                 for (int k = 0; k < 4; ++k)
                   least = std::min(least, std::asin(std::min(1., cross(q[(k + 1) % 4] - q[k], q[(k + 3) % 4] - q[k]) / std::abs(q[(k + 1) % 4] - q[k]) / std::abs(q[(k + 3) % 4] - q[k]))) / deg);
               }
-          const auto f = facing(g, std::polar(1., stream[1] * deg));
+          const auto f = facing(g, stream.way);
           std::printf("%5u %5ux%-4u %7zu %14.3f %10.1f %10.4f %8.4f %14u %22.1f, %12.1f %24.2f, %7.1f %22.1f\n", l, g.across - 1, g.up - 1, report.faults.size(),
                       m.scaled_jacobian, m.skew, m.growth, ratio, before, (at(before + 1) - at(before)) / std::abs(g.at(before, 1) - g.at(before, 0)), least, f.least,
                       g.at(f.column, g.up - 1).real(), kink);
-          if (f.least < std::max(6., mach))
+          if (f.least < std::max(6., stream.mach_angle))
             throw std::runtime_error("the outer boundary does not face the stream by 6 degrees and the Mach angle");
           if (!report.faults.empty())
             throw std::runtime_error("the mesh has faults and is not written");
