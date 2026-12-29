@@ -158,6 +158,7 @@ All are the user's, 2026-12-26 unless dated otherwise. Quotation marks hold the 
 25. **The flare's layers follow the outermost shock, and its outer boundary always faces the stream.** "Outermost then decide. The main thing is
     the outer boundary normal dotted with the free stream must be negative. If we follow the separation shock too closely as the outer
     boundary it can turn inward" (2026-12-28). Whether the separation shock gets layers of its own is decided after the first round.
+    After it: "Not yet. We can worry about the internal shocks in a follow on, we can focus on the outer shock" (2026-12-28, relayed by the solver's side).
 26. **The flare's bars,** agreed 2026-12-28 ("Agree, but plan first"). (1) Three nested levels, no faults, wall nodes on the true shape to 1e-10 of
     its length. (2) On every face of the outer boundary, on every level and in every round, the outward normal dotted with the free stream is
     negative, and the face is tilted against the stream by 6 degrees or more. (3) At least 24 cells round the fillet on level 0; the wall's
