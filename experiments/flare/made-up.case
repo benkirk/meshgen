@@ -15,7 +15,8 @@ front 150 73.0
 front 165 82.4
 front 180 92.6
 front 200 106.6
-under 17                # degrees, the shock under the bevel
+under 17                # degrees, the shock under the bevel; or its points, x and r, a row each
+standoff 0.375          # of the front ahead of the nose
 margin 0.15             # the outer boundary beyond the front, over the front's height
 ahead 1.5               # and ahead of the nose
 radius 1                # its radius there

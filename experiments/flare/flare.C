@@ -45,15 +45,20 @@ struct Case
         rows[key].push_back(row);
       }
   }
-  const std::vector<std::vector<double>> & all(const std::string & key, std::size_t width) const
+  const std::vector<std::vector<double>> & any(const std::string & key) const
   {
     const auto found = rows.find(key);
     if (found == rows.end())
       throw std::runtime_error("the case file has no " + key);
-    for (const auto & r : found->second)
+    return found->second;
+  }
+  const std::vector<std::vector<double>> & all(const std::string & key, std::size_t width) const
+  {
+    const auto & found = any(key);
+    for (const auto & r : found)
       if (r.size() != width)
         throw std::runtime_error("the case file's " + key + " takes " + std::to_string(width) + " numbers");
-    return found->second;
+    return found;
   }
   double one(const std::string & key) const { return all(key, 1)[0][0]; }
 };
@@ -105,10 +110,19 @@ int main(int argc, char ** argv)
       const auto heights_there = steady(x, h);
       const double last = x.back(), slope = (h.back() - h[h.size() - 3]) / (last - x[x.size() - 3]);
       const AlongWall above = [&](double s) { return s < last ? heights_there(s) : h.back() + slope * (s - last); };
-      const double under = std::tan(given.one("under") * deg), margin = given.one("margin");
-      const AlongWall below = [&](double s) { return under * s; };
+      // under the bevel by x and r too, or a straight one by its angle
+      const auto & under = given.any("under");
+      std::vector<double> xu{0}, hu{0};
+      if (under[0].size() == 1)
+        xu.insert(xu.end(), {1, 2, 3}), hu.insert(hu.end(), {std::tan(under[0][0] * deg), 2 * std::tan(under[0][0] * deg), 3 * std::tan(under[0][0] * deg)});
+      else
+        for (const auto & p : given.all("under", 2))
+          xu.push_back(p[0]), hu.push_back(top - p[1]);
+      const auto depths = steady(xu, hu);
+      const double last_under = xu.back(), slope_under = (hu.back() - hu[hu.size() - 3]) / (last_under - xu[xu.size() - 3]), margin = given.one("margin");
+      const AlongWall below = [&](double s) { return s < last_under ? depths(s) : hu.back() + slope_under * (s - last_under); };
       const auto out = [&](const AlongWall & f) { return AlongWall([&f, margin](double s) { return (1 + margin) * f(s); }); };
-      const Outline front = wrapped(above, below, given.one("ahead") / 4, R, top - R, 300, 90);
+      const Outline front = wrapped(above, below, given.one("standoff"), R, top - R, 300, 90);
 
       const unsigned int levels = 3, fine = 1u << (levels - 1);
       const double growth = 1.10, round = 24;
