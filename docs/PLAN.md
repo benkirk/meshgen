@@ -151,6 +151,24 @@ All are the user's, 2026-12-26 unless dated otherwise. Quotation marks hold the 
 23. **The meshes handed out are CC BY 4.0,** the code stays MIT. "The HEG and all our generic meshes could be Creative Commons shareable -
     recommendation?" CC BY 4.0 was recommended, with a licence file and a README line: "Yes please" (2026-12-28).
 
+24. **The hollow cylinder-flare gets a small fillet at its leading edge, and part of its inside is meshed.** Offered beside a block of cells
+    ahead of the sharp edge: "Or we could put a very tight fillet on the obtuse sharp angle and keep a couple inches of the inward
+    turning ramp. I actually prefer this but understand the difficulties" (2026-12-28). Radius 50 um, then 100 um as a check that it does not
+    matter; the flare at its full length, 219.99 mm; CUBRC's run 14 first: each chosen from options put to the user.
+25. **The flare's layers follow the outermost shock, and its outer boundary always faces the stream.** "Outermost then decide. The main thing is
+    the outer boundary normal dotted with the free stream must be negative. If we follow the separation shock too closely as the outer
+    boundary it can turn inward" (2026-12-28). Whether the separation shock gets layers of its own is decided after the first round.
+26. **The flare's bars,** agreed 2026-12-28 ("Agree, but plan first"). (1) Three nested levels, no faults, wall nodes on the true shape to 1e-10 of
+    its length. (2) On every face of the outer boundary, on every level and in every round, the outward normal dotted with the free stream is
+    negative, and the face is tilted against the stream by 6 degrees or more. (3) At least 24 cells round the fillet on level 0; the wall's
+    cells there no longer than 10 times their height. (4) On level 0, neighbouring cells differ by at most 1.10 along the wall and 1.15 away from it.
+    (5) Cells across the outer shock at most 200 um on level 0, from 20 mm behind the leading edge. (6) The layers' kink over the compression
+    corner about halves with each level, with the shock's fine cells on. (7) Both exits are supersonic outside the boundary layer. (8) The rounds
+    stop when the outer shock moves by less than one level 0 cell.
+
+27. **Other free streams follow run 14.** "After run 14 shows viability the orchestrator will request different free streams" (2026-12-28). So a case is
+    data: its stream, front, first cells, separation and reattachment are read from a file, and a new stream needs no new code.
+
 ## Proposed, waiting on the user
 
 1. **The bars,** before the runs they judge. Proposed to start from: every corner Jacobian positive, with the
@@ -390,6 +408,36 @@ Each step ends at a gate with a bar set beforehand. One commit a step.
   operators; the pass shows whether its default has it.
 - **Gate B:** the 2D record, and the user's go or stop for stage C.
 
+**The flare: a mini sprint beside stage B** (decisions 24 to 27). A hollow cylinder 101.70 mm long and 32.5 mm in radius, a 30 degree flare to
+x = 219.99 mm, and inside, a 10 degree bevel 56.72 mm long. The mesh runs from 50.8 mm back on the bevel, round the fillet, to the flare's end;
+the axis is not in it. The nose stays at x = 0 and the outer wall where it is, so the bevel moves in by 1.8 radii.
+
+- **F1. Ends that do not match.** `close_body` takes an extension for each end, so that a wall whose ends are not mirror images can be closed, and
+  an outer curve too. Tests: the closed curve is smooth and goes once round; a wall that closes today gives the same body to the last digit;
+  a wrong length is refused.
+- **F2. A feature far smaller than the body.** Read in code: the pairing samples a body at 4000 even places, about 0.24 mm apart here, and the
+  whole arc is 0.15 mm; and the field's mesh is graded away from corners, not from a joint where only the curvature jumps, so beside the arc
+  its spacing would jump by about a thousand times. Both are to follow the wall's curvature. Tests: the exact field about an ellipse whose nose
+  radius is 1e-4 of its length, with the order; the fillet's own field against a finer one; every earlier mesh within its bars.
+- **F3. Wall spacing where it is wanted.** `wall_nodes` takes sizes at given places: the fillet, the separation, the reattachment. Tests: the sizes
+  asked for are met, the growth held, the family still nests.
+- **F4. Two checks.** The outer boundary's tilt against a given stream, measured on the mesh's own faces (bar 2). A shock's fine cells close over
+  a rounded compression corner (bar 6), on an analytic front. A bug is planted for each.
+- **F5. Level 0 at 50 um,** shown to the user before the finer levels; then the family. If a front would break bar 2, the boundary stays further out
+  and only the fine layers follow the front.
+  The job reads its case from a file (decision 27): the stream, the front, the first cells' stations, the separation and the reattachment, the
+  fillet's radius. A second, made-up case at another Mach number is meshed as a test that nothing about run 14 is built in.
+- **F6. The rounds** with the companion solver, each on record: what came back, what changed, how far the shock moved. After the first, the
+  user decides on the separation shock.
+- **F7. The family at 100 um,** on the last front, and what the radius does to the separation. That closes run 14: viable, or not and why.
+- **F8. Other free streams,** as the solver's side asks, each a case file and its own rounds, with the same bars. Proposed: where a stream's Mach
+  angle is more than 6 degrees, below about Mach 9.6, bar 2 asks for that angle instead.
+
+Gate: bars 1 to 6 on the meshes; 7 and 8 from the solver's runs. **Risks.** The free stream's mean free path is about 61 um at the conditions the
+companion solver has used, more than the fillet's radius, so there is no thin shock near the nose to fit, and the flow there is not one the
+equations describe well. [I] The bore's contraction, 0.48 in area, is past the usual limit for starting by itself, about 0.61: the mesh takes the
+bore's flow as started, as the model was designed for (Gnoffo). [I]
+
 **Stage C: 3D** (the same code).
 
 - **C1. A sphere's quarter,** first-order hexes, from the sphere builder's surface mesh: a straight-column
@@ -483,10 +531,16 @@ Read in full or in the part cited unless marked "abstract".
 - Chan, Steger. A generalized scheme for three-dimensional hyperbolic grid generation. AIAA 91-1588, 1991.
 - Couchman. Comparison of heat flux predictions over the Blottner cylinder and sphere. SAND2018-9167R, 2018.
 - Erickson. Efficiently hex-meshing things with topology. Discrete Comput. Geom. 52(3), 2014.
+- Gnoffo. CFD validation studies for hypersonic flow prediction. AIAA 2001-1025, 2001. (Pages 1 to 7.) The same flare, sharp, with a
+  block of cells ahead of the edge.
 - Hess, Smith. Calculation of potential flow about arbitrary bodies. Prog. Aero. Sci. 8, 1967. (Cited, not
   opened.)
+- Knight, Mortazavi. Simulation of non-equilibrium hypersonic shock wave boundary layer interactions using the Navier-Stokes equations. CCD
+  Report 2018-1, Rutgers University, 2018. (The flare's drawing only, given by the user; the report is not read yet.)
 - Liu, Zhang, Chien, Solomon, Bommes. Singularity-constrained octahedral fields for hexahedral meshing. ACM
   Trans. Graph. 37(4), 2018. (As quoted in a survey.)
+- Moss, Olejniczak. Shock-wave/boundary-layer interactions in hypersonic low density flows. AIAA 98-2668, 1998. (Pages 1 to 7.) A similar
+  flare, and how far back from the edge the flow is rarefied.
 - Newman. Distributions of sources and normal dipoles over a quadrilateral panel. J. Eng. Math. 20, 1986.
   (Cited, not opened.)
 - Owen, Shih. A template-based approach for parallel hexahedral two-refinement. Int. Meshing Roundtable, 2015.
@@ -556,3 +610,6 @@ Read in full or in the part cited unless marked "abstract".
   no solver are met. At the corner the layers on the field's lines kinked more sharply than the wall does, and more so with each
   refinement; asked whether to mend it before the solver runs, the user: "Yes". Layers are now rounded over a compression corner, for all
   three ways alike, and the kink halves with each refinement. The field's columns slide by up to 10 degrees (decision 22).
+- 2026-12-28. The flare is taken up as a mini sprint beside stage B, with its body, bars and steps F1 to F8 (decisions 24 to 27). The bevel's
+  dimensions are from the drawing in Knight and Mortazavi's report. Its columns slide by up to 10 degrees to begin with: "Sliding 10 degrees I bet
+  to get a good wrap in the stagnation layer of the filler but we'll see".
