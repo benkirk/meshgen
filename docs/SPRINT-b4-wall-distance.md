@@ -1,6 +1,6 @@
 # Sprint B4: the wall distance and a wall direction, with the refactoring before it
 
-Status: **agreed by the user, 2026-12-29 (decision 8); step 0, M1 and M2 are done, and M3 is next, on the user's word.** This document is step
+Status: **agreed by the user, 2026-12-29 (decision 8); step 0 and M1 to M3 are done, and M4 is next, on the user's word.** This document is step
 B4 of `docs/PLAN.md` planned again. It is a volume of its own: `docs/PLAN.md` keeps a line for B4 that points here, and the sprint's text,
 bars, decisions and amendments live here only.
 
@@ -55,6 +55,9 @@ text is given.
    outgrowing plan.md as a single doc. We may want volumes like fins2". Read here: this sprint is the first volume. Whether the rest of
    `docs/PLAN.md` is split into volumes, and how, is not decided.
 8. **The plan is agreed, with five changes** proposed after a second reading: "I agree". The changes are in the amendments.
+9. **M3 may move the double cone's meshes.** Offered the old formula for the double cone, so that its meshes stay as they were, or the outline's
+   answer in both jobs: "2 seems like the better answer doesn't it??", the second, and "The meshes are like 12 hours old and not disseminated so
+   we can do the right thing". So the baseline is taken again after M3.
 
 Also the user's, from before the sprint: "we've accomplished a lot and I'm happy with a B3 pause for now. The replan should include any
 refactoring necessary to make things more general between modules" (2026-12-29).
@@ -247,3 +250,14 @@ The user is asked before that commit.
   cone's jobs share. One difference between the jobs is kept: the flare's refuses a case without a separation or a reattachment, the double cone's takes
   it. R1: the same, 75 files. R2: 46 of 46 tests, one of them new (`test/cxx/test_case.C`); six bugs planted, each found. R3: the same,
   56 files. [M]
+- 2026-12-29. M3 done: `Outline::at_x` gives the place on a wall at an x, and refuses where the wall is not at it, is at it more than once, or stands
+  upright. The flare's and the double cone's jobs use it in place of their bodies' angles. R2: 46 of 46 tests; six bugs planted, each found. R1 is
+  not met to the bit, and the differences were agreed (decision 9). [M]
+  - The flare's nodes move by at most 9e-11 m and its table is the same. The places asked for moved by 1.4e-14 mm and the wall's nodes by 1.7e-13 mm;
+    the rest is in under 1% of the nodes, off the wall, where the tracer chooses its own steps [I].
+  - The double cone's made-up cases move by at most 0.084 mm on the field's lines and 0.19 mm on straight columns, at the outer boundary; cells and tables are
+    the same. The old formula took 25 and 55 degrees, and the drawing's rounded points give angles 0.001 degrees off, so the shoulder's fine cells were
+    asked for 2.6 um past the shoulder, where cells are 7.5 um long on the finest level. With the old formula put back the mesh is the same
+    to the bit; with it for all but the shoulder nodes still move by 0.084 mm, and for the shoulder alone by 0.0004.
+  - R3: the case files outside this repository move likewise; some of their tables change in a last digit; no faults.
+  - Commit ae45267 makes every mesh as it was before this step.

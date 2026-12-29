@@ -369,6 +369,81 @@ Real Outline::nearest(Complex z) const
   return best;
 }
 
+Real Outline::at_x(Real x, Real from, Real to) const
+{
+  const Real near = 1e-13 * length();
+  if (!(from >= -near) || !(to <= length() + near) || !(from < to))
+    throw std::invalid_argument("a place by its x is looked for between two arc lengths of the outline");
+  const auto refuse = [&](const char * why) { throw std::invalid_argument("the wall is " + std::string(why) + " x = " + std::to_string(x) + " in the part asked about"); };
+  std::vector<Real> found;
+  const auto keep = [&](Real s) {
+    if (found.empty() || s - found.back() > near) // where two stretches meet it is found in both
+      found.push_back(s);
+  };
+  for (std::size_t k = 0; k < parts.size(); ++k)
+    {
+      const auto & piece = *parts[k];
+      const Real low = std::max(Real(0), from - starts[k]), high = std::min(piece.length(), to - starts[k]);
+      if (!(high - low > near))
+        continue;
+      // cut where the curve turns back in x: in each stretch between, x only grows or only falls
+      constexpr int samples = 400;
+      std::vector<Real> cuts{low};
+      const auto way = [&](Real s) { return piece.along(s).real(); };
+      const auto sample = [&](int n) { return n == samples ? high : low + (high - low) * n / samples; };
+      for (int n = 0; n < samples; ++n)
+        if (Real a = sample(n), b = sample(n + 1); way(a) * way(b) < 0)
+          {
+            const bool grows = way(a) > 0;
+            for (int turn = 0; turn < 60; ++turn)
+              {
+                const Real m = (a + b) / 2;
+                ((way(m) > 0) == grows ? a : b) = m;
+              }
+            cuts.push_back((a + b) / 2);
+          }
+      cuts.push_back(high);
+      for (std::size_t c = 0; c + 1 < cuts.size(); ++c)
+        {
+          Real a = cuts[c], b = cuts[c + 1];
+          const Real start = piece.at(a).real() - x, end = piece.at(b).real() - x;
+          if (std::abs(start) <= near && std::abs(end) <= near && b - a > 1e-6 * length())
+            refuse("upright at");
+          if (std::abs(start) <= near)
+            keep(starts[k] + a);
+          else if (std::abs(end) <= near)
+            keep(starts[k] + b);
+          else if (start * end < 0)
+            {
+              // Newton's steps, from where a straight wall would have it, kept between two places on either side
+              Real s = a - start * (b - a) / (end - start);
+              for (int turn = 0; turn < 100; ++turn)
+                {
+                  const Real off = piece.at(s).real() - x;
+                  if (off == 0)
+                    break;
+                  (off * start > 0 ? a : b) = s;
+                  Real next = s - off / way(s);
+                  if (!(next > a && next < b))
+                    next = (a + b) / 2;
+                  const bool done = std::abs(next - s) <= 1e-16 * length();
+                  s = next;
+                  if (done)
+                    break;
+                }
+              keep(starts[k] + s);
+            }
+        }
+    }
+  if (what == Kind::closed && found.size() > 1 && found.front() <= near && found.back() >= length() - near)
+    found.pop_back(); // its start and its end are one point
+  if (found.empty())
+    refuse("nowhere at");
+  if (found.size() > 1)
+    refuse("more than once at");
+  return found[0];
+}
+
 Outline close_body(const Outline & wall, Real extension)
 {
   if (wall.kind() != Outline::Kind::open)

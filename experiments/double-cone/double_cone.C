@@ -130,9 +130,7 @@ int main(int argc, char ** argv)
       pieces.insert(pieces.end(), {line(corner, shoulder), line(shoulder, end)});
       const Outline wall(pieces);
       const double tip = block, compression = tip + arcs + std::abs(corner - (R > 0 ? pieces[1]->at(0) : Complex(0)));
-      const auto along = [&](double x) {
-        return x < corner.real() ? compression - (corner.real() - x) / std::cos(25 * deg) : compression + (x - corner.real()) / std::cos(55 * deg);
-      };
+      const auto along = [&](double x) { return wall.at_x(x); };
 
       const unsigned int levels = 3, fine = 1u << (levels - 1);
       const double growth = 1.10, small = given.one("tip", 5) * 1e-3; // the spacing at a sharp tip on level 0

@@ -105,6 +105,11 @@ public:
   /// The arc length of the point nearest to z.
   Real nearest(Complex z) const;
 
+  /// The arc length, from `from` to `to`, at which the curve is at this x: one place, or it throws. A body is often at one x twice, above
+  /// and below its nose: the two arc lengths say which part is meant.
+  Real at_x(Real x, Real from, Real to) const;
+  Real at_x(Real x) const { return at_x(x, 0, length()); }
+
   const std::vector<PiecePtr> & pieces() const { return parts; }
 
 private:

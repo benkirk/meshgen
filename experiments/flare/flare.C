@@ -59,8 +59,9 @@ int main(int argc, char ** argv)
       const Complex middle(R, top - R), low = middle + std::polar(R, -100 * deg), corner(101.7, top);
       const Outline wall({line(low + std::polar((back - low.real()) / std::cos(10 * deg), -10 * deg), low), arc(middle, low, -170 * deg),
                           line({R, top}, corner), line(corner, corner + std::polar((219.99 - corner.real()) / std::cos(30 * deg), 30 * deg))});
-      const double bevel = wall.pieces()[0]->length(), half = R * 85 * deg, nose = bevel + half, edge = nose + half;
-      const auto along = [&](double x) { return x < corner.real() ? edge + x - R : wall.corners()[0].at + (x - corner.real()) / std::cos(30 * deg); };
+      const double bevel = wall.pieces()[0]->length(), half = R * 85 * deg, nose = bevel + half;
+      // where the outside is at an x: the bevel is there too
+      const auto along = [&](double x) { return wall.at_x(x, nose, wall.length()); };
 
       // the front: heights over the leading edge's level by x, on past the last point along its last slope; under the bevel, a straight one
       std::vector<double> x{0}, h{0};

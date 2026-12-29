@@ -489,11 +489,52 @@ void mirror_bodies(const Parallel::Communicator &)
   CHECK(refuses([&] { meshgen::mirror_body(Outline({line(I, -1. + I)}), 1); }, "run away"));
 }
 
+// Where a wall is at an x: against the arc lengths that a cone's angles, a circle's angle and a spline's own points give
+void places_by_x(const libMesh::Parallel::Communicator &)
+{
+  // a cylinder with a flare behind it and a bevel below, round a nose: the first is at each x twice
+  const double R = 0.1;
+  const Complex middle(R, 1 - R), low = middle + std::polar(R, -100 * deg), corner(3, 1);
+  const Outline flare({line(low + std::polar(2., -10 * deg), low), arc(middle, low, -170 * deg), line({R, 1}, corner), line(corner, corner + std::polar(4., 30 * deg))});
+  // the round turns by 170 degrees, and is foremost after 80 of them
+  const double nose = 2 + R * 80 * deg, edge = 2 + R * 170 * deg, turn = edge + 3 - R, all = flare.length();
+  CHECK(std::abs(flare.at_x(2, nose, all) - (edge + 2 - R)) < 1e-14 * all);
+  CHECK(std::abs(flare.at_x(5, nose, all) - (turn + 2 / std::cos(30 * deg))) < 1e-14 * all);
+  CHECK(std::abs(flare.at_x(5) - (turn + 2 / std::cos(30 * deg))) < 1e-14 * all); // the bevel does not reach so far
+  CHECK(std::abs(flare.at_x(1, 0, nose) - (2 - (1 - low.real()) / std::cos(10 * deg))) < 1e-14 * all);
+  CHECK(std::abs(flare.at_x(R / 2, nose, all) - (nose + R * 60 * deg)) < 1e-14 * all); // on the round
+  CHECK(std::abs(flare.at_x(R / 2, 0, nose) - (nose - R * 60 * deg)) < 1e-14 * all);
+  CHECK(std::abs(flare.at_x(3) - turn) < 1e-14 * all && std::abs(flare.at_x(flare.at(all).real()) - all) < 1e-14 * all); // a joint, and the end
+  CHECK(std::abs(flare.at_x(0) - nose) < 1e-7); // where it turns back: once, not twice. x is level there, so s is known to the root of round-off
+  CHECK(refuses([&] { flare.at_x(1); }, "more than once at x = 1.0"));
+  CHECK(refuses([&] { flare.at_x(-0.01); }, "nowhere at"));
+  CHECK(refuses([&] { flare.at_x(5, 0, nose); }, "nowhere at"));
+  CHECK(refuses([&] { flare.at_x(1, nose, all + 1); }, "between two arc lengths"));
+  // an upright wall
+  const Outline step({line(0, 1), line(1, 1. + I), line(1. + I, 2. + I)});
+  CHECK(std::abs(step.at_x(0.25) - 0.25) < 1e-15 && std::abs(step.at_x(1.25) - 2.25) < 1e-15);
+  CHECK(refuses([&] { step.at_x(1); }, "upright at"));
+  // a whole circle's start is its end
+  const Outline circle({arc(0, -1, -2 * pi)});
+  CHECK(std::abs(circle.at_x(-1)) < 1e-14 && refuses([&] { circle.at_x(0); }, "more than once"));
+  // a spline: at_x undoes at
+  std::vector<Complex> p;
+  for (int k = 0; k <= 40; ++k)
+    p.push_back(std::polar(1., pi - pi / 2 * k / 40) * 2. + std::pow(k / 40., 2));
+  const Outline smooth({curve(p, true)});
+  double worst = 0;
+  for (int k = 1; k < 1000; ++k)
+    worst = std::max(worst, std::abs(smooth.at_x(smooth.at(smooth.length() * k / 1000).real()) - smooth.length() * k / 1000));
+  std::cout << "  a spline's places by x, off by at most " << worst << std::endl;
+  CHECK(worst < 1e-12);
+}
+
 } // namespace
 
 int main(int argc, char ** argv)
 {
   return run_tests(argc, argv, {{"outlines", outlines},
+                                {"places by x", places_by_x},
                                 {"curves through points", curves},
                                 {"a body and its mirror image", mirror_bodies},
                                 {"the curve at a distance", offsets},
