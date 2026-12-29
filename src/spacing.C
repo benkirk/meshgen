@@ -18,7 +18,45 @@ namespace
 constexpr std::array<Real, 4> gauss_at{0.1834346424956498, 0.5255324099163290, 0.7966664774136267, 0.9602898564975363},
     gauss_weight{0.3626837833783620, 0.3137066458778873, 0.2223810344533745, 0.1012285362903763};
 
+/// What is wanted along a column, before any largest size, with this for the first of `split` layers' own cells
+Sizes wanted(const Spacing & spacing, Real length, Real first)
+{
+  Sizes sizes(length, std::pow(spacing.growth, Real(1) / spacing.split));
+  sizes.want(0, first);
+  if (spacing.near)
+    sizes.want(spacing.near->at, spacing.near->size / spacing.split, spacing.near->cells * spacing.near->size);
+  return sizes;
+}
+
+/// The first cell comes out a little off the size at the wall: what to ask for there to make it right, with no largest size
+Real asked_first(const Spacing & spacing, Real length)
+{
+  Real first = spacing.first / spacing.split;
+  for (int turn = 0; turn < 60; ++turn)
+    {
+      const Real found = wanted(spacing, length, first).place(spacing.split);
+      first *= spacing.first / found;
+      if (std::abs(found / spacing.first - 1) < 1e-12)
+        break;
+    }
+  return first;
+}
+
+void check(const Spacing & spacing, Real length)
+{
+  if (spacing.split < 1 || !(spacing.first > 0) || !(spacing.growth > 1) || !std::isfinite(length))
+    throw std::invalid_argument("layers: one or more, a first cell above 0 and a growth above 1");
+}
+
 } // namespace
+
+unsigned int fewest_layers(const Spacing & spacing, Real length)
+{
+  check(spacing, length);
+  if (!(spacing.first < length))
+    return 1;
+  return std::ceil(wanted(spacing, length, asked_first(spacing, length)).count() / spacing.split);
+}
 
 Sizes::Sizes(Real l, Real growth) : length(l), slope(std::log(growth))
 {
@@ -150,39 +188,24 @@ Real Sizes::place(Real cells) const
 std::vector<Real> heights(const Spacing & spacing, Real length)
 {
   const unsigned int split = spacing.split, number = spacing.layers * split;
-  if (number < 1 || !(spacing.first > 0) || !(spacing.growth > 1) || !std::isfinite(length))
+  check(spacing, length);
+  if (number < 1)
     throw std::invalid_argument("layers: one or more, a first cell above 0 and a growth above 1");
   if (!(spacing.first * spacing.layers < length))
     throw std::invalid_argument("a column of length " + std::to_string(length) + " has no room for " +
                                 std::to_string(spacing.layers) + " layers no lower than the first");
-  const Real growth = std::pow(spacing.growth, Real(1) / split);
-  const auto wanted = [&](Real first) {
-    Sizes sizes(length, growth);
-    sizes.want(0, first);
-    if (spacing.near)
-      sizes.want(spacing.near->at, spacing.near->size / split, spacing.near->cells * spacing.near->size);
-    return sizes;
-  };
   const auto refuse = [&](Real least) {
     throw std::invalid_argument("a column of length " + std::to_string(length) + " needs " +
                                 std::to_string(static_cast<long>(std::ceil(least / split))) + " layers and has " +
                                 std::to_string(spacing.layers));
   };
-  // The first cell comes out a little off the size at the wall: ask for what makes it right. First with no largest size, which
-  // tells the fewest layers there can be.
-  Real first = spacing.first / split, largest = 2 * length / number;
-  for (int turn = 0; turn < 60; ++turn)
-    {
-      const Real found = wanted(first).place(split);
-      first *= spacing.first / found;
-      if (std::abs(found / spacing.first - 1) < 1e-12)
-        break;
-    }
-  if (const Real least = wanted(first).count(); least > number)
+  // first with no largest size, which tells the fewest layers there can be
+  Real first = asked_first(spacing, length), largest = 2 * length / number;
+  if (const Real least = wanted(spacing, length, first).count(); least > number)
     refuse(least);
   for (int turn = 0; turn < 60; ++turn)
     {
-      auto sizes = wanted(first);
+      auto sizes = wanted(spacing, length, first);
       if (sizes.count() > number)
         refuse(number + 1);
       // the count falls as the largest size grows; in logarithms it is close to a straight line

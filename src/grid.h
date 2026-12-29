@@ -3,6 +3,7 @@
 #ifndef MESHGEN_GRID_H
 #define MESHGEN_GRID_H
 
+#include "columns.h"
 #include "outline.h"
 
 #include "libmesh/enum_elem_type.h"
@@ -31,7 +32,7 @@ struct Grid
   Grid every(unsigned int n) const;
 
   /// Fill the empty `mesh` with it. For QUAD9 every second column and layer is of middle nodes.
-  void fill(libMesh::MeshBase & mesh, libMesh::ElemType type) const;
+  void fill(libMesh::MeshBase & mesh, libMesh::ElemType type, const SideNumbers & numbers = {}) const;
 };
 
 struct GridMeasures
@@ -43,6 +44,7 @@ struct GridMeasures
   Real first_cells = 1;      ///< the same between the first cells of neighbouring columns
   Real skew = 0;             ///< the largest angle between a column and the normal of its layer, degrees
   Real turn_jump = 0;        ///< the largest change, from one column to the next, of the angle by which a layer turns there
+  unsigned int turn_column = 0, turn_layer = 0; ///< where that is: the first of the two columns
 };
 GridMeasures measure(const Grid & grid);
 

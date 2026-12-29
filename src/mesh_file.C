@@ -59,7 +59,9 @@ void write_mesh(const libMesh::MeshBase & mesh, const std::string & file)
 {
   require_exodus_name(file);
   require_supported(mesh, file);
-  libMesh::ExodusII_IO(mesh).write(file);
+  libMesh::ExodusII_IO out(mesh);
+  out.set_hdf5_writing(false); // netCDF-3: not every libMesh can open a netCDF-4 file
+  out.write(file);
 }
 
 } // namespace meshgen

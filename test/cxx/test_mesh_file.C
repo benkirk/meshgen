@@ -112,6 +112,13 @@ void refusals(const Parallel::Communicator & comm)
   CHECK(refuses([&] { meshgen::write_mesh(quads, "mesh.xda"); }, "ends in .e, .exo or .exd"));
   CHECK(refuses([&] { meshgen::read_mesh(again, "not-there.e"); }, "no such file"));
   meshgen::write_mesh(quads, "quads.exd");
+  // netCDF-3 with 64-bit offsets, by the file's first four bytes: other machines' libMesh cannot open netCDF-4
+  {
+    std::ifstream file("quads.exd", std::ios::binary);
+    std::array<char, 4> magic{};
+    file.read(magic.data(), 4);
+    CHECK((magic == std::array<char, 4>{'C', 'D', 'F', 2}));
+  }
   CHECK(refuses([&] { meshgen::read_mesh(quads, "quads.exd"); }, "is not empty"));
   // a cell type the solver does not take, in a file another tool wrote
   triangles.write("triangles.e");

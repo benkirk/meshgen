@@ -69,7 +69,8 @@ accuracy, since its nodes are not laid out symmetrically about the nose.
   up to 7.5 of level 0's columns away from today's. A field line meets the outer boundary squarely, and that boundary runs off at 45
   degrees there. The plan's decision 7 has the lean as wanted, and the user, shown both sets of columns: "Cylinder's new exit looks
   beautiful by the way" (2026-12-28). What the smaller area does to a flow solution has not been measured.
-- **Layers turn more sharply**, 1.6 to 2.3 times as much from one node to the next. Not looked into further.
+- **Layers turn more sharply**, 1.6 to 2.3 times as much from one node to the next. Later the same day most of
+  it was traced to the first cells' curve, whose slope changes at once at its stations (`experiments/heg-cylinder/REPORT.md`).
 
 ## What was found on the way
 

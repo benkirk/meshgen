@@ -1,0 +1,51 @@
+first cell over the table's at its stations: 1.000 1.000 1.000 1.000 1.000 1.000 1.000
+
+L0: 106 x 120 cells, 12947 nodes, 0 faults; least scaled Jacobian 0.971, growth 1.1500, first cells' ratio 1.1793, skew 12.4 degrees
+  a layer's turn changes from node to node by up to 6.33 degrees, at wall x -1.8 mm, layer 39; within 80 degrees of the nose 2.16
+  layers off square at the nose: 0.0150 degrees
+  wall x mm   first cell um   column mm   shock I at mm   its cell um   shock III at mm   its cell um
+     -45.00          0.2869       16.00           10.24         176.9             11.30         176.9
+     -44.14          0.3028       16.30           10.48         178.2             11.58         178.2
+     -41.57          0.3413       17.24           11.24         182.1             12.47         182.1
+     -37.42          0.4196       18.93           12.64         187.4             14.08         187.4
+     -31.82          0.5695       21.52           14.86         192.5             16.56         192.5
+     -25.00          0.8379       25.20           18.11         196.2             20.10         196.2
+     -17.22          1.3404       30.15           22.59         198.3             24.88         198.3
+      -8.78          2.4451       36.49           28.43         199.2             31.03         199.2
+       0.00          3.9443       44.10           35.56         199.7             38.46         199.7
+       8.65          3.9443       51.33           42.37         199.9             45.53         199.9
+      17.31          3.9443       57.97           48.62         199.9             52.01         199.9
+
+L1: 212 x 240 cells, 51333 nodes, 0 faults; least scaled Jacobian 0.973, growth 1.0724, first cells' ratio 1.0862, skew 13.0 degrees
+  a layer's turn changes from node to node by up to 3.29 degrees, at wall x -0.9 mm, layer 80; within 80 degrees of the nose 1.49
+  layers off square at the nose: 0.0036 degrees
+  wall x mm   first cell um   column mm   shock I at mm   its cell um   shock III at mm   its cell um
+     -45.00          0.1384       16.00           10.24          88.5             11.30          88.5
+     -44.14          0.1461       16.30           10.48          89.1             11.58          89.1
+     -41.57          0.1647       17.24           11.24          91.0             12.47          91.0
+     -37.42          0.2025       18.93           12.64          93.7             14.08          93.7
+     -31.82          0.2748       21.52           14.86          96.2             16.56          96.2
+     -25.00          0.4043       25.20           18.11          98.1             20.10          98.1
+     -17.22          0.6468       30.15           22.59          99.1             24.88          99.1
+      -8.78          1.1798       36.49           28.43          99.6             31.03          99.6
+       0.00          1.9032       44.10           35.56          99.8             38.46          99.8
+       8.65          1.9032       51.33           42.37          99.9             45.53          99.9
+      17.31          1.9032       57.97           48.62         100.0             52.01         100.0
+
+L2: 424 x 480 cells, 204425 nodes, 0 faults; least scaled Jacobian 0.973, growth 1.0356, first cells' ratio 1.0424, skew 13.0 degrees
+  a layer's turn changes from node to node by up to 1.88 degrees, at wall x -1.8 mm, layer 159; within 80 degrees of the nose 0.76
+  layers off square at the nose: 0.0009 degrees
+  wall x mm   first cell um   column mm   shock I at mm   its cell um   shock III at mm   its cell um
+     -45.00          0.0680       16.00           10.24          44.2             11.30          44.2
+     -44.14          0.0718       16.30           10.48          44.5             11.58          44.5
+     -41.57          0.0809       17.24           11.24          45.5             12.47          45.5
+     -37.42          0.0995       18.93           12.64          46.8             14.08          46.8
+     -31.82          0.1350       21.52           14.86          48.1             16.56          48.1
+     -25.00          0.1986       25.20           18.11          49.0             20.10          49.0
+     -17.22          0.3178       30.15           22.59          49.6             24.88          49.6
+      -8.78          0.5796       36.49           28.43          49.8             31.03          49.8
+       0.00          0.9350       44.10           35.56          49.9             38.46          49.9
+       8.65          0.9350       51.33           42.37          50.0             45.53          50.0
+      17.31          0.9350       57.97           48.62          50.0             52.01          50.0
+
+the upper exit's lean upstream from the wall's normal, by height above the wall (mm: degrees): 0.0: -0.0 6.2: 4.5 12.3: 8.9 18.4: 13.2 24.3: 17.3 30.1: 21.3 35.8: 25.2 41.3: 29.0 46.6: 32.6 51.7: 35.9 56.6: 39.2

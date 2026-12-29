@@ -80,6 +80,9 @@ struct Spacing
 /// there are too many for cells no smaller than the first.
 std::vector<libMesh::Real> heights(const Spacing & spacing, libMesh::Real length);
 
+/// The fewest layers with which heights() can meet the first cell, the growth and the size near a shock.
+unsigned int fewest_layers(const Spacing & spacing, libMesh::Real length);
+
 /// The height that has a given cell Reynolds number at a wall, by the speed of sound: Re = density * speed * height / viscosity.
 inline libMesh::Real first_cell(libMesh::Real reynolds, libMesh::Real density, libMesh::Real speed, libMesh::Real viscosity)
 {

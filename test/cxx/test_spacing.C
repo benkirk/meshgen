@@ -59,11 +59,13 @@ void asked(const Parallel::Communicator &)
               Spacing more = law;
               more.layers = std::stoul(text.substr(text.find("needs ") + 6));
               CHECK(more.layers > layers && heights(more, length).size() == more.layers * split + 1);
+              CHECK(meshgen::fewest_layers(law, length) == more.layers);
               more.layers -= 1;
               CHECK(refuses([&] { heights(more, length); }, "needs " + std::to_string(more.layers + 1)));
               continue;
             }
           CHECK(s.size() == layers * split + 1 && s.front() == 0 && s.back() == length);
+          CHECK(meshgen::fewest_layers(law, length) <= layers);
           std::vector<Real> named;
           for (std::size_t j = 0; j < s.size(); j += split)
             named.push_back(s[j]);

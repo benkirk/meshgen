@@ -10,7 +10,7 @@ foreach(name mesh_file faults field panels spacing lines)
 endforeach()
 # The generator's tests one group at a time, so that they run side by side
 foreach(group "concentric circles" "smooth shapes" "the axis rule" "the exit column" "corners" "the corner's own line"
-              "a pointed tip" "a mirrored outline" "sliding" "targets" "the cylinder" "refusals")
+              "a pointed tip" "a mirrored outline" "sliding" "targets" "easing" "rounding" "side numbers" "the cylinder" "refusals")
   add_test(NAME "generator: ${group}" COMMAND test_generator "${group}")
 endforeach()
 
@@ -30,3 +30,9 @@ endforeach()
 # Another: experiments/b2-tip/REPORT.md
 add_executable(tip ${PROJECT_SOURCE_DIR}/experiments/b2-tip/tip.C)
 target_link_libraries(tip PRIVATE meshgen)
+
+# Two more; heg also writes meshes: experiments/heg-cylinder/REPORT.md
+foreach(name heg earlier)
+  add_executable(${name} ${PROJECT_SOURCE_DIR}/experiments/heg-cylinder/${name}.C)
+  target_link_libraries(${name} PRIVATE meshgen)
+endforeach()

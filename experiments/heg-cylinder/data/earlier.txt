@@ -1,0 +1,9 @@
+largest change of a layer's turn from node to node, degrees, and in brackets how far from the nose, degrees of arc
+first cells        level -1       level 0        level 1        level 2        first cell over the station's own
+existing meshes    2.25           1.53           0.61           0.28        
+as in B2           4.11 (  86)    2.83 (  88)    1.39 (  89)    0.45 (  89)  1.000 1.000 1.000 1.000 1.000
+eased over 5       3.53 (  86)    1.88 (  88)    0.85 (  89)    0.44 (  89)  1.002 1.001 1.001 0.997 0.999
+eased over 10      2.93 (  95)    1.42 (  88)    0.73 (  89)    0.43 (  89)  1.007 1.006 1.004 0.990 0.997
+eased over 15      2.43 (  95)    1.27 (  88)    0.71 (  89)    0.44 (  89)  1.014 1.012 1.009 0.978 0.994
+eased over 20      2.25 (  95)    1.21 (  88)    0.71 (  89)    0.45 (  89)  1.025 1.022 1.014 0.964 0.989
+one everywhere     2.35 (  95)    1.21 (  92)    0.65 (  91)    0.36 (  90) 

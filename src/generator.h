@@ -26,6 +26,11 @@ using AlongWall = std::function<libMesh::Real(libMesh::Real)>;
 /// body that is given by its half would put a kink in every layer.
 AlongWall stations(const std::vector<libMesh::Real> & places, const std::vector<libMesh::Real> & values);
 
+/// A quantity above 0 made gentler: at each place the mean of its logarithm over `reach` to each side, the middle counting most.
+/// Every bend in the first cells' curve is a bend in every layer above it, and a curve through stations bends at each. It no
+/// longer passes exactly through its stations. It is asked for up to `reach` beyond the wall's ends.
+AlongWall eased(AlongWall quantity, libMesh::Real reach);
+
 /// Where the wall's nodes go: `largest` apart at most, `at_corner` at each corner, neighbours differing by `growth` at most. The
 /// number of spacings between two corners is a multiple of `whole`, so that each corner is a node of every level of a family.
 /// `at_tip`, when above 0: the spacing at the wall's first end, for a pointed body whose tip that is.
@@ -47,6 +52,7 @@ struct ToShock
   Outline curve;           ///< the shock, on past the mesh's sides and outer boundary, so that its hold fades there
   libMesh::Real size;      ///< the largest cell across it
   libMesh::Real cells = 2; ///< for so many cells on each side
+  AlongWall times{};       ///< by the column's place on the wall, how many times `size` it is there; none given, once
 };
 
 struct Request
@@ -63,13 +69,22 @@ struct Request
   libMesh::Real growth = 1.1;       ///< the largest ratio between neighbouring cells of a column
   unsigned int layers = 0;
   std::optional<ToShock> shock{};
+  /// Over a compression corner each layer is rounded over so many times its height there, by moving its nodes along their columns;
+  /// 0: not at all. Layers at equal distances along columns that bend in toward the corner's own dip into a V, sharper than the
+  /// wall. Next to the wall the reach is less than the nodes' distance, so the first cells stay as asked.
+  libMesh::Real rounding = 0.5;
   libMesh::Real neighbours = 1.11;  ///< the largest ratio between the first cells of neighbouring columns
   unsigned int named = 0;
 
   unsigned int levels = 1;          ///< how many meshes
   Slide slide{};                    ///< tilt 0: the columns stay on the field's lines
   AlongWall share{};                ///< each column's part of the sliding, 0 to 1; none given, all alike
+
+  std::vector<Line> given{}; ///< a column's curve for each node, from the wall to the outer boundary, in place of the field's lines
 };
+
+/// The surface on which the outer boundary lies: the curve that is given, or the closed body's offset.
+Outline outer_surface(const Request & request);
 
 struct Family
 {

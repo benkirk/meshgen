@@ -30,6 +30,14 @@ enum LayeredSide
   first_end = 3,  ///< then 4, and in 3D 5 and 6: the ends of a piece
 };
 
+/// Other numbers for the four side sets of a layered mesh in the plane, where a solver's case has its own. All must differ.
+struct SideNumbers
+{
+  libMesh::boundary_id_type wall = wall_side, outer = outer_side;
+  libMesh::boundary_id_type first = first_end; ///< the first column's side
+  libMesh::boundary_id_type last = first_end + 1;
+};
+
 /// How the nodes of a layered mesh in the plane are numbered. A QUAD9's middle nodes count as columns and layers too.
 struct Columns
 {
@@ -48,7 +56,7 @@ void name_sides(libMesh::MeshBase & mesh, unsigned int ends);
 
 /// Add the cells and side sets of a layered mesh whose nodes, numbered as `columns` says, are in `mesh` already, and
 /// prepare it for use. QUAD4 or QUAD9.
-void connect(libMesh::MeshBase & mesh, const Columns & columns, libMesh::ElemType type);
+void connect(libMesh::MeshBase & mesh, const Columns & columns, libMesh::ElemType type, const SideNumbers & numbers = {});
 
 /// Fill the empty `mesh` with straight columns from wall[i] to outer[i], a layer at each of `heights`, fractions of a
 /// column's length from 0 to 1. For QUAD9 every second point and height is a middle node: put the wall's on the true

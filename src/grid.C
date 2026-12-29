@@ -35,7 +35,7 @@ Grid Grid::every(unsigned int n) const
   return g;
 }
 
-void Grid::fill(libMesh::MeshBase & mesh, libMesh::ElemType type) const
+void Grid::fill(libMesh::MeshBase & mesh, libMesh::ElemType type, const SideNumbers & numbers) const
 {
   if (mesh.n_nodes() != 0)
     throw std::invalid_argument("the mesh to build into is not empty");
@@ -44,7 +44,7 @@ void Grid::fill(libMesh::MeshBase & mesh, libMesh::ElemType type) const
   mesh.set_spatial_dimension(2);
   for (std::size_t n = 0; n < points.size(); ++n)
     mesh.add_point(libMesh::Point(points[n].real(), points[n].imag()), n);
-  connect(mesh, Columns{across, up, closed}, type);
+  connect(mesh, Columns{across, up, closed}, type, numbers);
 }
 
 GridMeasures measure(const Grid & g)
@@ -76,7 +76,8 @@ GridMeasures measure(const Grid & g)
         const Complex along = p(i + 1, j) - p(i - 1, j), rise = p(i, std::min(j + 1, nj - 1)) - p(i, std::max(j - 1, 0));
         m.skew = std::max(m.skew, std::abs(std::atan2(dot(along, rise), cross(along, rise))) * degrees);
         if (i + 1 < high || g.closed)
-          m.turn_jump = std::max(m.turn_jump, std::abs(turn(i + 1, j) - turn(i, j)));
+          if (const Real jump = std::abs(turn(i + 1, j) - turn(i, j)); jump > m.turn_jump)
+            m.turn_jump = jump, m.turn_column = i, m.turn_layer = j;
       }
   return m;
 }

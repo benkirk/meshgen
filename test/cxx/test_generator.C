@@ -6,6 +6,8 @@
 #include "faults.h"
 #include "generator.h"
 
+#include "libmesh/boundary_info.h"
+#include "libmesh/elem.h"
 #include "libmesh/replicated_mesh.h"
 
 #include <chrono>
@@ -322,6 +324,7 @@ void corners(const Parallel::Communicator & comm)
       auto r = request(wall, wall_nodes(wall, 0.02, ds, 1.2, 4), 1e-5, 160, 3);
       r.extension = 2;
       r.outer.distance = 0.5;
+      r.rounding = 0; // the law is for equal distances
       r.field.across = across;
       const auto family = generate(comm, r);
       sound(comm, family, r);
@@ -374,7 +377,7 @@ void bisector(const Parallel::Communicator & comm)
   // near a corner of any body the line is the bisector by construction
   const auto cone = double_cone();
   Request q = request(cone, wall_nodes(cone, 0.05, 1e-3, 1.2, 4), 1e-3, 64, 3);
-  q.extension = 2, q.outer.distance = 0.5;
+  q.extension = 2, q.outer.distance = 0.5, q.rounding = 0; // only the lines are looked at
   const auto lines = generate(comm, q).lines;
   double near = 0;
   for (const auto & c : cone.corners())
@@ -552,6 +555,169 @@ void targets(const Parallel::Communicator & comm)
               crossed, g.across, largest / 2.4e-3);
   std::printf("  the last cell changes by at most %.1e more than the shock's distance has it\n", change);
   CHECK(reynolds < 1e-6 && largest <= 2.4e-3 && crossed > 10 && change < 0.1 * 2.4e-3);
+
+  // cells at the shock that may grow to twice the size on the way round
+  r.levels = 1, r.nodes = even(wall.length(), 24);
+  r.shock->times = [&](double s) { return 1 + s / wall.length(); };
+  const auto relaxed = generate(comm, r);
+  double over = 0, most = 0;
+  for (unsigned int i = 0; i < relaxed.levels[0].across; ++i)
+    {
+      const auto & h = relaxed.levels[0];
+      const double at = meshgen::crossing(relaxed.lines[i], relaxed.lengths[i], shock).value();
+      double s = 0;
+      for (unsigned int j = 1; j < h.up; ++j)
+        {
+          const double cell = std::abs(h.at(i, j) - h.at(i, j - 1));
+          if (s < at && s + cell >= at)
+            over = std::max(over, cell / (2.4e-3 * r.shock->times(r.nodes[i]))), most = std::max(most, cell);
+          s += cell;
+        }
+    }
+  std::printf("  let grow to twice: at most %.3f of what each column allows, the largest %.2f of the nose's\n", over, most / 2.4e-3);
+  CHECK(over <= 1 && most > 1.1 * 2.4e-3);
+
+  // too few layers: the number named does for every column, and one fewer does not. With cells that
+  // shrink on the way round, the first column is not the one that needs most
+  r.layers = 60;
+  r.shock->times = [&](double s) { return 1 - 0.6 * s / wall.length(); };
+  std::string said;
+  try
+    {
+      generate(comm, r);
+    }
+  catch (const std::invalid_argument & e)
+    {
+      said = e.what();
+    }
+  CHECK(said.find("up to ") != std::string::npos && said.find("at arc length 0.000000") == std::string::npos);
+  std::printf("  refused: %s\n", said.c_str());
+  r.layers = std::stoul(said.substr(said.find("up to ") + 6));
+  CHECK(generate(comm, r).levels.size() == 1);
+  r.layers -= 1;
+  CHECK(refuses([&] { generate(comm, r); }, "up to " + std::to_string(r.layers + 1)));
+}
+
+/// Layers over a compression corner: with equal distances they dip into a V sharper than the wall, and more so on finer meshes.
+/// Rounded, the turn a little way up halves with the mesh, and what was asked for stays
+void rounding(const Parallel::Communicator & comm)
+{
+  const auto wall = double_cone();
+  const double corner = 1;
+  auto r = request(wall, wall_nodes(wall, 0.02, 2.5e-3, 1.05, 4), 1e-4, 72, 3);
+  r.growth = 1.15, r.extension = 2, r.outer.distance = 0.5;
+  r.slide = {20, 0.025, 1.5, 4};
+  Family family[2];
+  for (const bool on : {false, true})
+    {
+      r.rounding = on ? 0.5 : 0;
+      family[on] = generate(comm, r);
+      sound(comm, family[on], r); // the growth among the rest
+    }
+  double last[2] = {0, 0};
+  std::printf("  level   a layer's sharpest turn from 0.03 to 0.3 above the corner, degrees: equal distances, rounded\n");
+  for (int l = 0; l < 3; ++l)
+    {
+      double turn[2] = {0, 0};
+      for (const bool on : {false, true})
+        {
+          const auto & g = family[on].levels[l];
+          for (unsigned int i = 1; i + 1 < g.across; ++i)
+            for (unsigned int j = 1; j + 1 < g.up; ++j)
+              if (const double h = std::abs(g.at(i, j) - g.at(i, 0)); h > 0.03 && h < 0.3 && std::abs(r.nodes[i << (2 - l)] - corner) < 0.05)
+                turn[on] = std::max(turn[on], std::abs(std::arg((g.at(i + 1, j) - g.at(i, j)) / (g.at(i, j) - g.at(i - 1, j)))) / deg);
+        }
+      std::printf("  %5d %10.1f %10.1f\n", l, turn[0], turn[1]);
+      CHECK(turn[0] > 30 && turn[1] < 15);
+      if (l > 0)
+        CHECK(turn[0] > last[0] && turn[1] < 0.65 * last[1]);
+      last[0] = turn[0], last[1] = turn[1];
+    }
+  // the wall, the outer boundary and the first cells stay
+  const auto & a = family[0].levels[0], & b = family[1].levels[0];
+  double first = 0, ends = 0;
+  for (unsigned int i = 0; i < a.across; ++i)
+    {
+      first = std::max(first, std::abs(std::abs(b.at(i, 1) - b.at(i, 0)) / 1e-4 - 1));
+      ends = std::max({ends, std::abs(a.at(i, 0) - b.at(i, 0)), std::abs(a.at(i, a.up - 1) - b.at(i, b.up - 1))});
+    }
+  std::printf("  first cells within %.1e of what was asked; wall and outer boundary moved by %.1e\n", first, ends);
+  CHECK(first < 1e-4 && ends == 0);
+  // no compression corner, nothing to round: the same mesh to the last digit
+  const Outline round({arc(0, -1, -pi / 2)});
+  auto s = request(round, even(round.length(), 32), 1e-3, 60);
+  s.extension = 2, s.outer.distance = 0.4;
+  const auto with = generate(comm, s);
+  s.rounding = 0;
+  CHECK(with.levels[0].points == generate(comm, s).levels[0].points);
+}
+
+/// A gentler curve of first cells: what the mean does to curves whose mean is known, and to the layers of a cylinder whose first
+/// cells stop growing at once, 80 degrees from the nose
+void easing(const Parallel::Communicator & comm)
+{
+  const double reach = 0.3;
+  const auto line = meshgen::eased([](double s) { return 1e-6 * std::exp(3 * s); }, reach),
+             bowl = meshgen::eased([](double s) { return std::exp(s * s); }, reach);
+  double off = 0, bowl_off = 0;
+  for (const double s : {-1., 0., 0.37, 2.})
+    {
+      off = std::max(off, std::abs(line(s) / (1e-6 * std::exp(3 * s)) - 1));
+      // the weight (1 + cos) / 2 on -1 to 1 has x^2 at 1/3 - 2/pi^2 in the mean
+      bowl_off = std::max(bowl_off, std::abs(std::log(bowl(s)) - s * s - reach * reach * (1. / 3 - 2 / (pi * pi))));
+    }
+  std::printf("  an even rise is left alone to %.1e; a parabola's mean is off by %.1e\n", off, bowl_off);
+  CHECK(off < 1e-13 && bowl_off < 1e-6);
+  CHECK(refuses([] { meshgen::eased(nullptr, 1); }, "reach above 0") && refuses([] { meshgen::eased([](double) { return 1; }, 0); }, "reach above 0"));
+
+  const Outline wall({arc(0, -1, -pi / 2)});
+  const auto bent = meshgen::stations({0, 30 * deg, 60 * deg, 80 * deg}, {1e-5, 1.4e-5, 4e-5, 1.2e-4});
+  double jump[2], place = 0;
+  for (const bool gentle : {false, true})
+    {
+      auto r = request(wall, even(wall.length(), 96), 0, 120);
+      r.extension = 3, r.outer.distance = 0.6, r.neighbours = 1.3, r.growth = 1.15;
+      r.first = gentle ? meshgen::eased(bent, 12 * deg) : bent;
+      const auto family = generate(comm, r);
+      sound(comm, family, r);
+      const auto m = meshgen::measure(family.levels[0]);
+      jump[gentle] = m.turn_jump;
+      if (!gentle)
+        place = r.nodes[m.turn_column] / deg;
+      for (const double s : {0., 30., 60.})
+        CHECK(std::abs(r.first(s * deg) / bent(s * deg) - 1) < 0.03);
+    }
+  std::printf("  a layer's turn changes by up to %.2f degrees, %.0f degrees from the nose; eased, %.2f\n", jump[0], place, jump[1]);
+  CHECK(jump[1] < jump[0] / 2 && std::abs(place - 80) < 3);
+}
+
+/// Side sets by a solver's own numbers: each on its side of the mesh
+void side_numbers(const Parallel::Communicator & comm)
+{
+  const Outline wall({arc(0, -1, -pi / 2)});
+  auto r = request(wall, even(wall.length(), 8), 1e-2, 24);
+  r.extension = 2, r.outer.distance = 0.4, r.field.across = 48, r.field.up = 48;
+  const auto g = generate(comm, r).levels[0];
+  ReplicatedMesh mesh(comm);
+  g.fill(mesh, QUAD4, {1, 3, 4, 2});
+  CHECK(meshgen::look_over(mesh).faults.empty());
+  const auto & sets = mesh.get_boundary_info();
+  int count[5] = {};
+  for (const auto & [cell, side, id] : sets.build_side_list())
+    {
+      CHECK(id >= 1 && id <= 4);
+      ++count[id];
+      for (const auto n : mesh.elem_ptr(cell)->nodes_on_side(side))
+        {
+          const auto node = mesh.elem_ptr(cell)->node_id(n);
+          const unsigned int i = node % g.across, j = node / g.across;
+          CHECK(id == 1 ? j == 0 : id == 3 ? j == g.up - 1 : id == 4 ? i == 0 : i == g.across - 1);
+        }
+    }
+  CHECK(count[1] == 8 && count[3] == 8 && count[4] == 24 && count[2] == 24);
+  CHECK(sets.get_sideset_name(3) == "outer" && sets.get_sideset_name(2) == "end_2");
+  ReplicatedMesh other(comm);
+  CHECK(refuses([&] { g.fill(other, QUAD4, {1, 2, 2, 4}); }, "four numbers"));
 }
 
 /// The cylinder's existing levels: their wall nodes, layer counts, outer boundary and first cells at five places, on field lines.
@@ -696,6 +862,9 @@ int main(int argc, char ** argv)
                                 {"a mirrored outline", mirrored},
                                 {"sliding", sliding},
                                 {"targets", targets},
+                                {"easing", easing},
+                                {"rounding", rounding},
+                                {"side numbers", side_numbers},
                                 {"the cylinder", cylinder},
                                 {"refusals", refusals}});
 }

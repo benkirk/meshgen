@@ -127,6 +127,26 @@ All are the user's, 2026-12-26 unless dated otherwise. Quotation marks hold the 
     the cylinder wall spacing was adapted to give a specified cell Reynolds number at the wall. Which poses an interesting
     capability question, refining to a shock and target wall spacing". Asked whether that law is part of B2, with the bars: "Yes"
     (2026-12-28).
+19. **The new shape is two stacked ellipses, axisymmetric, and replaces the double ogive.** "I made up the ogive, lets refine the
+    concept. an ellipse stacked on an ellipse - to make a 2D/axisymmetriv analog to a compression corner. an ellipse on the
+    axis of symmetry, 2:1 or N:1 in x:y ratio. then another ellipse at some positive y, so they create a compression corner".
+    Asked whether it is B3's shape, "yes"; in 2D, axisymmetric or both, "axisymmetric"; which turn, "we can start with the 30
+    degree turn but eventually want something that forces separation Iike the double cone" (2026-12-28). The rest of the
+    starting shape was proposed here and not objected to: both ellipses 2:1 with half heights of 1, the first's nose at the origin;
+    the corner where the first's slope has fallen to 15 degrees, at (1.055, 0.881), turning by 30 degrees, which puts the second's
+    centre at (2.844, 0.434); then a flat from the second's top.
+20. **B3's bars.** "Yes on the B3 bars" (2026-12-28), to these as proposed.
+    *Meshes, no solver needed.* (1) Three nested levels from the ellipses' numbers alone, no faults, wall nodes on the true ellipses to
+    1e-10. (2) The axis rule, under 0.1 degree, on every level. (3) Straight columns and smoothed normals get the same wall nodes, layers,
+    first cells and outer boundary, so that only the lines differ; the cells' measures are reported for all three and do not decide.
+    *Solver.* (4) All nine runs, three methods on three levels, reach a steady state. (5) On our mesh, peak heating, peak pressure and the
+    skin friction curve change by less than 5% between the two finest levels, and so does the separated region's length if there is one.
+    (6) To win: our change between those two levels is at least 20% smaller than the better competitor's on at least two of those
+    measures, and no more than 10% larger on any other. Anything less, and the record says field lines bought nothing on this shape.
+    *The harder turn,* 40 degrees, is held to the same bars, except that an unsteady flow there is recorded as a finding about the flow
+    and not as a loss for the mesh.
+21. **The HEG cylinder goes before B3's meshes.** "let's support the orchestrators investigation and incorporate any friction
+    observed. Let's support orchestrator then come back to the ellipse" (2026-12-28).
 
 ## Proposed, waiting on the user
 
@@ -134,8 +154,7 @@ All are the user's, 2026-12-26 unless dated otherwise. Quotation marks hold the 
    smallest scaled Jacobian reported and no floor; wall nodes on the input surface to round-off; at least as
    many cells outside the shock as the existing mesh has at the same level; and "no better" in the solver's
    wall quantities to mean a change between the two levels within 10% of the straight-column mesh's.
-2. **The double ogive's dimensions and its tip.** A blunted tip has a good all-quad surface mesh in 3D; a point
-   does not.
+2. **When the harder turn runs,** 40 degrees, one meant to force separation (decisions 19 and 20).
 3. **The repository's name.** "meshgen" is a working name.
 
 The plan decides these, unless the user objects. Finite elements are the generator's first field solver, and
@@ -521,3 +540,12 @@ Read in full or in the part cited unless marked "abstract".
 - 2026-12-28. A follow-on to B2 at the user's request: a pointed body meshed from its axis of symmetry, the wall graded into the tip, with a
   20 degree slide (`experiments/b2-tip/REPORT.md`). The skewed cells shrink to three at the tip. The solver's axis rule is not
   met near a pointed tip, and cannot be.
+- 2026-12-28. The user replaced the double ogive with two stacked ellipses, axisymmetric (decision 19). Wherever this plan says double
+  ogive, read that shape: end-in-mind items 1 and 6, decisions 8 and 9 in what they ask of it, step B3 and stage C. Eight versions
+  were meshed in a scratch copy, by turn, nose ratio, place of the corner and second ellipse, three levels each: no faults. The bars
+  for B3 are not agreed yet.
+- 2026-12-28. B3's bars are agreed (decision 20). Before it, at the user's wish, meshes of a published cylinder case for the
+  companion solver, the HEG cylinder, radius 45 mm (`experiments/heg-cylinder/REPORT.md`), the first of the generator's meshes meant for a whole flow
+  solution. It feeds B5, which wants a shock found on a mesh of ours. The generator gained easing of the first cells' curve, a size at the
+  shock that varies along the wall, a refusal that names the layers all columns need, side sets by the solver's numbers, and
+  files in netCDF-3, since the companion solver's other machine cannot open netCDF-4.

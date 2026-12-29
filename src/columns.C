@@ -5,6 +5,7 @@
 #include "libmesh/mesh_base.h"
 #include "libmesh/node.h"
 
+#include <set>
 #include <stdexcept>
 #include <string>
 
@@ -56,8 +57,10 @@ void name_sides(libMesh::MeshBase & mesh, unsigned int ends)
     sets.sideset_name(first_end + i) = "end_" + std::to_string(i + 1);
 }
 
-void connect(libMesh::MeshBase & mesh, const Columns & columns, libMesh::ElemType type)
+void connect(libMesh::MeshBase & mesh, const Columns & columns, libMesh::ElemType type, const SideNumbers & numbers)
 {
+  if (std::set<libMesh::boundary_id_type>{numbers.wall, numbers.outer, numbers.first, numbers.last}.size() != 4)
+    throw std::invalid_argument("a mesh's four side sets need four numbers");
   if (type != libMesh::QUAD4 && type != libMesh::QUAD9)
     throw std::invalid_argument("a layered mesh in the plane is of QUAD4 or QUAD9");
   const unsigned int p = type == libMesh::QUAD9 ? 2 : 1, steps = columns.closed ? columns.across : columns.across - 1;
@@ -84,15 +87,18 @@ void connect(libMesh::MeshBase & mesh, const Columns & columns, libMesh::ElemTyp
               e->set_node(4 + k, n(middle[k][0], middle[k][1]));
           }
         if (j == 0)
-          sets.add_side(e, 0, wall_side);
+          sets.add_side(e, 0, numbers.wall);
         if (j + 1 == nj)
-          sets.add_side(e, 2, outer_side);
+          sets.add_side(e, 2, numbers.outer);
         if (!columns.closed && i == 0)
-          sets.add_side(e, 3, first_end);
+          sets.add_side(e, 3, numbers.first);
         if (!columns.closed && i + 1 == ni)
-          sets.add_side(e, 1, first_end + 1);
+          sets.add_side(e, 1, numbers.last);
       }
-  name_sides(mesh, columns.closed ? 0 : 2);
+  sets.sideset_name(numbers.wall) = "wall";
+  sets.sideset_name(numbers.outer) = "outer";
+  if (!columns.closed)
+    sets.sideset_name(numbers.first) = "end_1", sets.sideset_name(numbers.last) = "end_2";
   mesh.prepare_for_use();
 }
 

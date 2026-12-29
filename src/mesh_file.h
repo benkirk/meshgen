@@ -26,7 +26,8 @@ void require_supported(const libMesh::Elem & cell);
 void read_mesh(libMesh::MeshBase & mesh, const std::string & file);
 
 /// Write `mesh`, its blocks and side sets with their ids and names. The file's name must end in .e, .exo or .exd: the
-/// solver takes no other for Exodus. A mesh with faults is written as it is.
+/// solver takes no other for Exodus. A mesh with faults is written as it is. The file is netCDF-3 with 64-bit offsets, which
+/// every libMesh with Exodus can open.
 void write_mesh(const libMesh::MeshBase & mesh, const std::string & file);
 
 } // namespace meshgen
