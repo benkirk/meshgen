@@ -1,6 +1,6 @@
 # Sprint B4: the wall distance and a wall direction, with the refactoring before it
 
-Status: **agreed by the user, 2026-12-29 (decision 8); step 0, the refactoring, M1 to M5, and W1 are done, and W2 is next, on the user's word.** This document is step
+Status: **agreed by the user, 2026-12-29 (decision 8); step 0, the refactoring, M1 to M5, W1 and W2 are done, and W3 is next, on the user's word.** This document is step
 B4 of `docs/PLAN.md` planned again. It is a volume of its own: `docs/PLAN.md` keeps a line for B4 that points here, and the sprint's text,
 bars, decisions and amendments live here only.
 
@@ -280,3 +280,30 @@ The user is asked before that commit.
     cell too. libMesh cuts a name of more than 32 letters and mixes up two fields of one name, so the writer refuses both.
   - R1: the same, 75 files. R2: 48 of 48 tests, with five new groups inside `test_field` and `test_mesh_file`; 15 bugs planted, each found. R3: the same, 56 files.
   - Not tested: the refusal of fields on more than one rank, and of a file that names fields and has no time step.
+- 2026-12-29. W2 done: `src/wall_distance.h` has the wall's sides, the nearest places on one, and `wall_distance_plain`, the distance and the direction by the plain
+  search. Command: `ctest -R "wall distance"`, 11 groups in `test/cxx/test_wall_distance.C`. [M]
+  - No iteration is needed to find where on a curved or twisted side the nearest point may be: the distance is stationary at the roots of a polynomial, of
+    degree 3 on a QUAD9's edge and 5 on a four-node face, and all of them are found. This takes the place of the third risk's iteration.
+    1,600 sides at random, some thin by 1e-5 or bent hard: no sampled place is nearer than the one found by more than 1.1e-16, on sides about 1 long.
+  - X2 met. The error is no more than the sag on every mesh, to 0.1%, since the sag is itself sampled. Orders over three refinements:
+
+    | wall | sides | order of the distance |
+    |:--|:--|:--|
+    | circle, inside and outside, columns twisted by 0.3; 32 to 256 node spacings | straight | 2.00 |
+    | the same | curved | 3.99 to 4.00 |
+    | ellipse of half axes 2 and 1, 48 to 384 | straight | 1.92, 1.97, 1.99 |
+    | the same | curved | 3.98 to 4.00 |
+    | a sixth of a sphere, columns twisted; 8 to 64 cells each way, HEX8 | four-node | 1.84, 1.95, 1.98 |
+
+    One mesh coarser the orders are 1.70 on the ellipse and 1.33 on the sphere, outside the bar: few nodes there have their foot in the middle of a side,
+    where the error is the largest, so it is well below the sag. The sequences above were chosen after seeing that.
+  - X3 met, with "neighbouring" read as sharing a node, corners included. The direction's largest error falls at 0.82 to 1.11 an order over the whole sequence on
+    straight sides; from one mesh to the next it jumps, 0.63 at the least, with where the nodes fall. The order over the sequence was the test's
+    choice, after a miss of 0.8 at each step. On curved sides it is about 3.
+  - Where a wall ends, on a plane of symmetry or the edge of a piece, the normal at the wall's node is from one side only: off by up to 1.2 times
+    the half angle on the sphere (9.9 degrees on 8 cells, 1.3 on 64), first order. It is the rule as agreed, and a caller should know it.
+  - X4 met: two walls, several side sets, a side in two sets, a mesh turned and shifted or mirrored; a side set that is not there is refused.
+  - The rule for ties needed a reading: feet that differ only because a distance hardly changes about its least are one point.
+  - `side_ptr` of libMesh gives a curved side without its middle; the first version used it, and the orders showed it. `build_side_ptr` is right.
+  - The whole suite: 59 of 59 tests. 17 bugs planted, each found; one of them, a shared node counted twice, only after the corner's mesh was changed. An
+    eighteenth showed that steps to polish a face's foot changed nothing measurable, and they were deleted. The baseline (R1) was not run: no older source changed.

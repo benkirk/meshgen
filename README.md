@@ -31,7 +31,7 @@ It is a companion to a finite element flow solver that reads its meshes; it cont
 | `bin/dev` | runs a command inside that image |
 | `python/meshgen/` | code the experiments share |
 | `experiments/` | the proof of concept's scripts on analytic shapes, each with a `REPORT.md`: `experiments/a1-exact-fields/` in Python, `experiments/b1-field/`, `experiments/b2-generator/`, `experiments/b2-tip/`, `experiments/heg-cylinder/`, `experiments/b3-ellipses/`, `experiments/flare/` and `experiments/double-cone/` in C++ |
-| `src/` | the generator's library, in C++ on libMesh: the Exodus II reader and writer, the fault check, the comparison of two meshes, the reader of case files, measured fronts, meshes of straight columns, the field and its gradient, linear panels, two analytic shapes; outlines, spacing laws, lines, sliding, and the generator that puts them together (`src/generator.h`) |
+| `src/` | the generator's library, in C++ on libMesh: the Exodus II reader and writer, the fault check, the comparison of two meshes, the reader of case files, measured fronts, meshes of straight columns, the field and its gradient, the wall distance, linear panels, two analytic shapes; outlines, spacing laws, lines, sliding, and the generator that puts them together (`src/generator.h`) |
 | `apps/` | its programs: `mesh_check`, `mesh_same` and `mesh_sample` |
 | `test/py/`, `test/cxx/` | checks that run in seconds |
 | `examples/` | sample general meshes (none yet) |
