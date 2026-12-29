@@ -61,6 +61,7 @@ struct Case
     return found;
   }
   double one(const std::string & key) const { return all(key, 1)[0][0]; }
+  double one(const std::string & key, double otherwise) const { return rows.count(key) ? one(key) : otherwise; }
 };
 
 /// A front that wraps the nose: heights above and below the leading edge by the distance behind its foremost point, both leaving that
@@ -125,7 +126,7 @@ int main(int argc, char ** argv)
       const Outline front = wrapped(above, below, given.one("standoff"), R, top - R, 300, 90);
 
       const unsigned int levels = 3, fine = 1u << (levels - 1);
-      const double growth = 1.10, round = 24;
+      const double growth = 1.10, round = given.one("round", 24); // cells round the fillet on level 0
       std::vector<WallSize> sizes{{nose, 2 * half / round / fine * 0.999, half}};
       for (const char * name : {"separation", "reattachment"})
         for (const auto & p : given.all(name, 3)) // x, spacing on level 0, for so far to each side
