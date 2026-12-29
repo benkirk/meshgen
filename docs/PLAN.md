@@ -613,3 +613,5 @@ Read in full or in the part cited unless marked "abstract".
 - 2026-12-28. The flare is taken up as a mini sprint beside stage B, with its body, bars and steps F1 to F8 (decisions 24 to 27). The bevel's
   dimensions are from the drawing in Knight and Mortazavi's report. Its columns slide by up to 10 degrees to begin with: "Sliding 10 degrees I bet
   to get a good wrap in the stagnation layer of the filler but we'll see".
+- 2026-12-28. F1 to F4 are built and tested, and the job of F5 with a made-up case (`experiments/flare/REPORT.md`). F1 came out simpler than its text: `close_body` finds the
+  longer extension itself. A trial level 0 was shown to the user; the family proper waits for the first cells' table from the solver's side.

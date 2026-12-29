@@ -40,3 +40,8 @@ endforeach()
 # And one that writes meshes of the stacked ellipses: experiments/b3-ellipses/REPORT.md
 add_executable(ellipses ${PROJECT_SOURCE_DIR}/experiments/b3-ellipses/ellipses.C)
 target_link_libraries(ellipses PRIVATE meshgen)
+
+# And the hollow cylinder-flare's, by a case file: docs/PLAN.md, decisions 24 to 27
+add_executable(flare ${PROJECT_SOURCE_DIR}/experiments/flare/flare.C)
+target_link_libraries(flare PRIVATE meshgen)
+add_test(NAME "flare: a made-up case" COMMAND flare ${PROJECT_SOURCE_DIR}/experiments/flare/made-up.case - 10)
