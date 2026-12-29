@@ -169,6 +169,11 @@ All are the user's, 2026-12-26 unless dated otherwise. Quotation marks hold the 
 
 27. **Other free streams follow run 14.** "After run 14 shows viability the orchestrator will request different free streams" (2026-12-28). So a case is
     data: its stream, front, first cells, separation and reattachment are read from a file, and a new stream needs no new code.
+28. **The double cone: the sharp body with a short inflow block, the blunt one wrapped, and the bare sharp tip as a stress test.** "we try the
+    sharp tip to test the solver and also grid the axis a little upstream, then hold constant x. So we would have a short inflow block". Then,
+    of trial meshes: "I like the block as primary but want to try the no block tip to stress the solver at one or two cases. The orchestrator
+    will reach out and ask about meshes, I agree the sharp tip block; blunt tip are the better cases with sharp tip no block as a stress test"
+    (2026-12-29). The point stays a true point; a tip of 50 um is only a fallback.
 
 ## Proposed, waiting on the user
 
@@ -438,6 +443,33 @@ Gate: bars 1 to 6 on the meshes; 7 and 8 from the solver's runs. **Risks.** The 
 companion solver has used, more than the fillet's radius, so there is no thin shock near the nose to fit, and the flow there is not one the
 equations describe well. [I] The bore's contraction, 0.48 in area, is past the usual limit for starting by itself, about 0.61: the mesh takes the
 bore's flow as started, as the model was designed for (Gnoffo). [I]
+
+**The double cones, beside stage B** (decision 28). Configurations C and D of Knight and Mortazavi's report, 25 then 55 degrees, mm, x from the sharp
+tip: the compression corner at (92.08, 42.94), the shoulder at (153.69, 130.93), the end at 193.68. D has a nose of radius 6.35; by the
+drawings' dimensions it is C with 8.68 cut from its tip, to about 0.02. One job makes both. Trials with no flow gave no faults on three levels
+for either body, with the block and without. [M, scratch, not in this repository]
+
+- **D1. An inflow plane.** The wall may begin with a stretch of the axis ahead of the tip. The first column then stands square to it, at constant x,
+  because the body is mirrored about that plane; the columns behind it lean over to the cone's normal by themselves. Today the generator
+  lays the first column of a wall that starts on y = 0 along the axis. The axis stretch gets a side set of its own, apart from the wall.
+  Tests: the first column at constant x to 1e-10 of its length; the lines against those of the whole mirrored body; the tip a node on every
+  level; each side in one side set; earlier meshes unchanged. A bug is planted for each.
+- **D2. The job,** by a case file as the flare's, with one reader for both: a point with a block of given length, a point without, or a radius. A
+  made-up case of each in the tests.
+- **D3. Level 0 of the sharp body with the block, and of the blunt one,** shown to the user; then the families.
+- **D4. The rounds** with the companion solver, on the streams its side asks for. Proposed: CUBRC runs 42 (sharp) and 50 (blunt) in nitrogen, whose speeds
+  are within 2% and densities within 3% of each other in the report's Table 12, so that the nose is most of what differs.
+- **D5. The stress test:** the sharp body without the block at one or two of the same streams, with the same front, layers and wall spacing on the cone,
+  so that the tip is all that differs. What it asks: does the solver settle, and do the pressure and heating away from the tip agree with
+  the block's? A failure is a result and is kept.
+
+Proposed bars, not yet agreed: the flare's (decision 26) numbers 1, 2, 4, 5, 6, 7 and 8 as they are. In place of 3: on the blunt nose 12 cells or more
+from the axis to the cone on level 0, with the block, no
+angle within 0.1 of the tip under 70 degrees. Without the block the tip's cell has 25 degrees on every level, and is exempt.
+Open: the block's length (proposed 1), where the mesh ends past the shoulder (proposed 20), whether only the inflow plane is at constant x (proposed) or every
+column up to the tip.
+**Risks.** At a true tip the heating grows without end as the cells shrink: nothing is read there. [I] The shock starts at the tip, so the layers can not
+follow it there. The outer shock turns sharply where the two cones' shocks meet, and the separated flow may be large and slow to settle. [I]
 
 **Stage C: 3D** (the same code).
 
