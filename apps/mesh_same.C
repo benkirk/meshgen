@@ -1,4 +1,5 @@
 // mesh_same A B: whether two Exodus meshes are the same, bit for bit, and if not what differs and where (src/compare.h).
+// Nodal fields in the files are not compared.
 // Exit code 0 if they are, 1 if they are not, 2 if they could not be looked at.
 
 #include "compare.h"

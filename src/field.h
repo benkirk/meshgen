@@ -1,5 +1,5 @@
 // The field whose lines the mesh follows: Laplace's equation by finite elements on a throwaway mesh, and its gradient at
-// the nodes.
+// the nodes. With a source the same solve is Poisson's equation.
 //
 // The solve knows nothing of columns and takes any mesh of QUAD4, QUAD9 or HEX8. The gradient uses the columns of a mesh
 // in the plane: it is taken by differences from node to node, along the wall and up the columns, which stay accurate in
@@ -22,14 +22,20 @@ namespace meshgen
 /// The value of the field at a point of a side set.
 using SideValue = std::function<libMesh::Real(const libMesh::Point &)>;
 
-/// Solve Laplace's equation on `mesh`, prepared for use: the values given on the side sets named in `values`, no flux
-/// through the others. Linear elements for QUAD4 and HEX8, quadratic for QUAD9. Returns the field by node number.
-/// By a direct solver, on one rank. Throws for a flat or turned-over cell.
-std::vector<libMesh::Real> solve_laplace(libMesh::MeshBase & mesh,
-                                         const std::map<libMesh::boundary_id_type, SideValue> & values);
+/// The source at a point inside the mesh.
+using Source = std::function<libMesh::Real(const libMesh::Point &)>;
 
-/// The field between a body, where it is 0, and the surface around it, where it is 1.
-std::vector<libMesh::Real> solve_field(libMesh::MeshBase & mesh);
+/// Solve lap(phi) = -source on `mesh`, prepared for use; with no source given, Laplace's equation. The values given on the side
+/// sets named in `values`, no flux through the others. Linear elements for QUAD4 and HEX8, quadratic for QUAD9. Returns the
+/// field by node number. By a direct solver, on one rank. Throws for a flat or turned-over cell.
+std::vector<libMesh::Real> solve_laplace(libMesh::MeshBase & mesh,
+                                         const std::map<libMesh::boundary_id_type, SideValue> & values,
+                                         const Source & source = {});
+
+/// The field between a body, where it is 0, and the surface around it, where it is 1: each is one side set or several.
+std::vector<libMesh::Real> solve_field(libMesh::MeshBase & mesh,
+                                       const std::vector<libMesh::boundary_id_type> & wall = {wall_side},
+                                       const std::vector<libMesh::boundary_id_type> & outer = {outer_side});
 
 /// What is known of a field beyond the first or last column of a mesh that is not closed.
 enum class Beyond

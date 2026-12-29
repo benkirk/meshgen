@@ -97,7 +97,8 @@ auto slope(const F & f, int i, int low, int high, int n)
 
 } // namespace
 
-std::vector<Real> solve_laplace(libMesh::MeshBase & mesh, const std::map<libMesh::boundary_id_type, SideValue> & values)
+std::vector<Real> solve_laplace(libMesh::MeshBase & mesh, const std::map<libMesh::boundary_id_type, SideValue> & values,
+                                const Source & source)
 {
   if (mesh.n_processors() != 1)
     throw std::runtime_error("the field is solved on one rank");
@@ -124,6 +125,8 @@ std::vector<Real> solve_laplace(libMesh::MeshBase & mesh, const std::map<libMesh
   fe->attach_quadrature_rule(&points);
   const auto & weight = fe->get_JxW();
   const auto & grad = fe->get_dphi();
+  const auto * shape = source ? &fe->get_phi() : nullptr; // asked for only if used
+  const auto * place = source ? &fe->get_xyz() : nullptr;
   libMesh::DenseMatrix<Real> K;
   libMesh::DenseVector<Real> F;
   for (const auto * cell : mesh.active_local_element_ptr_range())
@@ -139,6 +142,13 @@ std::vector<Real> solve_laplace(libMesh::MeshBase & mesh, const std::map<libMesh
         for (unsigned int a = 0; a < n; ++a)
           for (unsigned int b = 0; b < n; ++b)
             K(a, b) += weight[q] * (grad[a][q] * grad[b][q]);
+      if (source)
+        for (unsigned int q = 0; q < points.n_points(); ++q)
+          {
+            const Real s = weight[q] * source((*place)[q]);
+            for (unsigned int a = 0; a < n; ++a)
+              F(a) += s * (*shape)[a][q];
+          }
       // a node whose value is given: known to the others, and an equation of its own
       for (unsigned int b = 0; b < n; ++b)
         if (const auto at = given.find(cell->node_id(b)); at != given.end())
@@ -175,9 +185,20 @@ std::vector<Real> solve_laplace(libMesh::MeshBase & mesh, const std::map<libMesh
   return phi;
 }
 
-std::vector<Real> solve_field(libMesh::MeshBase & mesh)
+std::vector<Real> solve_field(libMesh::MeshBase & mesh, const std::vector<libMesh::boundary_id_type> & wall,
+                              const std::vector<libMesh::boundary_id_type> & outer)
 {
-  return solve_laplace(mesh, {{wall_side, [](const Point &) { return 0; }}, {outer_side, [](const Point &) { return 1; }}});
+  if (wall.empty() || outer.empty())
+    throw std::invalid_argument("a field needs a side set for the wall and one for the outer side");
+  std::map<libMesh::boundary_id_type, SideValue> values;
+  for (const auto set : wall)
+    values[set] = [](const Point &) { return 0; };
+  for (const auto set : outer)
+    if (std::find(wall.begin(), wall.end(), set) != wall.end())
+      throw std::invalid_argument("side set " + std::to_string(set) + " is named as the wall and as the outer side");
+    else
+      values[set] = [](const Point &) { return 1; };
+  return solve_laplace(mesh, values);
 }
 
 std::vector<RealGradient> nodal_gradient(const libMesh::MeshBase & mesh, const Columns & columns,

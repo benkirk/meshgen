@@ -8,6 +8,8 @@
 
 #include "libmesh/boundary_info.h"
 #include "libmesh/elem.h"
+#include "libmesh/exodusII_io.h"
+#include "libmesh/exodusII_io_helper.h"
 #include "libmesh/mesh_generation.h"
 #include "libmesh/node.h"
 
@@ -17,6 +19,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <fstream>
+#include <limits>
 #include <map>
 #include <memory>
 #include <set>
@@ -104,6 +107,81 @@ void faults_survive(const Parallel::Communicator & comm)
     }
 }
 
+// Fields go through the file bit for bit, by the nodes' numbers, and the mesh beside them is what it was.
+void nodal_fields(const Parallel::Communicator & comm)
+{
+  using Limits = std::numeric_limits<Real>;
+  for (const auto type : cell_types)
+    for (const unsigned int gap : {0u, 3u}) // a node of no cell too, next in number or some way on
+      {
+        ReplicatedMesh a(comm), b(comm), plain(comm);
+        a.allow_renumbering(false);
+        build(a, type, {1, 2, 9, 1e-5}, 7);
+        a.add_point(Point(5, 5, type == HEX8 ? 5 : 0), a.max_node_id() + gap);
+        std::vector<meshgen::NodalField> fields{{"wall_distance", {}}, {"x", {}}, {std::string(32, 'n'), {}}};
+        for (auto & f : fields)
+          f.values.resize(a.max_node_id());
+        for (const auto * n : a.node_ptr_range())
+          {
+            fields[0].values[n->id()] = std::sin(1. + n->id()) * std::pow(10., int(n->id() % 60) - 30);
+            fields[1].values[n->id()] = (*n)(0);
+            fields[2].values[n->id()] = -1. / (1 + n->id());
+          }
+        const Real odd[] = {-0., Limits::denorm_min(), Limits::max(), Limits::infinity(), Limits::quiet_NaN()};
+        std::copy(std::begin(odd), std::end(odd), fields[0].values.begin());
+
+        meshgen::write_mesh(a, "fields.e", fields);
+        std::vector<meshgen::NodalField> back{{"left over", {}}};
+        meshgen::read_mesh(b, "fields.e", &back);
+        check_same(a, b);
+        meshgen::read_mesh(plain, "fields.e");
+        check_same(a, plain);
+        CHECK(back.size() == fields.size());
+        for (std::size_t f = 0; f < std::min(back.size(), fields.size()); ++f)
+          {
+            CHECK(back[f].name == fields[f].name);
+            CHECK(back[f].values.size() == fields[f].values.size());
+            std::size_t off = 0;
+            for (const auto * n : a.node_ptr_range())
+              off += std::bit_cast<std::uint64_t>(back[f].values.at(n->id())) != std::bit_cast<std::uint64_t>(fields[f].values[n->id()]);
+            CHECK(off == 0);
+          }
+        // preparing the mesh deletes the node of no cell, and the others keep their numbers
+        b.prepare_for_use();
+        CHECK(b.n_nodes() + 1 == a.n_nodes());
+        std::size_t off = 0;
+        for (const auto * n : b.node_ptr_range())
+          off += back.at(1).values.at(n->id()) != (*n)(0);
+        CHECK(off == 0);
+      }
+}
+
+// Of a file with several time steps, the last; of one with no fields, none.
+void which_fields(const Parallel::Communicator & comm)
+{
+  ReplicatedMesh a(comm), b(comm), c(comm);
+  build(a, QUAD4, {}, 4);
+  const std::size_t n = a.max_node_id();
+  {
+    ExodusII_IO out(a);
+    out.write_nodal_data("steps.e", std::vector<Number>(2 * n, 1), {"p", "q"});
+    auto & helper = out.get_exio_helper();
+    for (const int step : {2, 3})
+      {
+        for (const int field : {1, 2})
+          helper.write_nodal_values(field, std::vector<Real>(n, 10 * step + field), step);
+        helper.write_timestep(step, 0.5 * step);
+      }
+  }
+  std::vector<meshgen::NodalField> fields;
+  meshgen::read_mesh(b, "steps.e", &fields);
+  CHECK(fields.size() == 2 && fields[0].name == "p" && fields[1].name == "q");
+  CHECK(fields.at(0).values == std::vector<Real>(n, 31) && fields.at(1).values == std::vector<Real>(n, 32));
+  meshgen::write_mesh(a, "none.e");
+  meshgen::read_mesh(c, "none.e", &fields);
+  CHECK(fields.empty());
+}
+
 // The comparison that the refactoring rests on: each thing changed by the least there is, written, read back, and found, and nothing else said.
 void compared(const Parallel::Communicator & comm)
 {
@@ -168,6 +246,20 @@ void refusals(const Parallel::Communicator & comm)
     CHECK((magic == std::array<char, 4>{'C', 'D', 'F', 2}));
   }
   CHECK(refuses([&] { meshgen::read_mesh(quads, "quads.exd"); }, "is not empty"));
+  const std::vector<Real> right(quads.max_node_id()), wrong(quads.max_node_id() - 1);
+  const auto write = [&](const std::vector<meshgen::NodalField> & fields) { meshgen::write_mesh(quads, "not-written.e", fields); };
+  CHECK(refuses([&] { write({{"a", right}, {"b", wrong}}); }, "the nodal field b has 44 values for 45 nodes"));
+  CHECK(refuses([&] { write({{"", right}}); }, "without a name"));
+  CHECK(refuses([&] { write({{"a", right}, {"b", right}, {"a", right}}); }, "two nodal fields are named a"));
+  CHECK(refuses([&] { write({{std::string(33, 'n'), right}}); }, "more than 32 letters"));
+  CHECK(!std::ifstream("not-written.e"));
+  // two fields of one name, in a file another tool wrote
+  {
+    ExodusII_IO(quads).write_nodal_data("twice.e", std::vector<Number>(2 * quads.max_node_id()), {"a", "a"});
+    ReplicatedMesh twice(comm);
+    std::vector<meshgen::NodalField> fields;
+    CHECK(refuses([&] { meshgen::read_mesh(twice, "twice.e", &fields); }, "two nodal fields are named a"));
+  }
   // a cell type the solver does not take, in a file another tool wrote
   triangles.write("triangles.e");
   CHECK(refuses([&] { meshgen::read_mesh(more, "triangles.e"); }, "is a TRI3"));
@@ -224,7 +316,7 @@ void layout_quad4(const Parallel::Communicator & comm)
   sets.add_side(a, 3, 30);
   sets.sideset_name(20) = "right";
   m.prepare_for_use();
-  meshgen::write_mesh(m, "layout4.e");
+  meshgen::write_mesh(m, "layout4.e", {{"p", {1, 2, 3, 4, 5, 6}}, {"minus_q", {0, -0.5, -1, -1.5, -2, -2.5}}});
   auto d = dump("layout4.e");
   CHECK(d["elem_type"] == "\"QUAD4\"" || d["elem_type"] == "\"QUAD\"");
   CHECK(d["coordx"] == "0,1,3,0,1,3");
@@ -235,6 +327,10 @@ void layout_quad4(const Parallel::Communicator & comm)
   CHECK(d["elem_ss2"] == "2" && d["side_ss2"] == "2");
   CHECK(d["elem_ss3"] == "1" && d["side_ss3"] == "4");
   CHECK(d["ss_names"] == "\"\",\"right\",\"\"");
+  CHECK(d["name_nod_var"] == "\"p\",\"minus_q\"");
+  CHECK(d["vals_nod_var1"] == "1,2,3,4,5,6");
+  CHECK(d["vals_nod_var2"] == "0,-0.5,-1,-1.5,-2,-2.5");
+  CHECK(d["time_whole"] == "0");
 }
 
 void layout_quad9(const Parallel::Communicator & comm)
@@ -293,6 +389,8 @@ int main(int argc, char ** argv)
   return run_tests(argc, argv,
                    {{"what is written is read back exactly", round_trip},
                     {"a mesh with faults is read back with them", faults_survive},
+                    {"nodal fields come back exactly", nodal_fields},
+                    {"the last time step, or no fields", which_fields},
                     {"a change of one thing is found", compared},
                     {"what is not taken is refused by name", refusals},
                     {"the file's layout, QUAD4", layout_quad4},

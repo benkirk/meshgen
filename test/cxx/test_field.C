@@ -11,6 +11,7 @@
 
 #include "libmesh/boundary_info.h"
 #include "libmesh/elem.h"
+#include "libmesh/mesh_generation.h"
 #include "libmesh/node.h"
 
 #include <cstdio>
@@ -462,6 +463,105 @@ void between_spheres(const Parallel::Communicator & comm)
     }
 }
 
+// ---------------------------------------------------------------------------------------------- a source, and side sets by name
+
+/// The unit square or cube, `n` cells each way, uneven in x; the side set at x = 0 is returned.
+boundary_id_type box(UnstructuredMesh & mesh, ElemType type, int n)
+{
+  if (type == HEX8)
+    MeshTools::Generation::build_cube(mesh, n, 3, 2, 0, 1, 0, 1, 0, 1, type);
+  else
+    MeshTools::Generation::build_square(mesh, n, 3, 0, 1, 0, 1, type);
+  const auto x = fractions(n, 0.01);
+  for (auto * node : mesh.node_ptr_range())
+    {
+      const double t = (*node)(0) * n;
+      const int i = std::min(int(t + 1e-9), n - 1);
+      (*node)(0) = x[i] + (x[i + 1] - x[i]) * (t - i); // a middle node stays in the middle
+    }
+  return type == HEX8 ? 4 : 3;
+}
+
+// phi = x/2 - x^3/6 has the source x, is 0 at x = 0 and has no flux at x = 1. On cells square to x, elements of either order have it
+// exactly at their nodes, though it is not in their space.
+void a_source_that_varies(const Parallel::Communicator & comm)
+{
+  for (const auto type : {QUAD4, QUAD9, HEX8})
+    {
+      ReplicatedMesh mesh(comm);
+      const auto left = box(mesh, type, 9);
+      const auto phi = solve_laplace(mesh, {{left, [](const Point &) { return 0; }}}, [](const Point & p) { return p(0); });
+      double off = 0;
+      for (const auto * n : mesh.node_ptr_range())
+        {
+          const double x = (*n)(0);
+          off = std::max(off, std::abs(phi[n->id()] - (x / 2 - x * x * x / 6)));
+        }
+      std::printf("  %s: off by at most %.2g\n", type == HEX8 ? "HEX8" : name(type), off);
+      CHECK(off < 1e-12);
+    }
+}
+
+// x^2 + 2 y^2 + xy + 1, whose Laplacian is 6, on parallelograms: with a value that is not 0 given on every side.
+void a_source_and_values(const Parallel::Communicator & comm)
+{
+  std::vector<Point> wall, outer;
+  for (int i = 0; i <= 8; ++i)
+    {
+      wall.push_back(Point(i, 0.25 * i));
+      outer.push_back(Point(i + 2, 0.25 * i + 6));
+    }
+  ReplicatedMesh mesh(comm);
+  build_columns(mesh, wall, outer, fractions(8, 0), QUAD9);
+  const auto f = [](const Point & p) { return p(0) * p(0) + 2 * p(1) * p(1) + p(0) * p(1) + 1; };
+  const auto phi = solve_laplace(mesh, on_all_sides(f), [](const Point &) { return -6; });
+  double off = 0;
+  for (const auto * n : mesh.node_ptr_range())
+    off = std::max(off, std::abs(phi[n->id()] - f(*n)));
+  CHECK(off < 1e-11 * 200); // the largest value is about 200
+  // a source of nothing is no source, to the bit
+  CHECK(solve_laplace(mesh, on_all_sides(f), [](const Point &) { return 0; }) == solve_laplace(mesh, on_all_sides(f)));
+}
+
+/// Move every second side of set `from` to set `to`.
+void split(MeshBase & mesh, boundary_id_type from, boundary_id_type to)
+{
+  auto & sets = mesh.get_boundary_info();
+  int k = 0;
+  for (const auto & [cell, side, set] : sets.build_side_list())
+    if (set == from && k++ % 2)
+      {
+        sets.remove_side(mesh.elem_ptr(cell), side, set);
+        sets.add_side(mesh.elem_ptr(cell), side, to);
+      }
+}
+
+// A wall in two side sets is the same wall, and the wall and the outer side changed about give 1 - phi.
+void side_sets_by_name(const Parallel::Communicator & comm)
+{
+  for (const auto type : cell_types)
+    {
+      ReplicatedMesh mesh(comm), parts(comm);
+      for (auto * m : {&mesh, &parts})
+        build(*m, type, {1, 2, 6, 0.01}, 8);
+      split(parts, wall_side, 11), split(parts, outer_side, 12);
+      const auto phi = solve_field(mesh);
+      CHECK(solve_field(mesh, {wall_side}, {outer_side}) == phi);
+      CHECK(solve_field(parts, {wall_side, 11}, {outer_side, 12}) == phi);
+      CHECK(solve_field(parts, {11, wall_side}, {12, outer_side}) == phi);
+      CHECK(solve_field(parts, {wall_side}, {outer_side, 12}) != phi); // a part left out is a side with no flux
+      const auto back = solve_field(mesh, {outer_side}, {wall_side});
+      double off = 0;
+      for (std::size_t n = 0; n < phi.size(); ++n)
+        off = std::max(off, std::abs(back[n] - (1 - phi[n])));
+      CHECK(off < 1e-12);
+      CHECK(refuses([&] { solve_field(mesh, {}, {outer_side}); }, "a side set for the wall"));
+      CHECK(refuses([&] { solve_field(mesh, {wall_side}, {}); }, "one for the outer side"));
+      CHECK(refuses([&] { solve_field(mesh, {wall_side}, {outer_side, wall_side}); }, "side set 1 is named as the wall and as"));
+      CHECK(refuses([&] { solve_field(mesh, {wall_side, 99}, {outer_side}); }, "no side set 99"));
+    }
+}
+
 // ---------------------------------------------------------------------------------------------- what is refused
 
 void refusals(const Parallel::Communicator & comm)
@@ -528,5 +628,8 @@ int main(int argc, char ** argv)
                     {"a mirrored mesh", a_mirrored_mesh},
                     {"a whole ring", a_whole_ring},
                     {"between spheres", between_spheres},
+                    {"a source that varies", a_source_that_varies},
+                    {"a source and values", a_source_and_values},
+                    {"side sets by name", side_sets_by_name},
                     {"refusals", refusals}});
 }
