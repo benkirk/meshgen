@@ -281,6 +281,20 @@ void leaving_a_wall(const Parallel::Communicator &)
     }
 }
 
+/// Between a wall and a line's first step off it, with the next points close behind that and a little off: the field still grows evenly
+void first_step(const Parallel::Communicator &)
+{
+  Line l;
+  l.add(0, 0, I, 0);
+  for (const auto & [s, wrong] : {std::pair<double, double>{1, 0}, {1.037, 2e-4}, {1.056, 2e-4}, {1.1, 2e-4}, {1.3, 2e-4}, {2, 2e-4}, {4, 1e-4}, {9, 0}})
+    l.add(s, s * I, I, 0.06 * s * (1 + 0.01 * s) * (1 + wrong));
+  double off = 0;
+  for (int k = 1; k <= 1000; ++k)
+    off = std::max(off, std::abs(l.phi(k * 1e-3) / (0.06 * k * 1e-3 * (1 + 1e-5 * k)) - 1));
+  std::printf("  the field below the first step off by %.1e of itself\n", off);
+  CHECK(off < 1e-3 && std::abs(l.distance(l.phi(0.03)) - 0.03) < 1e-12);
+}
+
 /// The corner's own field on straight walls: the start is the exact line
 void leaving_a_corner(const Parallel::Communicator &)
 {
@@ -439,6 +453,7 @@ int main(int argc, char ** argv)
                                 {"the curve at a distance", offsets},
                                 {"the tracer on exact fields", tracer},
                                 {"leaving a wall", leaving_a_wall},
+                                {"the first step off a wall", first_step},
                                 {"leaving a corner", leaving_a_corner},
                                 {"a trace that is lost", lost},
                                 {"sliding at a corner", sliding}});

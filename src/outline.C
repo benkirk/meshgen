@@ -109,6 +109,8 @@ public:
           keep(part == 7 ? knots[k + 1] : a + h);
         }
     place = Cubic<Real>(std::move(s), std::move(u), std::move(slope));
+    for (const Real at : place.values())
+      kept.push_back(point(at));
   }
   Real length() const override { return place.places().back(); }
   Complex at(Real s) const override { return point(place(s)); }
@@ -134,7 +136,7 @@ public:
     const std::size_t n = place.places().size();
     std::size_t best = 0;
     for (std::size_t k = 1; k < n; ++k)
-      if (std::abs(point(place.values()[k]) - z) < std::abs(point(place.values()[best]) - z))
+      if (std::norm(kept[k] - z) < std::norm(kept[best] - z))
         best = k;
     // the distance's slope changes sign between the neighbours
     const auto refine = [&](std::size_t k) {
@@ -167,6 +169,7 @@ private:
   std::shared_ptr<const Cubic<Complex>> p;
   Real distance, low, high;
   Cubic<Real> place; ///< u at an arc length
+  std::vector<Complex> kept; ///< the points at its places, for nearest() to look through
 };
 
 /// The spline by the chords' running length, through points[skip] to points[last]; the others only guide its ends

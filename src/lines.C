@@ -24,10 +24,19 @@ constexpr Complex I(0, 1);
   throw std::runtime_error(text.str());
 }
 
-/// The cubic through four neighbours of `near` in a table, at x
+/// The cubic through four neighbours of `near` in a table, at x. Before the second place, where a line has left its wall by one step and
+/// the next few are close behind it, small errors there would swing a cubic about: then the parabola through one twice as far.
 Real between(const std::vector<Real> & xs, const std::vector<Real> & ys, std::size_t near, Real x)
 {
   const std::size_t n = xs.size(), m = std::min<std::size_t>(4, n), start = std::min(near > 0 ? near - 1 : 0, n - m);
+  if (near == 0 && n > 3 && xs[2] - xs[1] < (xs[1] - xs[0]) / 2)
+    {
+      std::size_t far = 3;
+      while (far + 1 < n && xs[far] - xs[0] < 2 * (xs[1] - xs[0]))
+        ++far;
+      const Real a = xs[1] - xs[0], b = xs[far] - xs[0], u = x - xs[0], p = (ys[1] - ys[0]) / a, q = (ys[far] - ys[0]) / b;
+      return ys[0] + u * (p + (q - p) * (u - a) / (b - a));
+    }
   Real sum = 0;
   for (std::size_t a = start; a < start + m; ++a)
     {
