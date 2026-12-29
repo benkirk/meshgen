@@ -73,4 +73,12 @@ The environment lives in the main checkout and worktrees share it.
 
 ## License
 
-MIT: see [LICENSE](LICENSE).
+The code, and everything else in this repository: MIT, see [LICENSE](LICENSE).
+
+The mesh files handed out with it, of the HEG cylinder and of the generic shapes (the stacked ellipses, the double cone sample): Creative Commons
+Attribution 4.0 International (CC BY 4.0), see [LICENSE-MESHES](LICENSE-MESHES). They are not kept in git; the reports give the commands that
+make them. Anyone may use, change and share them, with credit. A line that will do:
+
+> Mesh: Benjamin Kirk, made with meshgen, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+
+Say so if you changed the mesh. Meshes you make yourself with the program are not covered by this: they are yours to license.

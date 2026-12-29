@@ -148,6 +148,8 @@ All are the user's, 2026-12-26 unless dated otherwise. Quotation marks hold the 
 21. **The HEG cylinder goes before B3's meshes.** "let's support the orchestrators investigation and incorporate any friction
     observed. Let's support orchestrator then come back to the ellipse" (2026-12-28).
 22. **B3's columns slide by up to 10 degrees,** not 20: "yes 10 deg" (2026-12-28).
+23. **The meshes handed out are CC BY 4.0,** the code stays MIT. "The HEG and all our generic meshes could be Creative Commons shareable -
+    recommendation?" CC BY 4.0 was recommended, with a licence file and a README line: "Yes please" (2026-12-28).
 
 ## Proposed, waiting on the user
 
