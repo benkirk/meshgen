@@ -73,6 +73,7 @@ void read_mesh(libMesh::MeshBase & mesh, const std::string & file, std::vector<N
   libMesh::ExodusII_IO in(mesh);
   in.read(file);
   require_supported(mesh, file);
+  mesh.cache_elem_data(); // it deletes nothing; without it the mesh is said to be of one dimension until prepared, and can not be written
   if (!fields)
     return;
 

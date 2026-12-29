@@ -15,8 +15,17 @@ foreach(group "concentric circles" "smooth shapes" "a fine nose" "a fillet" "wal
 endforeach()
 
 foreach(group "a side against a sampling of it" "two feet on one edge" "circles" "ellipses" "spheres" "other cells" "a box of other cells" "a ragged wall" "a compression corner" "a box" "directions that cancel"
-              "a thin plate" "walls together" "moved")
+              "a thin plate" "walls together" "moved" "along the columns")
   add_test(NAME "wall distance: ${group}" COMMAND test_wall_distance "${group}")
+endforeach()
+
+# The program that writes the distance to a file, and the experiments' one that looks at what it wrote
+add_executable(test_mesh_distance test_mesh_distance.C)
+target_link_libraries(test_mesh_distance PRIVATE meshgen)
+target_compile_definitions(test_mesh_distance PRIVATE MESH_DISTANCE="$<TARGET_FILE:mesh_distance>")
+add_dependencies(test_mesh_distance mesh_distance)
+foreach(group "what it writes" "what it refuses")
+  add_test(NAME "mesh_distance: ${group}" COMMAND test_mesh_distance "${group}")
 endforeach()
 
 # The two programs together: a sample of each cell type is written, then read and found sound.

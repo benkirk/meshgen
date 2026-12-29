@@ -1,6 +1,6 @@
 # Sprint B4: the wall distance and a wall direction, with the refactoring before it
 
-Status: **agreed by the user, 2026-12-29 (decision 8); step 0, the refactoring, M1 to M5, W1 to W3 are done, and W4 is next, on the user's word.** This document is step
+Status: **agreed by the user, 2026-12-29 (decision 8); step 0, the refactoring, M1 to M5, W1 to W4 are done, which closes the products, and W5 is next, on the user's word.** This document is step
 B4 of `docs/PLAN.md` planned again. It is a volume of its own: `docs/PLAN.md` keeps a line for B4 that points here, and the sprint's text,
 bars, decisions and amendments live here only.
 
@@ -321,3 +321,15 @@ The user is asked before that commit.
     tried]; the rule is the user's.
   - R2: the whole suite passes, 62 tests, 3 of them new groups; 9 bugs planted, each found, one of them only after the ragged walls were added. R1 was not run: no older
     source changed.
+- 2026-12-29. W4 done, and with it the products (done-state 1): the program `mesh_distance`, run on the HEG cylinder, the made-up flare and double cone on three levels, and the shell. The user agreed the
+  fields' names, `wall_distance` and `wall_direction_x`, `_y`, `_z`. The report has the numbers: `experiments/b4-wall-distance/REPORT.md`. [M]
+  - A fault in the reader, older than this sprint, found by the first run: a mesh that came from a file could not be written again before it was prepared, with fields or without; libMesh
+    took its space to have one dimension. No program had tried, and W1's tests wrote only meshes made in memory. One line in `read_mesh` mends it, and a test does it on the three cell types.
+  - X5 holds for whole runs of the program: it reads back what it wrote, compares every bit, and deletes a file that is not right.
+  - The way along our own columns, a diagnostic: `on_columns` in `src/columns.h` finds it in any layered mesh of QUAD4 or HEX8, however it is numbered. It is never shorter than the distance. On the
+    finest meshes it is longer by up to 9.8% on the cylinder, 8.1% on the flare and 24.1% on the double cone, and by nothing on the shell. The first cell over a 30 degree corner gives 3.5276%,
+    which is 1/cos(15 degrees) - 1.
+  - Of the checks kept outside this repository, the cells along the wall, the first cells' heights and the room outside a front came back, in `along_columns`. First cells
+    against limits did not: the limits are a case's own table.
+  - R1: the same, 75 files. R2: 66 of 66 tests, 4 of them new, and a new group inside `test_mesh_file`. R3: the same, 56 files. 16 bugs planted, 15 found by the tests. The one
+    missed, a wrong file left in place after a failure while writing, no test can bring about; it was checked by hand, with a writer that changes one value by 1e-15: the program says so and deletes the file.

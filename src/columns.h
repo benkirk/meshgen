@@ -7,6 +7,7 @@
 #ifndef MESHGEN_COLUMNS_H
 #define MESHGEN_COLUMNS_H
 
+#include "libmesh/dof_object.h"
 #include "libmesh/enum_elem_type.h"
 #include "libmesh/id_types.h"
 #include "libmesh/libmesh_common.h"
@@ -68,6 +69,18 @@ void connect(libMesh::MeshBase & mesh, const Columns & columns, libMesh::ElemTyp
 Columns build_columns(libMesh::MeshBase & mesh, const std::vector<libMesh::Point> & wall,
                       const std::vector<libMesh::Point> & outer, const std::vector<libMesh::Real> & heights,
                       libMesh::ElemType type, bool closed = false);
+
+/// Where a node is on its column, in a layered mesh however it is numbered.
+struct OnColumn
+{
+  libMesh::Real length = 0; ///< from the wall to the node along the column, by its straight pieces from layer to layer
+  unsigned int layer = 0;   ///< 0 on the wall
+  libMesh::dof_id_type foot = libMesh::DofObject::invalid_id; ///< the column's node on the wall; invalid if no column from the wall comes here
+};
+
+/// By node number. The columns go from the sides in the side sets `wall` through each cell to the side opposite, and on into the next cell. For
+/// QUAD4 and HEX8, prepared for use. Throws where two columns meet, as over a wall that a cell has on two sides.
+std::vector<OnColumn> on_columns(const libMesh::MeshBase & mesh, const std::vector<libMesh::boundary_id_type> & wall);
 
 } // namespace meshgen
 

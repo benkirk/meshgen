@@ -17,8 +17,8 @@ preliminary work pans out.
 - **The outer boundary** comes from a level of the field, from a distance in body lengths, or from the shock of
   a flow solution, in a loop that rebuilds the mesh.
 - **Spacing** along each line follows a written law: a first-cell height and a growth rate.
-- **A wall distance** on any mesh, exact, with a direction away from the wall, is a second capability. It is planned and not built yet:
-  `docs/SPRINT-b4-wall-distance.md`.
+- **A wall distance** on any mesh, exact for the mesh's own wall, with a unit direction away from the wall, is a second capability: `mesh_distance`,
+  below. Whether a smoother direction should take its place is being measured: `docs/SPRINT-b4-wall-distance.md`.
 
 It is a companion to a finite element flow solver that reads its meshes; it contains none of that solver's code.
 
@@ -32,7 +32,7 @@ It is a companion to a finite element flow solver that reads its meshes; it cont
 | `python/meshgen/` | code the experiments share |
 | `experiments/` | the proof of concept's scripts on analytic shapes, each with a `REPORT.md`: `experiments/a1-exact-fields/` in Python, `experiments/b1-field/`, `experiments/b2-generator/`, `experiments/b2-tip/`, `experiments/heg-cylinder/`, `experiments/b3-ellipses/`, `experiments/flare/`, `experiments/double-cone/` and `experiments/b4-wall-distance/` in C++ |
 | `src/` | the generator's library, in C++ on libMesh: the Exodus II reader and writer, the fault check, the comparison of two meshes, the reader of case files, measured fronts, meshes of straight columns, the field and its gradient, the wall distance, linear panels, two analytic shapes; outlines, spacing laws, lines, sliding, and the generator that puts them together (`src/generator.h`) |
-| `apps/` | its programs: `mesh_check`, `mesh_same` and `mesh_sample` |
+| `apps/` | its programs: `mesh_check`, `mesh_distance`, `mesh_same` and `mesh_sample` |
 | `test/py/`, `test/cxx/` | checks that run in seconds |
 | `examples/` | sample general meshes (none yet) |
 
@@ -53,11 +53,14 @@ installed and drop `bin/dev`.
 ```sh
 bin/dev build/mesh_sample annulus4 build/annulus.e    # or annulus9, shell8, cone4, cone9
 bin/dev build/mesh_check build/annulus.e              # what a mesh holds, and what is wrong with it
+bin/dev build/mesh_distance build/annulus.e build/annulus-distance.e 1    # the same mesh, with the distance to side set 1
 ```
 
 `cone4` and `cone9`, a double cone's meridian in QUAD4 or QUAD9, come from the generator; `apps/mesh_sample.C` shows how it is
 called. `mesh_check` looks for cells turned over or flat, boundary sides not in exactly one side set, inner sides in one, sides of more
 than two cells, two nodes at one place, and nodes of no cell. What its Jacobian test proves, and does not, is in `src/faults.h`.
+`mesh_distance FILE OUT SIDE-SET...` writes the mesh again with the distance to the nearest wall side and the unit direction from it at every node, as the nodal fields
+`wall_distance`, `wall_direction_x`, `wall_direction_y` and, in 3D, `wall_direction_z`; `experiments/b4-wall-distance/REPORT.md` says what to know before using it.
 `mesh_same A B` says whether two meshes are the same bit for bit, and what differs. `experiments/baseline.sh` runs every job of the experiments and keeps
 what it makes; `experiments/same.sh` compares two such runs, before and after a change of the code.
 The files are netCDF-3 with 64-bit offsets.

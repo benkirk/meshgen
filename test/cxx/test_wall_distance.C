@@ -3,6 +3,7 @@
 // two must agree to the bit (X1). The bars X1 to X4 and X6 are those of docs/SPRINT-b4-wall-distance.md.
 
 #include "check.h"
+#include "columns.h"
 #include "shapes.h"
 #include "smooth.h"
 #include "wall_distance.h"
@@ -637,6 +638,58 @@ void moved(const Parallel::Communicator & comm)
       }
 }
 
+// ---------------------------------------------------------------------------------------------- along the columns
+
+// The way along a column against the sum of its pieces, worked out from the shape: on columns turned by 0.3 radians on the way out each node is at
+// a known place over its foot. It is never shorter than the distance, and the numbering of the nodes and the cells does not matter.
+void along_columns(const Parallel::Communicator & comm)
+{
+  for (const auto type : {QUAD4, HEX8})
+    {
+      ReplicatedMesh mesh(comm);
+      type == HEX8 ? shell(mesh, 6) : ring(mesh, type, 24);
+      const auto on = on_columns(mesh, {wall_side});
+      const auto found = from(mesh, {wall_side});
+      const unsigned int layers = type == HEX8 ? 6 : 16;
+      double off = 0, shorter = 0, longer = 0;
+      std::map<dof_id_type, std::set<unsigned int>> columns;
+      for (const auto * n : mesh.node_ptr_range())
+        {
+          const auto & c = on[n->id()];
+          CHECK(c.foot != DofObject::invalid_id && c.layer == std::lround((n->norm() - 1) * layers));
+          const Point foot = mesh.point(c.foot);
+          const auto place = [&](unsigned int j) { // by turning the foot, about x for the shell and z for the ring
+            const double r = 1 + double(j) / layers, turn = 0.3 * (r - 1);
+            const unsigned int p = type == HEX8 ? 1 : 0, q = p + 1;
+            Point x = foot * r;
+            x(p) = r * (foot(p) * std::cos(turn) - foot(q) * std::sin(turn)), x(q) = r * (foot(p) * std::sin(turn) + foot(q) * std::cos(turn));
+            return x;
+          };
+          double length = 0;
+          for (unsigned int j = 1; j <= c.layer; ++j)
+            length += (place(j) - place(j - 1)).norm();
+          off = std::max(off, std::max(std::abs(c.length - length), (place(c.layer) - *n).norm()));
+          shorter = std::max(shorter, found.distance[n->id()] - c.length), longer = std::max(longer, c.length - found.distance[n->id()]);
+          columns[c.foot].insert(c.layer);
+        }
+      std::printf("  %s: off by %.2g; longer than the distance by up to %.3g\n", type == HEX8 ? "HEX8" : "QUAD4", off, longer);
+      CHECK(off < 1e-14 && shorter < 1e-14 && longer > 0.05);
+      CHECK(columns.size() == (type == HEX8 ? 49 : 24));
+      for (const auto & [foot, some] : columns)
+        CHECK(some.size() == layers + 1);
+      CHECK(refuses([&] { on_columns(mesh, {wall_side, outer_side}); }, "two columns from the wall meet here"));
+    }
+  ReplicatedMesh part(comm), curved(comm);
+  build_annulus(part, {1, 2, 4, 0}, 8, QUAD4);
+  part.get_boundary_info().remove_side(part.elem_ptr(0), 0); // a wall that begins one cell on: its first column has no foot
+  std::size_t none = 0;
+  for (const auto & c : on_columns(part, {wall_side}))
+    none += c.foot == DofObject::invalid_id;
+  CHECK(none == 5);
+  build_annulus(curved, {1, 2, 4, 0}, 8, QUAD9);
+  CHECK(refuses([&] { on_columns(curved, {wall_side}); }, "through QUAD4 and HEX8 only"));
+}
+
 } // namespace
 
 int main(int argc, char ** argv)
@@ -655,5 +708,6 @@ int main(int argc, char ** argv)
                     {"directions that cancel", directions_that_cancel},
                     {"a thin plate", a_thin_plate},
                     {"walls together", walls_together},
-                    {"moved", moved}});
+                    {"moved", moved},
+                    {"along the columns", along_columns}});
 }

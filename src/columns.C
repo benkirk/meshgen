@@ -5,9 +5,11 @@
 #include "libmesh/mesh_base.h"
 #include "libmesh/node.h"
 
+#include <algorithm>
 #include <set>
 #include <stdexcept>
 #include <string>
+#include <utility>
 
 namespace meshgen
 {
@@ -129,6 +131,41 @@ Columns build_columns(libMesh::MeshBase & mesh, const std::vector<Point> & wall,
                      columns.node(i, j));
   connect(mesh, columns, type);
   return columns;
+}
+
+std::vector<OnColumn> on_columns(const libMesh::MeshBase & mesh, const std::vector<libMesh::boundary_id_type> & wall)
+{
+  std::vector<OnColumn> on(mesh.max_node_id());
+  std::vector<std::pair<const libMesh::Elem *, unsigned int>> layer, next; // cells, each with its side toward the wall
+  for (const auto & [cell, side, id] : mesh.get_boundary_info().build_side_list())
+    if (std::find(wall.begin(), wall.end(), id) != wall.end())
+      layer.emplace_back(mesh.elem_ptr(cell), side);
+  for (const auto & [e, side] : layer)
+    for (const auto k : e->nodes_on_side(side))
+      on[e->node_id(k)].foot = e->node_id(k);
+  for (unsigned int above = 1; !layer.empty(); ++above, layer.swap(next), next.clear())
+    for (const auto & [e, side] : layer)
+      {
+        if (e->type() != libMesh::QUAD4 && e->type() != libMesh::HEX8)
+          throw std::invalid_argument("cell " + std::to_string(e->id()) + ": columns are followed through QUAD4 and HEX8 only");
+        for (const auto k : e->edge_index_range())
+          {
+            const auto ends = e->nodes_on_edge(k);
+            const bool first = e->is_node_on_side(ends[0], side);
+            if (first == e->is_node_on_side(ends[1], side))
+              continue; // along the layer, or on the one above
+            const auto below = e->node_id(ends[first ? 0 : 1]), here = e->node_id(ends[first ? 1 : 0]);
+            const OnColumn found{on[below].length + (mesh.point(here) - mesh.point(below)).norm(), above, on[below].foot};
+            if (on[here].foot == libMesh::DofObject::invalid_id)
+              on[here] = found;
+            else if (on[here].foot != found.foot || on[here].layer != above)
+              throw std::invalid_argument("node " + std::to_string(here) + ": two columns from the wall meet here");
+          }
+        const auto far = e->opposite_side(side);
+        if (const auto * beyond = e->neighbor_ptr(far))
+          next.emplace_back(beyond, beyond->which_neighbor_am_i(e));
+      }
+  return on;
 }
 
 } // namespace meshgen

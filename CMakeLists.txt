@@ -19,7 +19,7 @@ target_include_directories(meshgen PUBLIC src)
 target_link_libraries(meshgen PUBLIC libmesh)
 target_compile_options(meshgen PUBLIC -Wall -Wextra -Wno-psabi)
 
-foreach(app mesh_check mesh_same mesh_sample)
+foreach(app mesh_check mesh_distance mesh_same mesh_sample)
   add_executable(${app} apps/${app}.C)
   target_link_libraries(${app} PRIVATE meshgen)
 endforeach()

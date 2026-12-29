@@ -1,0 +1,207 @@
+== heg.L0
+side set 1 'wall': 106 sides, WALL
+side set 2 'end_2': 120 sides, not wall
+side set 3 'outer': 106 sides, not wall
+side set 4 'end_1': 120 sides, not wall
+heg.L0.exo: 12947 nodes, 12720 cells; 0 fields kept, 3 added
+furthest from the wall: 0.0566236, at (0.00101906, 0.101624, 0)
+mesh_distance, reading, writing and reading back: 0.518 s
+12947 nodes on a column from the wall, 0 on none; furthest from the wall 0.05662
+a column longer than the distance, for nodes no further from the wall than
+  5.662e-05 (  0.1% of the furthest):     1654 nodes, by at most   0.0000%; by over 1% at   0.0% of them; the most at (0.00173073, -0.045053, 0), column from (0.00173077, -0.045, 0)
+  0.0005662 (  1.0% of the furthest):     3290 nodes, by at most   0.0042%; by over 1% at   0.0% of them; the most at (0.00172671, -0.0455311, 0), column from (0.00173077, -0.045, 0)
+  0.005662 ( 10.0% of the furthest):     5467 nodes, by at most   0.4024%; by over 1% at   0.0% of them; the most at (0.00129238, -0.0505555, 0), column from (0.00173077, -0.045, 0)
+   0.05662 (100.0% of the furthest):    12840 nodes, by at most   9.7807%; by over 1% at  30.3% of them; the most at (-0.00809291, -0.0938618, 0), column from (0.0121154, -0.045, 0)
+a column shorter than the distance: by at most 1.7e-21
+first cells' heights, by the distance  2.909e-07 at (-0.045, 1.72286e-17, 0) to 3.944e-06 at (0.0225, -0.045, 0)
+  along the column                     0.0000% more at most, at (0.00173077, -0.045, 0)
+cells along the wall                   0.001731 at (0.0216346, -0.045, 0) to 0.001767 at (-0.0271548, 0.0358725, 0)
+the wall ends at (0.0225, -0.045, 0): the direction there and at the next node are 0 degrees apart
+the wall ends at (0.0225, 0.045, 0): the direction there and at the next node are 0 degrees apart
+== heg.L1
+side set 1 'wall': 212 sides, WALL
+side set 2 'end_2': 240 sides, not wall
+side set 3 'outer': 212 sides, not wall
+side set 4 'end_1': 240 sides, not wall
+heg.L1.exo: 51333 nodes, 50880 cells; 0 fields kept, 3 added
+furthest from the wall: 0.0566236, at (0.00101906, 0.101624, 0)
+mesh_distance, reading, writing and reading back: 0.768 s
+51333 nodes on a column from the wall, 0 on none; furthest from the wall 0.05662
+a column longer than the distance, for nodes no further from the wall than
+  5.662e-05 (  0.1% of the furthest):     6666 nodes, by at most   0.0000%; by over 1% at   0.0% of them; the most at (0.000865342, -0.0450524, 0), column from (0.000865385, -0.045, 0)
+  0.0005662 (  1.0% of the furthest):    13199 nodes, by at most   0.0066%; by over 1% at   0.0% of them; the most at (0.000859835, -0.0455647, 0), column from (0.000865385, -0.045, 0)
+  0.005662 ( 10.0% of the furthest):    21910 nodes, by at most   0.4511%; by over 1% at   0.0% of them; the most at (0.000405604, -0.0504753, 0), column from (0.000865385, -0.045, 0)
+   0.05662 (100.0% of the furthest):    51120 nodes, by at most   9.7880%; by over 1% at  30.2% of them; the most at (-0.00733581, -0.094531, 0), column from (0.0129808, -0.045, 0)
+a column shorter than the distance: by at most 3.4e-21
+first cells' heights, by the distance  1.404e-07 at (-0.045, 1.72286e-17, 0) to 1.903e-06 at (0.0225, -0.045, 0)
+  along the column                     0.0000% more at most, at (0.000865385, -0.045, 0)
+cells along the wall                   0.0008654 at (0.00129808, 0.045, 0) to 0.0008836 at (-0.0398909, 0.0208212, 0)
+the wall ends at (0.0225, -0.045, 0): the direction there and at the next node are 0 degrees apart
+the wall ends at (0.0225, 0.045, 0): the direction there and at the next node are 0 degrees apart
+== heg.L2
+side set 1 'wall': 424 sides, WALL
+side set 2 'end_2': 480 sides, not wall
+side set 3 'outer': 424 sides, not wall
+side set 4 'end_1': 480 sides, not wall
+heg.L2.exo: 204425 nodes, 203520 cells; 0 fields kept, 3 added
+furthest from the wall: 0.0566236, at (0.00101906, 0.101624, 0)
+mesh_distance, reading, writing and reading back: 1.666 s
+204425 nodes on a column from the wall, 0 on none; furthest from the wall 0.05662
+a column longer than the distance, for nodes no further from the wall than
+  5.662e-05 (  0.1% of the furthest):    26803 nodes, by at most   0.0001%; by over 1% at   0.0% of them; the most at (0.000432645, -0.0450547, 0), column from (0.000432692, -0.045, 0)
+  0.0005662 (  1.0% of the furthest):    52968 nodes, by at most   0.0078%; by over 1% at   0.0% of them; the most at (0.000426673, -0.0455606, 0), column from (0.000432692, -0.045, 0)
+  0.005662 ( 10.0% of the furthest):    87652 nodes, by at most   0.4970%; by over 1% at   0.0% of them; the most at (-6.30477e-05, -0.0505824, 0), column from (0.000432692, -0.045, 0)
+   0.05662 (100.0% of the furthest):   204000 nodes, by at most   9.7882%; by over 1% at  30.1% of them; the most at (-0.00771454, -0.0941968, 0), column from (0.0125481, -0.045, 0)
+a column shorter than the distance: by at most 6.8e-21
+first cells' heights, by the distance  6.896e-08 at (-0.045, 1.72286e-17, 0) to 9.35e-07 at (0.0220673, -0.045, 0)
+  along the column                     0.0000% more at most, at (0.000432692, -0.045, 0)
+cells along the wall                   0.0004327 at (0.000216346, 0.045, 0) to 0.0004418 at (-0.0442593, -0.00812809, 0)
+the wall ends at (0.0225, -0.045, 0): the direction there and at the next node are 0 degrees apart
+the wall ends at (0.0225, 0.045, 0): the direction there and at the next node are 0 degrees apart
+== flare.L0
+side set 1 'wall': 388 sides, WALL
+side set 2 'outer': 388 sides, not wall
+side set 3 'end_1': 110 sides, not wall
+side set 4 'end_2': 110 sides, not wall
+flare.L0.exo: 43179 nodes, 42680 cells; 0 fields kept, 3 added
+furthest from the wall: 0.0295917, at (0.0936443, 0.0620917, 0)
+mesh_distance, reading, writing and reading back: 0.698 s
+43179 nodes on a column from the wall, 0 on none; furthest from the wall 0.02959
+a column longer than the distance, for nodes no further from the wall than
+  2.959e-05 (  0.1% of the furthest):     2967 nodes, by at most   3.5276%; by over 1% at   0.2% of them; the most at (0.101699, 0.0325039, 0), column from (0.1017, 0.0325, 0)
+  0.0002959 (  1.0% of the furthest):     9713 nodes, by at most   4.8482%; by over 1% at   3.8% of them; the most at (-1.83233e-05, 0.0320244, 0), column from (0.000124739, 0.0322941, 0)
+  0.002959 ( 10.0% of the furthest):    24618 nodes, by at most   8.1228%; by over 1% at  17.4% of them; the most at (-0.000286276, 0.034286, 0), column from (0.00046177, 0.0325, 0)
+   0.02959 (100.0% of the furthest):    42790 nodes, by at most   8.1228%; by over 1% at  18.4% of them; the most at (-0.000286276, 0.034286, 0), column from (0.00046177, 0.0325, 0)
+a column shorter than the distance: by at most 4.2e-22
+first cells' heights, by the distance  2e-06 at (8.25332e-05, 0.0323015, 0) to 4e-06 at (0.10091, 0.0325, 0)
+  along the column                     3.5276% more at most, at (0.1017, 0.0325, 0)
+cells along the wall                   1.234e-05 at (2.80747e-05, 0.0324692, 0) to 0.001198 at (0.219471, 0.100495, 0)
+the wall ends at (0.0508, 0.0233587, 0): the direction there and at the next node are 1.05e-13 degrees apart
+the wall ends at (0.21999, 0.100795, 0): the direction there and at the next node are 1.917e-13 degrees apart
+room outside the front's points        0.001739 at (0.002, 0.0339, 0) to 0.01133 at (0.2, 0.1066, 0)
+== flare.L1
+side set 1 'wall': 776 sides, WALL
+side set 2 'outer': 776 sides, not wall
+side set 3 'end_1': 220 sides, not wall
+side set 4 'end_2': 220 sides, not wall
+flare.L1.exo: 171717 nodes, 170720 cells; 0 fields kept, 3 added
+furthest from the wall: 0.0296002, at (0.0938367, 0.0621395, 0)
+mesh_distance, reading, writing and reading back: 1.389 s
+171717 nodes on a column from the wall, 0 on none; furthest from the wall 0.0296
+a column longer than the distance, for nodes no further from the wall than
+  2.96e-05 (  0.1% of the furthest):    12531 nodes, by at most   3.5276%; by over 1% at   0.1% of them; the most at (0.101699, 0.0325039, 0), column from (0.1017, 0.0325, 0)
+  0.000296 (  1.0% of the furthest):    39053 nodes, by at most   4.8857%; by over 1% at   3.8% of them; the most at (-3.13671e-05, 0.0320297, 0), column from (0.000116841, 0.0322955, 0)
+   0.00296 ( 10.0% of the furthest):    98665 nodes, by at most   8.1371%; by over 1% at  17.4% of them; the most at (-0.000255905, 0.0343157, 0), column from (0.000485752, 0.0325, 0)
+    0.0296 (100.0% of the furthest):   170940 nodes, by at most   8.1371%; by over 1% at  18.4% of them; the most at (-0.000255905, 0.0343157, 0), column from (0.000485752, 0.0325, 0)
+a column shorter than the distance: by at most 2.1e-22
+first cells' heights, by the distance  9.704e-07 at (0.000106122, 0.0325, 0) to 1.941e-06 at (0.10091, 0.0325, 0)
+  along the column                     3.5276% more at most, at (0.1017, 0.0325, 0)
+cells along the wall                   6.174e-06 at (2.66505e-05, 0.0323321, 0) to 0.0005989 at (0.219731, 0.100645, 0)
+the wall ends at (0.0508, 0.0233587, 0): the direction there and at the next node are 7.087e-14 degrees apart
+the wall ends at (0.21999, 0.100795, 0): the direction there and at the next node are 5.361e-14 degrees apart
+room outside the front's points        0.001739 at (0.002, 0.0339, 0) to 0.01133 at (0.2, 0.1066, 0)
+== flare.L2
+side set 1 'wall': 1552 sides, WALL
+side set 2 'outer': 1552 sides, not wall
+side set 3 'end_1': 440 sides, not wall
+side set 4 'end_2': 440 sides, not wall
+flare.L2.exo: 684873 nodes, 682880 cells; 0 fields kept, 3 added
+furthest from the wall: 0.0296166, at (0.0937444, 0.0621166, 0)
+mesh_distance, reading, writing and reading back: 4.643 s
+684873 nodes on a column from the wall, 0 on none; furthest from the wall 0.02962
+a column longer than the distance, for nodes no further from the wall than
+  2.962e-05 (  0.1% of the furthest):    51361 nodes, by at most   3.5276%; by over 1% at   0.0% of them; the most at (0.1017, 0.0325009, 0), column from (0.1017, 0.0325, 0)
+  0.0002962 (  1.0% of the furthest):   156644 nodes, by at most   4.8966%; by over 1% at   3.8% of them; the most at (-4.01678e-05, 0.0320296, 0), column from (0.000113031, 0.0322962, 0)
+  0.002962 ( 10.0% of the furthest):   395095 nodes, by at most   8.1372%; by over 1% at  17.3% of them; the most at (-0.000255905, 0.0343157, 0), column from (0.000485752, 0.0325, 0)
+   0.02962 (100.0% of the furthest):   683320 nodes, by at most   8.1372%; by over 1% at  18.4% of them; the most at (-0.000255905, 0.0343157, 0), column from (0.000485752, 0.0325, 0)
+a column shorter than the distance: by at most 1.1e-22
+first cells' heights, by the distance  4.78e-07 at (0.208061, 0.0939074, 0) to 9.56e-07 at (0.10091, 0.0325, 0)
+  along the column                     3.5276% more at most, at (0.1017, 0.0325, 0)
+cells along the wall                   3.087e-06 at (2.76816e-05, 0.032331, 0) to 0.0002995 at (0.21986, 0.10072, 0)
+the wall ends at (0.0508, 0.0233587, 0): the direction there and at the next node are 7.384e-14 degrees apart
+the wall ends at (0.21999, 0.100795, 0): the direction there and at the next node are 1.131e-12 degrees apart
+room outside the front's points        0.001739 at (0.002, 0.0339, 0) to 0.01133 at (0.2, 0.1066, 0)
+== cone.L0
+side set 1 'wall': 363 sides, WALL
+side set 2 'outer': 625 sides, not wall
+side set 3 'end_2': 110 sides, not wall
+side set 4 'axis': 152 sides, not wall
+cone.L0.exo: 57276 nodes, 56650 cells; 0 fields kept, 3 added
+furthest from the wall: 0.0355765, at (0.151219, 0.166416, 0)
+mesh_distance, reading, writing and reading back: 0.801 s
+40404 nodes on a column from the wall, 16872 on none; furthest from the wall 0.03558
+a column longer than the distance, for nodes no further from the wall than
+  3.558e-05 (  0.1% of the furthest):     2417 nodes, by at most   3.5271%; by over 1% at   0.6% of them; the most at (0.0920768, 0.0429438, 0), column from (0.09208, 0.04294, 0)
+  0.0003558 (  1.0% of the furthest):     8829 nodes, by at most   3.9541%; by over 1% at  18.1% of them; the most at (0.153562, 0.131035, 0), column from (0.153672, 0.130899, 0)
+  0.003558 ( 10.0% of the furthest):    22837 nodes, by at most   3.9541%; by over 1% at  27.8% of them; the most at (0.153562, 0.131035, 0), column from (0.153672, 0.130899, 0)
+   0.03558 (100.0% of the furthest):    40040 nodes, by at most  24.1126%; by over 1% at  31.1% of them; the most at (0.151219, 0.166416, 0), column from (0.17369, 0.130925, 0)
+a column shorter than the distance: by at most 1.4e-20
+first cells' heights, by the distance  2e-06 at (0.142772, 0.115333, 0) to 5e-06 at (0.0715896, 0.0333846, 0)
+  along the column                     3.5271% more at most, at (0.09208, 0.04294, 0)
+cells along the wall                   4.722e-06 at (2.13966e-06, 9.97793e-07, 0) to 0.001177 at (0.132425, 0.100557, 0)
+the wall ends at (0, 0, 0): the direction there and at the next node are 8.565e-15 degrees apart
+the wall ends at (0.17369, 0.130925, 0): the direction there and at the next node are 0 degrees apart
+room outside the front's points        0.002236 at (0.02, 0.0127, 0) to 0.01959 at (0.17, 0.172, 0)
+== cone.L1
+side set 1 'wall': 726 sides, WALL
+side set 2 'outer': 1250 sides, not wall
+side set 3 'end_2': 220 sides, not wall
+side set 4 'axis': 304 sides, not wall
+cone.L1.exo: 227851 nodes, 226600 cells; 0 fields kept, 3 added
+furthest from the wall: 0.0355765, at (0.151219, 0.166416, 0)
+mesh_distance, reading, writing and reading back: 1.834 s
+160667 nodes on a column from the wall, 67184 on none; furthest from the wall 0.03558
+a column longer than the distance, for nodes no further from the wall than
+  3.558e-05 (  0.1% of the furthest):    10107 nodes, by at most   3.5271%; by over 1% at   0.5% of them; the most at (0.0920768, 0.0429438, 0), column from (0.09208, 0.04294, 0)
+  0.0003558 (  1.0% of the furthest):    35701 nodes, by at most   4.1853%; by over 1% at  18.0% of them; the most at (0.153627, 0.13098, 0), column from (0.153681, 0.130912, 0)
+  0.003558 ( 10.0% of the furthest):    91500 nodes, by at most   4.1853%; by over 1% at  27.6% of them; the most at (0.153627, 0.13098, 0), column from (0.153681, 0.130912, 0)
+   0.03558 (100.0% of the furthest):   159940 nodes, by at most  24.1137%; by over 1% at  30.9% of them; the most at (0.151219, 0.166416, 0), column from (0.17369, 0.130925, 0)
+a column shorter than the distance: by at most 1.4e-20
+first cells' heights, by the distance  9.706e-07 at (0.140481, 0.112062, 0) to 2.429e-06 at (4.41356e-05, 2.05819e-05, 0)
+  along the column                     3.5271% more at most, at (0.09208, 0.04294, 0)
+cells along the wall                   2.353e-06 at (1.06632e-06, 4.97262e-07, 0) to 0.0005884 at (0.132594, 0.100798, 0)
+the wall ends at (0, 0, 0): the direction there and at the next node are 1.539e-14 degrees apart
+the wall ends at (0.17369, 0.130925, 0): the direction there and at the next node are 0 degrees apart
+room outside the front's points        0.002236 at (0.02, 0.0127, 0) to 0.01959 at (0.17, 0.172, 0)
+== cone.L2
+side set 1 'wall': 1452 sides, WALL
+side set 2 'outer': 2500 sides, not wall
+side set 3 'end_2': 440 sides, not wall
+side set 4 'axis': 608 sides, not wall
+cone.L2.exo: 908901 nodes, 906400 cells; 0 fields kept, 3 added
+furthest from the wall: 0.0355765, at (0.151219, 0.166416, 0)
+mesh_distance, reading, writing and reading back: 6.057 s
+640773 nodes on a column from the wall, 268128 on none; furthest from the wall 0.03558
+a column longer than the distance, for nodes no further from the wall than
+  3.558e-05 (  0.1% of the furthest):    41271 nodes, by at most   4.1850%; by over 1% at   0.5% of them; the most at (0.153663, 0.130946, 0), column from (0.153686, 0.130919, 0)
+  0.0003558 (  1.0% of the furthest):   143389 nodes, by at most   4.2585%; by over 1% at  17.8% of them; the most at (0.15366, 0.130951, 0), column from (0.153686, 0.130919, 0)
+  0.003558 ( 10.0% of the furthest):   366260 nodes, by at most   4.2585%; by over 1% at  27.5% of them; the most at (0.15366, 0.130951, 0), column from (0.153686, 0.130919, 0)
+   0.03558 (100.0% of the furthest):   639320 nodes, by at most  24.1140%; by over 1% at  30.8% of them; the most at (0.151219, 0.166416, 0), column from (0.17369, 0.130925, 0)
+a column shorter than the distance: by at most 6.8e-21
+first cells' heights, by the distance  4.782e-07 at (0.138484, 0.109209, 0) to 1.197e-06 at (2.29078e-05, 1.06827e-05, 0)
+  along the column                     3.5271% more at most, at (0.09208, 0.04294, 0)
+cells along the wall                   1.175e-06 at (5.32231e-07, 2.48197e-07, 0) to 0.0002942 at (0.132678, 0.100918, 0)
+the wall ends at (0, 0, 0): the direction there and at the next node are 3.098e-15 degrees apart
+the wall ends at (0.17369, 0.130925, 0): the direction there and at the next node are 0 degrees apart
+room outside the front's points        0.002236 at (0.02, 0.0127, 0) to 0.01959 at (0.17, 0.172, 0)
+== shell
+side set 1 'wall': 256 sides, WALL
+side set 2 'outer': 256 sides, not wall
+side set 3 'end_1': 1024 sides, not wall
+side set 4 'end_2': 1024 sides, not wall
+side set 5 'end_3': 1024 sides, not wall
+side set 6 'end_4': 1024 sides, not wall
+shell.exo: 18785 nodes, 16384 cells; 0 fields kept, 4 added
+furthest from the wall: 1, at (1.61244, -0.489129, -1.0774)
+mesh_distance, reading, writing and reading back: 0.674 s
+18785 nodes on a column from the wall, 0 on none; furthest from the wall 1
+a column longer than the distance, for nodes no further from the wall than
+     0.001 (  0.1% of the furthest):     2023 nodes, by at most   0.0000%; by over 1% at   0.0% of them
+      0.01 (  1.0% of the furthest):     6647 nodes, by at most   0.0000%; by over 1% at   0.0% of them
+       0.1 ( 10.0% of the furthest):    12427 nodes, by at most   0.0000%; by over 1% at   0.0% of them
+         1 (100.0% of the furthest):    18496 nodes, by at most   0.0000%; by over 1% at   0.0% of them
+a column shorter than the distance: by at most 2.2e-16
+first cells' heights, by the distance  0.0001 at (0.57735, -0.57735, -0.57735) to 0.0001 at (0.652741, -0.535691, -0.535691)
+  along the column                     0.0000% more at most, at (0.736193, -0.304941, -0.604178)
+cells along the wall                   0.06952 at (0.706252, -0.706252, -0.0347378) to 0.09814 at (0.856695, 0, -0.513483)
+the wall ends at 64 nodes: the direction there and at the next node inside, where it has one, are at most 2.921 degrees apart, at (0.611588, -0.611588, -0.501917)

@@ -156,6 +156,29 @@ void nodal_fields(const Parallel::Communicator & comm)
       }
 }
 
+// A mesh that came from a file, and has not been prepared, is written again as it is: with fields and without, a node of no cell and all.
+void written_again(const Parallel::Communicator & comm)
+{
+  for (const auto type : cell_types)
+    for (const bool with : {false, true})
+      {
+        ReplicatedMesh a(comm), b(comm), c(comm);
+        a.allow_renumbering(false);
+        build(a, type, {1, 2, 9, 1e-5}, 7);
+        a.add_point(Point(5, 5, type == HEX8 ? 5 : 0), a.max_node_id());
+        meshgen::write_mesh(a, "once.e");
+        meshgen::read_mesh(b, "once.e");
+        CHECK(b.spatial_dimension() == (type == HEX8 ? 3 : 2));
+        std::vector<meshgen::NodalField> fields, back;
+        if (with)
+          fields.push_back({"x", std::vector<Real>(b.max_node_id(), 0.1)});
+        meshgen::write_mesh(b, "twice.e", fields);
+        meshgen::read_mesh(c, "twice.e", &back);
+        check_same(a, c);
+        CHECK(back.size() == fields.size() && (!with || back[0].values == fields[0].values));
+      }
+}
+
 // Of a file with several time steps, the last; of one with no fields, none.
 void which_fields(const Parallel::Communicator & comm)
 {
@@ -390,6 +413,7 @@ int main(int argc, char ** argv)
                    {{"what is written is read back exactly", round_trip},
                     {"a mesh with faults is read back with them", faults_survive},
                     {"nodal fields come back exactly", nodal_fields},
+                    {"a mesh from a file is written again", written_again},
                     {"the last time step, or no fields", which_fields},
                     {"a change of one thing is found", compared},
                     {"what is not taken is refused by name", refusals},
