@@ -128,6 +128,12 @@ private:
 /// in some line, so that one circle touches both.
 Outline close_body(const Outline & wall, libMesh::Real extension);
 
+/// A wall made into a body that is its own mirror image about the plane x = where the wall starts, so that a field about it has that
+/// plane for one of its lines. The wall runs away from the plane, is carried straight on by `extension` at its last end, turns back
+/// round an arc and passes below its own start by `extension` too. Places on the wall keep their arc lengths. A surface around such a
+/// body is made the same way, with a longer extension; it may leave the plane aslant.
+Outline mirror_body(const Outline & wall, libMesh::Real extension);
+
 /// The curve at a distance outside an outline: round at its convex corners, cut where its pieces cross at the others. Throws if
 /// any of it would be nearer to the outline than that.
 Outline offset(const Outline & outline, libMesh::Real distance);

@@ -444,12 +444,58 @@ void sliding(const Parallel::Communicator &)
   CHECK(refuses([&] { slide(all, psi, top, {20, 0, 1.5, 4}); }, "start above 0"));
 }
 
+/// A wall made a body with its mirror image about the plane it starts on: a wedge behind a stretch of axis, and one with a curve in it
+void mirror_bodies(const Parallel::Communicator &)
+{
+  const Complex start = -0.3 + 0.2 * I, tip = 0.2 * I, top = tip + std::polar(1., 25 * pi / 180);
+  std::vector<Complex> p;
+  for (int k = 0; k <= 40; ++k)
+    p.push_back(start + 2. * k / 40. + I * 0.3 * std::pow(k / 40., 2));
+  for (const auto & wall : {Outline({line(start, tip), line(tip, top), line(top, top + 1.)}), Outline({meshgen::curve(p)})})
+    {
+      const auto body = meshgen::mirror_body(wall, 1.5);
+      const double all = body.length();
+      CHECK(body.kind() == Outline::Kind::closed);
+      double off = 0, way = 0, bent = 0, kept = 0, turned = 0, low = 1;
+      for (int k = 0; k < 4000; ++k)
+        {
+          const double s = all * (k + 0.5) / 4000;
+          const Complex z = body.at(s), m = body.at(all - s);
+          off = std::max(off, std::abs(m - Complex(2 * start.real() - z.real(), z.imag())));
+          way = std::max(way, std::abs(body.along(all - s) - std::conj(body.along(s))));
+          bent = std::max({bent, std::abs(body.curvature(all - s) - body.curvature(s)), std::abs(body.bend(all - s) + body.bend(s))});
+          CHECK(std::abs(body.at(body.nearest(z)) - z) < 1e-9);
+          const double h = 1e-6 * all;
+          if (s + h < all)
+            turned = std::max(turned, std::abs((body.at(s + h) - body.at(s - h)) / (2 * h) - body.along(s)));
+          if (s < wall.length())
+            kept = std::max(kept, std::abs(z - wall.at(s)));
+          low = std::min(low, z.imag());
+        }
+      CHECK(off < 1e-12 && way < 1e-12 && bent < 1e-9 && kept < 1e-13 && turned < 1e-3);
+      CHECK(std::abs(low - (start.imag() - 1.5)) < 1e-3); // it passes below its start by the extension
+      const auto around = meshgen::offset(body, 0.4);
+      double near = 1, far = 0;
+      for (int k = 0; k < 2000; ++k)
+        {
+          const Complex z = around.at(around.length() * k / 2000);
+          const double d = std::abs(z - body.at(body.nearest(z)));
+          near = std::min(near, d), far = std::max(far, d);
+        }
+      CHECK(std::abs(near - 0.4) < 1e-9 && far < 0.4 * 1.2); // farther only over the compression corners
+    }
+  CHECK(refuses([&] { meshgen::mirror_body(Outline({arc(0, -1, -2 * pi)}), 1); }, "no start"));
+  CHECK(refuses([&] { meshgen::mirror_body(Outline({line(I, 1. + I)}), 0); }, "above 0"));
+  CHECK(refuses([&] { meshgen::mirror_body(Outline({line(I, -1. + I)}), 1); }, "run away"));
+}
+
 } // namespace
 
 int main(int argc, char ** argv)
 {
   return run_tests(argc, argv, {{"outlines", outlines},
                                 {"curves through points", curves},
+                                {"a body and its mirror image", mirror_bodies},
                                 {"the curve at a distance", offsets},
                                 {"the tracer on exact fields", tracer},
                                 {"leaving a wall", leaving_a_wall},

@@ -912,6 +912,123 @@ void side_numbers(const Parallel::Communicator & comm)
   CHECK(refuses([&] { g.fill(other, QUAD4, {1, 2, 2, 4}); }, "four numbers"));
 }
 
+/// A pointed double cone behind a stretch of the axis, its first column at constant x. The same mesh is made another way: the body's
+/// right half by itself, turned on its side, with that plane as the line of symmetry
+void inflow_plane(const Parallel::Communicator & comm)
+{
+  const double ahead = 0.3, extension = 1.5;
+  const Complex start = -ahead, a = std::polar(1., 25 * deg), b = a + std::polar(1., 55 * deg), end = b + 0.5;
+  const Outline wall({line(start, 0), line(0, a), line(a, b), line(b, end)});
+  auto r = request(wall, wall_nodes(wall, 0.04, 0.01, 1.1, 4, 0, {{ahead, 2e-3, 0}}), 1e-3, 48, 3);
+  r.inflow = true, r.extension = extension, r.outer.distance = 0.3, r.growth = 1.2, r.field.across = 384;
+  const auto family = generate(comm, r);
+  sound(comm, family, r);
+
+  const auto turned = [&](Complex z) { return I * (z - start); };
+  const Complex far = end + extension;
+  const double radius = (far.imag() + extension) / 2;
+  const Complex centre = far - I * radius, low = centre - I * radius;
+  const Outline half({line(turned(start), turned(0)), line(turned(0), turned(a)), line(turned(a), turned(b)), line(turned(b), turned(far)),
+                      arc(turned(centre), turned(far), -pi), line(turned(low), turned({start.real(), low.imag()}))});
+  CHECK(half.kind() == Outline::Kind::half);
+  auto nodes = r.nodes;
+  const std::size_t n = nodes.size();
+  const double rest = half.length() - wall.length();
+  const int more = 4 * int(std::ceil(rest / 0.2));
+  for (int k = 1; k <= more; ++k)
+    nodes.push_back(k == more ? half.length() : wall.length() + rest * k / more);
+  auto q = request(half, nodes, 1e-3, 48, 3);
+  q.outer.distance = 0.3, q.growth = 1.2, q.field.across = 192;
+  const auto & g = family.levels.back();
+  double off = 0, coarser = 0;
+  for (const unsigned int by : {2u, 1u}) // the field's own mesh, for both
+    {
+      auto r2 = r, q2 = q;
+      r2.field.across /= by, r2.field.up /= by, q2.field.across /= by, q2.field.up /= by;
+      r2.field.growth = q2.field.growth = by == 1 ? 1.1 : 1.21;
+      coarser = off;
+      const auto one = generate(comm, r2).levels.back(), other = generate(comm, q2).levels.back();
+      off = 0;
+      std::size_t where = 0;
+      for (std::size_t i = 0; i < n; ++i)
+        for (unsigned int j = 0; j < g.up; ++j)
+          if (const double d = std::abs(turned(one.at(i, j)) - other.at(i, j)); d > off)
+            off = d, where = i;
+      std::printf("  against the half turned on its side, the field's mesh %u times as coarse: %.1e, at arc length %.2f\n", by, off, r.nodes[where]);
+    }
+  double lean = 0; // of the first column as it was traced, before it is put on the plane
+  for (const Complex z : family.lines.front().points)
+    lean = std::max(lean, std::abs(z.real() - start.real()));
+  // about the tip the smallest sine of an angle between a layer and a column: 77.5 degrees next to the wall
+  const auto & coarse = family.levels.front();
+  unsigned int tip = 0;
+  while (std::abs(coarse.at(tip, 0)) > 1e-12)
+    ++tip;
+  double least = 1;
+  for (int i = int(tip) - 1; i <= int(tip) + 1; ++i)
+    for (unsigned int j = 0; j < 10; ++j)
+      for (const int side : {-1, 1})
+        {
+          const Complex along = coarse.at(i + side, j) - coarse.at(i, j), rise = coarse.at(i, j + 1) - coarse.at(i, j);
+          least = std::min(least, std::abs(cross(along, rise)) / std::abs(along) / std::abs(rise));
+        }
+  std::printf("  the first column off its plane as traced: %.1e; least sine of an angle at the tip %.4f\n", lean, least);
+  CHECK(off < 1e-4 && off < coarser / 4 && lean < 1e-9 && least > std::sin(70 * deg));
+  for (unsigned int j = 0; j < g.up; ++j)
+    CHECK(g.at(0, j).real() == start.real() && (j == 0 || g.at(0, j).imag() > g.at(0, j - 1).imag()));
+
+  // the axis has a side set of its own, and the inflow plane may share the outer boundary's
+  for (const auto type : {QUAD4, QUAD9})
+    for (const bool shared : {false, true})
+      {
+        ReplicatedMesh mesh(comm);
+        meshgen::SideNumbers numbers{1, 3, boundary_id_type(shared ? 3 : 4), 2};
+        numbers.axis = 5, numbers.ahead = tip;
+        if (type == QUAD9 && (tip % 2 || (coarse.across - 1) % 2))
+          {
+            CHECK(refuses([&] { coarse.fill(mesh, type, numbers); }, "whole cells"));
+            continue;
+          }
+        coarse.fill(mesh, type, numbers);
+        CHECK(meshgen::look_over(mesh).faults.empty());
+        const auto & sets = mesh.get_boundary_info();
+        for (const auto & [cell, side, id] : sets.build_side_list())
+          for (const auto k : mesh.elem_ptr(cell)->nodes_on_side(side))
+            {
+              const Point z = mesh.elem_ptr(cell)->point(k);
+              if (id == 5)
+                CHECK(z(1) == 0 && z(0) <= 0);
+              else if (id == 1)
+                CHECK(z(0) >= 0 && std::abs(wall.at(wall.nearest({z(0), z(1)})) - Complex(z(0), z(1))) < 1e-2);
+              else if (id == 4)
+                CHECK(z(0) == start.real());
+            }
+        CHECK(sets.get_sideset_name(5) == "axis" && sets.get_sideset_name(3) == "outer");
+      }
+  ReplicatedMesh none(comm);
+  meshgen::SideNumbers same{1, 3, 4, 2};
+  same.axis = 1, same.ahead = tip;
+  CHECK(refuses([&] { coarse.fill(none, QUAD4, same); }, "one more"));
+  same.axis = 5, same.ahead = coarse.across - 1;
+  ReplicatedMesh another(comm);
+  CHECK(refuses([&] { coarse.fill(another, QUAD4, same); }, "not all of the wall"));
+  // a stretch so short that the tip's normal crosses the plane below the outer boundary
+  const Outline brief({line(-0.05, 0), line(0, a), line(a, b), line(b, end)});
+  auto s = request(brief, wall_nodes(brief, 0.04, 0.01, 1.1, 4, 0, {{0.05, 2e-3, 0}}), 1e-3, 48, 3);
+  s.inflow = true, s.extension = extension, s.growth = 1.2, s.field.across = 384;
+  std::vector<Complex> p; // it leaves the plane aslant, so that with its image it points at the body there
+  for (int k = 0; k <= 200; ++k)
+    {
+      const double x = 1.95 * k / 200, low = std::tan(31 * deg), high = std::tan(62 * deg);
+      p.push_back({x - 0.05, 0.2 + low * x + (high - low) * 0.08 * std::log1p(std::exp((x - 0.95) / 0.08))});
+    }
+  s.outer.curve = meshgen::mirror_body(Outline({curve(p)}), 2.2);
+  sound(comm, generate(comm, s), s);
+  auto wrong = q;
+  wrong.inflow = true;
+  CHECK(refuses([&] { generate(comm, wrong); }, "inflow plane"));
+}
+
 /// The cylinder's existing levels: their wall nodes, layer counts, outer boundary and first cells at five places, on field lines.
 void cylinder(const Parallel::Communicator & comm)
 {
@@ -1062,6 +1179,7 @@ int main(int argc, char ** argv)
                                 {"easing", easing},
                                 {"rounding", rounding},
                                 {"side numbers", side_numbers},
+                                {"an inflow plane", inflow_plane},
                                 {"the cylinder", cylinder},
                                 {"refusals", refusals}});
 }

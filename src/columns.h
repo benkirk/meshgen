@@ -28,14 +28,18 @@ enum LayeredSide
   wall_side = 1,  ///< the body
   outer_side = 2, ///< the surface around it
   first_end = 3,  ///< then 4, and in 3D 5 and 6: the ends of a piece
+  axis_side = 7,  ///< a stretch of the line of symmetry ahead of the body, on layer 0
 };
 
-/// Other numbers for the four side sets of a layered mesh in the plane, where a solver's case has its own. All must differ.
+/// Other numbers for the side sets of a layered mesh in the plane, where a solver's case has its own. All must differ, but that an
+/// inflow plane, the first column of a mesh with an axis ahead of the body, may have the outer side's.
 struct SideNumbers
 {
   libMesh::boundary_id_type wall = wall_side, outer = outer_side;
   libMesh::boundary_id_type first = first_end; ///< the first column's side
   libMesh::boundary_id_type last = first_end + 1;
+  libMesh::boundary_id_type axis = axis_side;
+  unsigned int ahead = 0; ///< so many of the first nodes' spacings on layer 0 are the axis, and not the wall
 };
 
 /// How the nodes of a layered mesh in the plane are numbered. A QUAD9's middle nodes count as columns and layers too.

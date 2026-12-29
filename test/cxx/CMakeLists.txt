@@ -10,7 +10,7 @@ foreach(name mesh_file faults field panels spacing lines competitors)
 endforeach()
 # The generator's tests one group at a time, so that they run side by side
 foreach(group "concentric circles" "smooth shapes" "a fine nose" "a fillet" "wall sizes" "facing the stream" "a shock over a corner" "the axis rule" "the exit column" "corners" "the corner's own line"
-              "a pointed tip" "a mirrored outline" "sliding" "targets" "easing" "rounding" "side numbers" "the cylinder" "refusals")
+              "a pointed tip" "a mirrored outline" "sliding" "targets" "easing" "rounding" "side numbers" "an inflow plane" "the cylinder" "refusals")
   add_test(NAME "generator: ${group}" COMMAND test_generator "${group}")
 endforeach()
 

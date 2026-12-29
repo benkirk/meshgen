@@ -66,6 +66,9 @@ struct Request
 {
   Outline wall;                     ///< closed or half; or open, and then an `extension` closes it
   libMesh::Real extension = 0;      ///< its length; its columns are not made
+  /// The first column is an inflow plane, at constant x: the body is made with its mirror image about it (`mirror_body`), and so
+  /// must be an outer curve that is given. For a wall that begins with a stretch of the axis ahead of a pointed tip.
+  bool inflow = false;
   std::vector<libMesh::Real> nodes{}; ///< the finest mesh's nodes: arc lengths on the wall, from 0 to its length
   Outer outer{};
   FieldSize field{};

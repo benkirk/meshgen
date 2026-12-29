@@ -59,13 +59,19 @@ void name_sides(libMesh::MeshBase & mesh, unsigned int ends)
 
 void connect(libMesh::MeshBase & mesh, const Columns & columns, libMesh::ElemType type, const SideNumbers & numbers)
 {
-  if (std::set<libMesh::boundary_id_type>{numbers.wall, numbers.outer, numbers.first, numbers.last}.size() != 4)
-    throw std::invalid_argument("a mesh's four side sets need four numbers");
+  std::set<libMesh::boundary_id_type> all{numbers.wall, numbers.outer, numbers.first, numbers.last};
+  std::size_t wanted = 4;
+  if (numbers.ahead > 0)
+    all.insert(numbers.axis), wanted = numbers.first == numbers.outer ? 4 : 5;
+  if (all.size() != wanted)
+    throw std::invalid_argument("a mesh's four side sets need four numbers, and an axis ahead of the body one more");
   if (type != libMesh::QUAD4 && type != libMesh::QUAD9)
     throw std::invalid_argument("a layered mesh in the plane is of QUAD4 or QUAD9");
   const unsigned int p = type == libMesh::QUAD9 ? 2 : 1, steps = columns.closed ? columns.across : columns.across - 1;
   if (columns.across < (columns.closed ? 3 * p : p + 1) || columns.up < p + 1 || steps % p || (columns.up - 1) % p)
     throw std::invalid_argument("columns and layers do not make whole cells");
+  if (numbers.ahead % p || numbers.ahead >= steps || (numbers.ahead > 0 && columns.closed))
+    throw std::invalid_argument("the axis ahead of the body is of whole cells, and not all of the wall");
   const unsigned int ni = steps / p, nj = (columns.up - 1) / p;
   auto & sets = mesh.get_boundary_info();
   for (unsigned int j = 0; j < nj; ++j)
@@ -87,7 +93,7 @@ void connect(libMesh::MeshBase & mesh, const Columns & columns, libMesh::ElemTyp
               e->set_node(4 + k, n(middle[k][0], middle[k][1]));
           }
         if (j == 0)
-          sets.add_side(e, 0, numbers.wall);
+          sets.add_side(e, 0, p * i < numbers.ahead ? numbers.axis : numbers.wall);
         if (j + 1 == nj)
           sets.add_side(e, 2, numbers.outer);
         if (!columns.closed && i == 0)
@@ -96,9 +102,11 @@ void connect(libMesh::MeshBase & mesh, const Columns & columns, libMesh::ElemTyp
           sets.add_side(e, 1, numbers.last);
       }
   sets.sideset_name(numbers.wall) = "wall";
-  sets.sideset_name(numbers.outer) = "outer";
   if (!columns.closed)
     sets.sideset_name(numbers.first) = "end_1", sets.sideset_name(numbers.last) = "end_2";
+  if (numbers.ahead > 0)
+    sets.sideset_name(numbers.axis) = "axis";
+  sets.sideset_name(numbers.outer) = "outer";
   mesh.prepare_for_use();
 }
 

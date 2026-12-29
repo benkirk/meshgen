@@ -198,11 +198,23 @@ void round_layers(const std::vector<Line> & lines, const std::vector<Real> & len
 
 } // namespace
 
+namespace
+{
+
+Outline closed_body(const Request & r)
+{
+  if (r.wall.kind() != Outline::Kind::open)
+    return r.wall;
+  return r.inflow ? mirror_body(r.wall, r.extension) : close_body(r.wall, r.extension);
+}
+
+} // namespace
+
 Outline outer_surface(const Request & r)
 {
   if (r.outer.curve)
     return *r.outer.curve;
-  return offset(r.wall.kind() == Outline::Kind::open ? close_body(r.wall, r.extension) : r.wall, r.outer.distance);
+  return offset(closed_body(r), r.outer.distance);
 }
 
 Family generate(const libMesh::Parallel::Communicator & comm, const Request & r)
@@ -210,6 +222,8 @@ Family generate(const libMesh::Parallel::Communicator & comm, const Request & r)
   const bool open = r.wall.kind() == Outline::Kind::open, closed = r.wall.kind() == Outline::Kind::closed;
   if (open != (r.extension > 0))
     throw std::invalid_argument(open ? "an open wall needs an extension to close it" : "a closed body takes no extension");
+  if (r.inflow && !open)
+    throw std::invalid_argument("an inflow plane is for a wall that is open: it is where that starts");
   if (!r.first || r.levels < 1 || r.levels > 16 || r.named >= r.levels || !(r.neighbours > 1))
     throw std::invalid_argument("a mesh needs a first cell's height, from 1 to 16 levels, the spacing named on one of them, and a "
                                 "ratio between neighbours above 1");
@@ -238,7 +252,7 @@ Family generate(const libMesh::Parallel::Communicator & comm, const Request & r)
   std::optional<Shell> shell;
   if (!given)
     {
-      const Outline body = open ? close_body(r.wall, r.extension) : r.wall;
+      const Outline body = closed_body(r);
       shell.emplace(comm, body, pointed ? round_off(around, std::abs(around.at(0) - body.at(0))) : around, r.field);
     }
 
@@ -401,8 +415,11 @@ Family generate(const libMesh::Parallel::Communicator & comm, const Request & r)
       if (r.outer.level == 1)
         finest.points[k + n * (s.size() - 1)] = around.at(around.nearest(finest.points[k + n * (s.size() - 1)]));
     }
-  // the columns on the line of symmetry lie on it
-  if (r.wall.kind() == Outline::Kind::half || (open && std::abs(r.wall.at(0).imag()) < 1e-9 * all))
+  // the columns on the line of symmetry lie on it, and an inflow plane is one
+  if (r.inflow)
+    for (std::size_t j = 0; j < finest.up; ++j)
+      finest.points[n * j].real(r.wall.at(0).real());
+  else if (r.wall.kind() == Outline::Kind::half || (open && std::abs(r.wall.at(0).imag()) < 1e-9 * all))
     for (std::size_t j = 0; j < finest.up; ++j)
       {
         finest.points[n * j].imag(0);

@@ -80,6 +80,27 @@ private:
   Real turn, radius;
 };
 
+/// A piece's mirror image about x = `plane`, run the other way so that the body stays on its right
+class Mirrored : public Piece
+{
+public:
+  Mirrored(PiecePtr p, Real x) : of(std::move(p)), plane(x) {}
+  Real length() const override { return of->length(); }
+  Complex at(Real s) const override { return flip(of->at(length() - s)); }
+  Complex along(Real s) const override { return std::conj(of->along(length() - s)); }
+  Real curvature(Real s) const override { return of->curvature(length() - s); }
+  Real bend(Real s) const override { return -of->bend(length() - s); }
+  PiecePtr offset(Real d) const override { return std::make_shared<Mirrored>(of->offset(d), plane); }
+  PiecePtr cut(Real a, Real b) const override { return std::make_shared<Mirrored>(of->cut(length() - b, length() - a), plane); }
+  Real nearest(Complex z) const override { return length() - of->nearest(flip(z)); }
+
+private:
+  Complex flip(Complex z) const { return {2 * plane - z.real(), z.imag()}; }
+
+  PiecePtr of;
+  Real plane;
+};
+
 /// A spline p(u), or the curve at a distance to its left, for u from `low` to `high`
 class Curve : public Piece
 {
@@ -387,6 +408,32 @@ Outline close_body(const Outline & wall, Real extension)
   pieces.push_back(line(b, end));
   pieces.push_back(arc(centre, end, -positive(std::arg((end - centre) / (start - centre)))));
   pieces.push_back(line(start, a));
+  return Outline(pieces);
+}
+
+Outline mirror_body(const Outline & wall, Real extension)
+{
+  if (wall.kind() == Outline::Kind::closed)
+    throw std::invalid_argument("a closed wall has no start to be mirrored about");
+  if (!(extension > 0))
+    throw std::invalid_argument("an extension has a length above 0");
+  const Real all = wall.length();
+  const Complex a = wall.at(0), b = wall.at(all), way = wall.along(all, Side::before), end = b + way * extension;
+  if (!(way.real() > 0) || !(b.real() > a.real()))
+    throw std::invalid_argument("a wall mirrored about its start must run away from it, to its last end");
+  const Real radius = (end.imag() - a.imag() + extension) / (1 + way.real());
+  const Complex centre = end - I * way * radius, low = centre - I * radius;
+  if (!(radius > 0) || !(low.real() > a.real()))
+    throw std::invalid_argument("the wall's end can not be brought back below its start by an arc: a longer extension");
+  const Real turn = -positive(std::arg((end - centre) / (low - centre)));
+  auto pieces = wall.pieces();
+  pieces.insert(pieces.end(), {line(b, end), arc(centre, end, turn)});
+  auto back = pieces;
+  std::reverse(back.begin(), back.end());
+  const auto flip = [&](Complex z) { return Complex(2 * a.real() - z.real(), z.imag()); };
+  pieces.push_back(line(low, flip(low)));
+  for (const auto & p : back)
+    pieces.push_back(std::make_shared<Mirrored>(p, a.real()));
   return Outline(pieces);
 }
 
