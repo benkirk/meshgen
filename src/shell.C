@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <functional>
 #include <limits>
 #include <stdexcept>
 #include <string>
@@ -110,6 +111,70 @@ Cubic<Real> bending(const Outline & body, Real from, Real length, Real reach)
   return spline(std::move(at), std::move(bend));
 }
 
+/// A short stretch of the wall: its middle, how sharply it bends there, and by how much over the whole of it
+struct Bend
+{
+  Real at, curvature, turn;
+};
+
+/// The wall in stretches, its corners left out: 400 to a piece, and shorter ones where it turns by more than a tenth within one
+std::vector<Bend> bends(const Outline & body)
+{
+  std::vector<Bend> all;
+  Real start = 0;
+  for (const auto & p : body.pieces())
+    {
+      const std::function<void(Real, Real, int)> split = [&](Real from, Real to, int depth) {
+        const Real middle = (from + to) / 2, bend = std::abs(p->curvature(middle)),
+                   most = std::max({bend, std::abs(p->curvature(from)), std::abs(p->curvature(to))});
+        if (depth < 40 && most * (to - from) > 0.1)
+          split(from, middle, depth + 1), split(middle, to, depth + 1);
+        else
+          all.push_back({start + middle, bend, bend * (to - from)});
+      };
+      for (int k = 0; k < 400; ++k)
+        split(p->length() * k / 400, p->length() * (k + 1) / 400, 0);
+      start += p->length();
+    }
+  return all;
+}
+
+/// How far apart two places on the body are, along it
+Real apart(const Outline & body, Real a, Real b)
+{
+  return std::abs(body.kind() == Outline::Kind::closed ? std::remainder(a - b, body.length()) : a - b);
+}
+
+/// The length over which the pairing may be smoothed at a place: twice the wall's radius, and more with the distance from where it is
+/// that small. Straight columns from a nose far smaller than the gap would otherwise be drawn across the body.
+class Reach
+{
+public:
+  explicit Reach(const Outline & b) : body(b)
+  {
+    for (const auto & b : bends(body))
+      if (b.curvature * body.length() > 1)
+        tight.push_back(b);
+  }
+  Real operator()(Real foot) const
+  {
+    Real least = std::numeric_limits<Real>::infinity();
+    for (const auto & b : tight)
+      least = std::min(least, 2 / b.curvature + apart(body, foot, b.at) / 2);
+    return least;
+  }
+
+private:
+  const Outline & body;
+  std::vector<Bend> tight;
+};
+
+/// Spacings along the wall for places where it bends far more sharply than the evened-out law for the columns knows.
+struct Fine
+{
+  Real at, size, band;
+};
+
 } // namespace
 
 Pairing::Pairing(const Outline & body, const Outline & around)
@@ -117,11 +182,22 @@ Pairing::Pairing(const Outline & body, const Outline & around)
 {
   if (body.kind() != around.kind() || body.kind() == Outline::Kind::open)
     throw std::invalid_argument("a body and the surface around it are both closed, or both half of one");
-  const int n = 4000;
+  // 4000 even stretches of the body, and shorter ones about a small nose: 40 or more to the length the wall's radius sets
+  const int even = 4000;
+  const Reach reach_at(body);
   std::vector<Real> feet;
-  for (int k = 0; k < n + (closed ? 0 : 1); ++k)
-    feet.push_back(length * k / n);
+  const std::function<void(Real, Real)> add = [&](Real from, Real to) {
+    if (const Real middle = (from + to) / 2; to - from > reach_at(middle) / 40)
+      add(from, middle), add(middle, to);
+    else
+      feet.push_back(from);
+  };
+  for (int k = 0; k < even; ++k)
+    add(length * k / even, length * (k + 1) / even);
+  if (!closed)
+    feet.push_back(length);
   auto [s, gap] = shoot(body, around, feet);
+  const int points = feet.size(), n = closed ? points : points - 1; // stretches
   if (closed)
     {
       for (int k = 1; k < n; ++k)
@@ -132,18 +208,19 @@ Pairing::Pairing(const Outline & body, const Outline & around)
   else
     s.front() = 0, s.back() = turn;
   // one period more at each end, or the mirror image: what follows has no ends to mind
-  const auto wide = [&](int k) -> Real {
+  std::vector<Real> x, y;
+  for (int k = -n; k <= 2 * n; ++k)
     if (closed)
       {
         const int r = ((k % n) + n) % n;
-        return s[r] + turn * ((k - r) / n);
+        x.push_back(feet[r] + length * ((k - r) / n)), y.push_back(s[r] + turn * ((k - r) / n));
       }
-    return k < 0 ? -s[std::min(-k, n)] : k > n ? 2 * turn - s[std::max(2 * n - k, 0)] : s[k];
-  };
-  const int more = n;
-  std::vector<Real> x, y;
-  for (int k = -more; k <= n + more; ++k)
-    x.push_back(length * k / n), y.push_back(wide(k));
+    else if (k < 0)
+      x.push_back(-feet[-k]), y.push_back(-s[-k]);
+    else if (k > n)
+      x.push_back(2 * length - feet[2 * n - k]), y.push_back(2 * turn - s[2 * n - k]);
+    else
+      x.push_back(feet[k]), y.push_back(s[k]);
   if (!body.joints().empty() || !around.joints().empty() || !body.corners().empty())
     {
       // steadily forward: halfway between the largest so far and the least to come
@@ -153,28 +230,32 @@ Pairing::Pairing(const Outline & body, const Outline & around)
       for (std::size_t k = y.size() - 1; k-- > 0;)
         down[k] = std::min(down[k], down[k + 1]);
       const Real reach = std::min(*std::min_element(gap.begin(), gap.end()), length / 4);
-      const int m = std::max(2, int(std::ceil(reach / length * n)));
-      std::vector<Real> weight;
-      Real sum = 0;
-      for (int k = -m; k <= m; ++k)
+      const int wide = std::max(2, int(std::ceil(reach / length * even)));
+      for (std::size_t k = 0; k < y.size(); ++k)
         {
-          const Real u = Real(k) / (m + 1);
-          weight.push_back(std::pow(1 - u * u, 4));
-          sum += weight.back();
-        }
-      for (int k = 0; k < int(y.size()); ++k)
-        {
-          Real v = 0;
+          // the mean over a reach that changes by less than its own distance, so that it still goes forward
+          Real far = (wide + 1) * length / even;
+          int m = wide;
+          const Real foot = closed ? x[k] - length * std::floor(x[k] / length) : x[k] < 0 ? -x[k] : x[k] > length ? 2 * length - x[k] : x[k];
+          if (const Real near = reach_at(foot); near < far)
+            far = near, m = std::max(wide, 40);
+          std::size_t at = std::upper_bound(x.begin(), x.end(), x[k] - far) - x.begin();
+          Real v = 0, sum = 0;
           for (int a = -m; a <= m; ++a)
             {
-              const int at = std::clamp(k + a, 0, int(y.size()) - 1);
-              v += weight[a + m] * (up[at] + down[at]) / 2;
+              const Real u = Real(a) / (m + 1), weight = std::pow(1 - u * u, 4), place = std::clamp(x[k] + far * u, x.front(), x.back());
+              while (at + 1 < x.size() && x[at] < place)
+                ++at;
+              at = std::max<std::size_t>(at, 1);
+              const Real part = std::clamp((place - x[at - 1]) / (x[at] - x[at - 1]), Real(0), Real(1)), low = up[at - 1] + down[at - 1],
+                         high = up[at] + down[at];
+              v += weight * (low + (high - low) * part) / 2, sum += weight;
             }
           y[k] = v / sum;
         }
     }
   // keep a margin beyond each end, enough for the spline to have forgotten where it stops
-  const int keep = 40, low = more - keep, high = more + n + keep;
+  const int keep = 40, low = n - keep, high = 2 * n + keep;
   far = spline(std::vector<Real>(x.begin() + low, x.begin() + high + 1), std::vector<Real>(y.begin() + low, y.begin() + high + 1));
 }
 
@@ -213,16 +294,48 @@ Shell::Shell(const libMesh::Parallel::Communicator & comm, const Outline & b, co
     });
   };
   Real turning = 0; // of the wall, its corners left out
-  for (const auto & p : body.pieces())
-    for (int k = 0; k < 400; ++k)
-      turning += std::abs(p->curvature(p->length() * (k + 0.5) / 400)) * p->length() / 400;
+  const auto stretches = bends(body);
+  for (const auto & b : stretches)
+    turning += b.turn;
+  const auto law = [&](Real bend) { return 1 / (size.across / 2. * (1 / all + (turning > 0 ? bend / turning : 1 / all))); };
+  std::vector<Fine> fine; // the tightest places first, each with what bends about as sharply next to it
+  {
+    std::vector<Bend> left;
+    for (const auto & b : stretches)
+      if (law(b.curvature) < law(0) / 8)
+        left.push_back(b);
+    while (!left.empty())
+      {
+        std::size_t low = std::max_element(left.begin(), left.end(), [](const Bend & a, const Bend & b) { return a.curvature < b.curvature; }) -
+                          left.begin(),
+                    high = low;
+        const Real least = law(left[low].curvature), much = 1.2 * least;
+        while (low > 0 && law(left[low - 1].curvature) < much && left[low].at - left[low - 1].at < 4 * much)
+          --low;
+        while (high + 1 < left.size() && law(left[high + 1].curvature) < much && left[high + 1].at - left[high].at < 4 * much)
+          ++high;
+        fine.push_back({(left[low].at + left[high].at) / 2, least, (left[high].at - left[low].at) / 2});
+        const auto & f = fine.back();
+        left.erase(std::remove_if(left.begin(), left.end(), [&](const Bend & b) {
+                     return law(b.curvature) > 0.7 * (f.size + std::log(size.growth) * std::max(apart(body, b.at, f.at) - f.band, Real(0)));
+                   }), left.end());
+      }
+  }
   for (std::size_t k = 0; k + 1 < ends.size(); ++k)
     {
       const Real from = ends[k], piece = ends[k + 1] - from;
       Sizes sizes(piece, size.growth);
-      sizes.cap([bend = bending(body, from, piece, 4 * wide), all, turning, across = size.across](Real s) {
-        return 1 / (across / 2. * (1 / all + (turning > 0 ? bend(s) / turning : 1 / all)));
-      });
+      const auto bend = bending(body, from, piece, 4 * wide);
+      const auto cap = [&](Real s) { return law(bend(s)); };
+      sizes.cap(cap);
+      for (const auto & f : fine)
+        for (const int turn : {-1, 0, 1}) // of a closed body, or not at all
+          if (const Real at = f.at - from + turn * all; turn == 0 || closed)
+            {
+              const Real near = std::clamp(at, Real(0), piece), away = std::max(std::abs(at - near) - f.band, Real(0));
+              if (f.size + std::log(size.growth) * away < cap(near) / 4)
+                sizes.want(at, f.size, f.band);
+            }
       if (sharp(from))
         sizes.want(0, wide * size.corner);
       if (sharp(ends[k + 1]))

@@ -251,6 +251,47 @@ void smooth(const Parallel::Communicator & comm)
   CHECK(psi < 1e-5 * pi / ellipses.depth);
 }
 
+/// A nose far smaller than the body: an ellipse of half axes 1 and 0.01, whose nose has a radius of 1e-4, in the exact field between it and
+/// a confocal one. Nodes are 2e-5 apart at the nose and 0.05 at most
+void fine_nose(const Parallel::Communicator & comm)
+{
+  Ellipses slender;
+  slender.c = std::sqrt(1 - 1e-4), slender.mu0 = std::atanh(0.01), slender.depth = 0.3;
+  const auto drawn = [&](double mu) {
+    std::vector<Complex> p;
+    const int n = 4000;
+    for (int k = 0; k <= n; ++k)
+      p.push_back(slender.at(mu, double(k) / n));
+    return Outline({curve(p, true, true)});
+  };
+  const auto wall = drawn(slender.mu0), outer = drawn(slender.mu0 + slender.depth);
+  auto r = request(wall, wall_nodes(wall, 0.05, 1, 1.2, 4, 0, {{0, 2e-5}, {wall.length(), 2e-5}}), 1e-5, 80);
+  r.outer.curve = outer, r.growth = 1.15;
+  // The field's spacings are fine at the nose and grow away from it, so both the number and the growth are refined
+  double worst[2] = {}, away[2] = {}; // the largest distance of a node from its true place; and of columns 0.01 or more from the ends
+  for (int k = 0; k < 2; ++k)
+    {
+      r.field.across = 96 << k, r.field.growth = k ? 1.05 : 1.1;
+      const auto family = generate(comm, r);
+      sound(comm, family, r);
+      const auto & g = family.levels[0];
+      for (unsigned int i = 0; i < g.across; ++i)
+        {
+          const auto l = exact_line(slender, wall.at(r.nodes[i]));
+          const auto s = meshgen::heights({1e-5, 1.15, 80, 1, {}}, l.distance(1));
+          double off = 0;
+          for (unsigned int j = 0; j < g.up; ++j)
+            off = std::max(off, std::abs(g.at(i, j) - l.at(s[j])));
+          worst[k] = std::max(worst[k], off);
+          if (std::min(r.nodes[i], wall.length() - r.nodes[i]) > 0.01)
+            away[k] = std::max(away[k], off);
+        }
+      std::printf("  field columns asked for %3u: %3u nodes on the wall, off by %.2e of the body's half length, %.2e away from the ends\n",
+                  r.field.across, g.across, worst[k], away[k]);
+    }
+  CHECK(worst[0] < 2e-5 && worst[1] < worst[0] && std::log2(away[0] / away[1]) > 2.7);
+}
+
 Outline double_cone();
 
 /// A hollow cylinder-flare, mm: back from 50.8 on a 10 degree bevel to a fillet at the leading edge, along the cylinder, up a 30 degree flare
@@ -266,6 +307,46 @@ struct Flare
   double arc_length() const { return radius * 170 * deg; }
   double nose(const Outline & w) const { return w.pieces()[0]->length() + arc_length() / 2; } ///< the fillet's middle
 };
+
+/// A fillet of 0.05 on a body 220 long: its field against a finer one, and two levels with the columns slid and not. Both ends differ
+void fillet(const Parallel::Communicator & comm)
+{
+  const Flare flare{0.05};
+  const auto wall = flare.wall();
+  const double nose = flare.nose(wall), half = flare.arc_length() / 2;
+  auto r = request(wall, wall_nodes(wall, 3, 1, 1.1, 2, 0, {{nose, 0.003, half}}), 1e-3, 64, 2);
+  r.extension = 60, r.outer.distance = 2, r.growth = 1.15;
+  double turned = 0; // the wall's cells round the fillet, on the finest
+  for (std::size_t k = 0; k + 1 < r.nodes.size(); ++k)
+    if (r.nodes[k] > nose - half && r.nodes[k + 1] < nose + half)
+      turned += 1;
+  const auto plain = generate(comm, r);
+  sound(comm, plain, r);
+  r.slide = {10, 0.05, 1.5, 4};
+  const auto slid = generate(comm, r);
+  sound(comm, slid, r);
+  r.slide = {}, r.levels = 1;
+  r.field.across *= 2, r.field.up *= 2, r.field.growth = 1.05;
+  const auto fine = generate(comm, r);
+  double off = 0, at = 0;
+  for (std::size_t k = 0; k < fine.lines.size(); ++k)
+    for (int j = 1; j <= 20; ++j)
+      {
+        const double s = plain.lengths[k] * std::pow(j / 20., 3);
+        if (const double d = std::abs(plain.lines[k].at(s) - fine.lines[k].at(s)) / std::max(s, flare.radius); d > off)
+          off = d, at = r.nodes[k] - nose;
+      }
+  std::printf("  %zu nodes on the wall, %.0f cells round the fillet; off a finer field's lines by %.1e of the height or the radius, at %.3f from the nose\n",
+              r.nodes.size(), turned, off, at);
+  for (const auto * f : {&plain, &slid})
+    {
+      const auto m = meshgen::measure(f->levels[0]);
+      std::printf("  %-5s least scaled Jacobian %.3f, skew %.1f degrees, a layer's turn changes by %.1f at most\n", f == &plain ? "plain" : "slid",
+                  m.scaled_jacobian, m.skew, m.turn_jump);
+      CHECK(m.scaled_jacobian > 0.8);
+    }
+  CHECK(off < 1e-3 && turned >= 48);
+}
 
 /// Spacings wanted at places on the wall: met there, let go of at the growth asked for, and seen from across a corner
 void wall_sizes(const Parallel::Communicator & comm)
@@ -897,6 +978,8 @@ int main(int argc, char ** argv)
 {
   return run_tests(argc, argv, {{"concentric circles", concentric},
                                 {"smooth shapes", smooth},
+                                {"a fine nose", fine_nose},
+                                {"a fillet", fillet},
                                 {"wall sizes", wall_sizes},
                                 {"the axis rule", axis},
                                 {"the exit column", lean},
