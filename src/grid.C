@@ -82,6 +82,21 @@ GridMeasures measure(const Grid & g)
   return m;
 }
 
+Facing facing(const Grid & grid, Complex stream)
+{
+  if (grid.across < 2 || grid.up < 1 || !(std::abs(stream) > 0))
+    throw std::invalid_argument("facing a stream takes a mesh with an outer boundary, and a stream");
+  Facing found{90, 0};
+  for (unsigned int i = 0; i + (grid.closed ? 0 : 1) < grid.across; ++i)
+    {
+      const Complex side = grid.at((i + 1) % grid.across, grid.up - 1) - grid.at(i, grid.up - 1), outward = side * Complex(0, 1);
+      const Real tilt = std::asin(std::clamp(-dot(outward, stream) / (std::abs(outward) * std::abs(stream)), Real(-1), Real(1))) * 180 / std::acos(Real(-1));
+      if (tilt < found.least)
+        found = {tilt, i};
+    }
+  return found;
+}
+
 Real axis_angle(const Grid & g, bool last)
 {
   if (g.closed || g.across < 3)

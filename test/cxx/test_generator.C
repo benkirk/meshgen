@@ -375,6 +375,74 @@ void wall_sizes(const Parallel::Communicator & comm)
   (void)comm;
 }
 
+/// How an outer boundary faces a stream, where it is known: a polygon about a circle, a boundary that turns in, and a mesh of ours
+void facing_stream(const Parallel::Communicator & comm)
+{
+  Grid g;
+  g.across = 4, g.up = 2;
+  for (const Complex z : {Complex(0, 0), Complex(1, 0), Complex(2, 0), Complex(3, 0), Complex(0, 1), 1. + std::tan(20 * deg) * I + I,
+                          2. + std::tan(20 * deg) * I + std::tan(7 * deg) * I + I, 3. + std::tan(20 * deg) * I + std::tan(5 * deg) * I + I})
+    g.points.push_back(z);
+  const auto in = facing(g, 3); // up at 20 degrees, at 7, then down at 2
+  CHECK(std::abs(in.least + std::atan(std::tan(7 * deg) - std::tan(5 * deg)) / deg) < 1e-12 && in.column == 2);
+  CHECK(std::abs(facing(g, std::polar(1., -10 * deg)).least - in.least - 10) < 1e-12); // a stream from above
+  const Outline wall({arc(0, -1, -pi)});
+  auto r = request(wall, even(wall.length(), 48), 1e-3, 56);
+  r.outer.distance = 0.5;
+  const auto round = generate(comm, r).levels[0];
+  const auto rear = facing(round, 1);
+  std::printf("  the rear of a circle's boundary: %.3f degrees, at column %u of 48\n", rear.least, rear.column);
+  CHECK(rear.column == 47 && rear.least < -88);
+  CHECK(refuses([&] { facing(g, 0); }, "a stream"));
+}
+
+/// A shock's fine cells close over a compression corner, where layers are rounded: they stay as fine as was asked, and the layers' turn
+/// over the corner still halves with the mesh
+void shock_corner(const Parallel::Communicator & comm)
+{
+  const auto wall = double_cone();
+  const double a = std::tan(33 * deg), b = std::tan(60 * deg), size = 3e-3;
+  std::vector<Complex> p;
+  const auto front = [&](double x) { return 0.03 + a * x + (b - a) * 0.08 * std::log1p(std::exp((x - 1) / 0.08)); };
+  for (int k = -20; k <= 200; ++k)
+    p.push_back({2.5 * k / 200, front(2.5 * k / 200)});
+  const Outline shock({curve(p)});
+  auto r = request(wall, wall_nodes(wall, 0.02, 2.5e-3, 1.05, 4), 1e-4, 100, 3);
+  r.growth = 1.15, r.extension = 2, r.outer.distance = 0.5, r.slide = {10, 0.025, 1.5, 4};
+  r.shock = meshgen::ToShock{shock, size, 3};
+  const auto family = generate(comm, r);
+  sound(comm, family, r);
+  std::printf("  level   sharpest turn of a layer from 0.03 to 0.4 above the corner, and of those within 0.05 of the shock   largest cell at the shock, of the size asked\n");
+  double last = 0;
+  for (int l = 0; l < 3; ++l)
+    {
+      const auto & g = family.levels[l];
+      double turn = 0, near = 0, cell = 0;
+      for (unsigned int i = 1; i + 1 < g.across; ++i)
+        for (unsigned int j = 1; j + 1 < g.up; ++j)
+          {
+            const auto side = [&](Complex z) { // how far outside the front, near it
+              const double x = z.real(), slope = a + (b - a) / (1 + std::exp((1 - x) / 0.08));
+              return (z.imag() - front(x)) / std::hypot(1, slope);
+            };
+            const double s = r.nodes[i << (2 - l)], h = std::abs(g.at(i, j) - g.at(i, 0));
+            if (std::abs(s - 1) > 0.3 || h < 0.03 || h > 0.4)
+              continue;
+            const double here = side(g.at(i, j)), bent = std::abs(std::arg((g.at(i + 1, j) - g.at(i, j)) / (g.at(i, j) - g.at(i - 1, j)))) / deg;
+            turn = std::max(turn, bent);
+            if (std::abs(here) < 0.05)
+              near = std::max(near, bent);
+            if (here > 0 && side(g.at(i, j - 1)) <= 0)
+              cell = std::max(cell, std::abs(g.at(i, j) - g.at(i, j - 1)) * (1 << l) / size);
+          }
+      std::printf("  %5d %10.1f %10.1f %10.3f\n", l, turn, near, cell);
+      if (l > 0)
+        CHECK(turn < 0.65 * last);
+      CHECK(cell > 0 && cell <= 1.02);
+      last = turn;
+    }
+}
+
 /// The solver's axis rule on the off-centre circles, nose and rear, beside the same mesh from exact lines
 void axis(const Parallel::Communicator & comm)
 {
@@ -981,6 +1049,8 @@ int main(int argc, char ** argv)
                                 {"a fine nose", fine_nose},
                                 {"a fillet", fillet},
                                 {"wall sizes", wall_sizes},
+                                {"facing the stream", facing_stream},
+                                {"a shock over a corner", shock_corner},
                                 {"the axis rule", axis},
                                 {"the exit column", lean},
                                 {"corners", corners},

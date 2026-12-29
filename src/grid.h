@@ -48,6 +48,16 @@ struct GridMeasures
 };
 GridMeasures measure(const Grid & grid);
 
+/// How the outer boundary faces a stream: over its sides, the least angle, in degrees, by which one is tilted against it. Where it is
+/// above 0 the outward normal dotted with the stream is negative and the stream comes in; at 90 the side is square to it; below 0 the
+/// stream would leave through a boundary that is meant to let it in. `column`: the first of that side's two.
+struct Facing
+{
+  libMesh::Real least;
+  unsigned int column;
+};
+Facing facing(const Grid & grid, Complex stream);
+
 /// The solver's axis rule: the largest angle, in degrees and over the layers, at which one meets the line y = 0 off square, on the
 /// first or on the last column. By the parabola through its node there and the next two, so that a smooth layer's own curvature is
 /// not counted.
