@@ -182,6 +182,8 @@ All are the user's, 2026-12-26 unless dated otherwise. Quotation marks hold the 
     reported, with no win or loss drawn from them; bars 4 and 5 hold for the field's mesh as they are. End-in-mind item 3 is read the same way.
     Not met by it: a shape with no grid (decision 8), which waits with the ellipses.
     **Moved to CUBRC run 42, the sharp body with the bare tip,** the user agreeing (2026-12-29, relayed by the solver's side).
+    **Closed after two levels of each:** "No need for more straight lines. I know 'for sure' growing from acute corners will benefit from field lines with
+    sliding so the capability stays regardless" (2026-12-29). The user's judgement, not a measurement of this plan's.
 
 ## Proposed, waiting on the user
 
@@ -667,3 +669,4 @@ Read in full or in the part cited unless marked "abstract".
   qualitative one (decision 29).
 - 2026-12-29. The comparison of decision 29 moves from run 50 to run 42, on the sharp body with the bare tip, so that no block has to be joined to straight columns. Both meshes have the same wall nodes, first cells, layers and
   outer curve.
+- 2026-12-29. The comparison of columns is closed (decision 29): both kinds were run on two levels of run 42, and no third level of straight columns is run. Its numbers are not published here.
