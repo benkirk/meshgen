@@ -37,10 +37,10 @@ def read_all(name, scale):
     """cells' corners, and each way's name, direction and distance at their middles: exact, Poisson's, and the smoothed ones"""
     first = open(name).readline()
     names = ["Exact", "Poisson"]
-    for kind, *size in (part.rstrip(";").split() for part in first.split(";")[0].split(", ") if part.startswith(("smoothed", "growing"))):
-        names.append("Smoothed, e = %g%%" % (100 * float(size[0])) if kind == "smoothed" else "Smoothed, e = %s d" % size[0].split(":")[1])
+    for kind, *size in (part.rstrip(";").split() for part in first.split(";")[0].split(", ") if part.startswith(("smoothed", "growing", "power"))):
+        names.append("Smoothed, e = %g%%" % (100 * float(size[0])) if kind == "smoothed" else "p form, p = " + size[0] if kind == "power" else "Smoothed, e = %s d" % size[0].split(":")[1])
     raw = np.loadtxt(name).reshape(-1, 4, 2 + 4 * len(names))
-    return raw[:, :, :2] * scale, [(who, raw[:, :, 2 + 4 * k:5 + 4 * k].mean(1), raw[:, :, 5 + 4 * k].mean(1)) for k, who in enumerate(names)]
+    return raw[:, :, :2] * scale, [(who, raw[:, :, 2 + 4 * k:5 + 4 * k].mean(1), raw[:, :, 5 + 4 * k].mean(1)) for k, who in enumerate(names) if who != "p form, p = 2"]  # that is Poisson's
 
 
 def between(a, b):
@@ -167,12 +167,13 @@ if __name__ == "__main__":
     folder = Path(sys.argv[1])
     first = open(folder / "flare.txt").readline()
     if "growing" in first:
+        kind = "all" if "power" in first else "growing"
         OUT = Path(__file__).resolve().parents[1] / "eikonal" / "figures"
         turn = lambda way: np.degrees(np.arctan2(way[:, 1], way[:, 0]))
         mm = ("x, mm", "r, mm")
-        beside(folder, "flare.txt", 1e3, turn, BLUE, (90, 120), "degrees up from x", 30, mm, "growing-corner.png", height=6.0)
-        beside(folder, "nose.txt", 1e3, lambda way: turn(way) % 360, BLUE, (90, 270), "degrees up from x; 180: ahead", 30, mm, "growing-nose.png")
-        whole_smoothed(folder, "growing-whole.png")
+        beside(folder, "flare.txt", 1e3, turn, BLUE, (90, 120), "degrees up from x", 30, mm, kind + "-corner.png", height=6.0)
+        beside(folder, "nose.txt", 1e3, lambda way: turn(way) % 360, BLUE, (90, 270), "degrees up from x; 180: ahead", 30, mm, kind + "-nose.png")
+        whole_smoothed(folder, kind + "-whole.png")
     elif "smoothed" in first:
         OUT = Path(__file__).resolve().parents[1] / "eikonal" / "figures"
         turn = lambda way: np.degrees(np.arctan2(way[:, 1], way[:, 0]))

@@ -1,6 +1,6 @@
 # Sprint: multigrid for the field, several ranks, and a direction that turns smoothly
 
-Status: **agreed 2026-12-29 (decision 6). Part G is done (`experiments/eikonal/REPORT.md`): multigrid has its name in the code, and the default is as it was. Part E is under way: E1 to E5 are done, E6 is next. Part K concludes the sprint (decision 10).** This is the detour that decision 10 of `docs/SPRINT-b4-wall-distance.md`
+Status: **agreed 2026-12-29 (decision 6). Part G is done (`experiments/eikonal/REPORT.md`): multigrid has its name in the code, and the default is as it was. Part E is under way: E1 to E6 are done; the choice of the direction product, which closes E6, is with the user, and then E7. Part K concludes the sprint (decision 10).** This is the detour that decision 10 of `docs/SPRINT-b4-wall-distance.md`
 names. The sprint's text, bars, decisions and amendments live here only.
 
 How to read the evidence:
@@ -334,3 +334,4 @@ By the planning session of 2026-12-29.
   0.2. **Correction to E3's entry:** its two-million-node solve takes 55 s, not 98; the machine was busy the first time.
 - 2026-12-30. **E5 is done, and p = 2, 4 and 8 converge everywhere:** S4 met, `data/compare-power.txt` and the report's ninth part. At p = 8 the direction is over 5 degrees off on 10% of the made-up flare, for E4's 1.5% at eps = 0.05, and up to 46 degrees off along the outer side. It also mends a crash in E4's code, in hypre's
   multigrid when there was nothing to solve or the command line chose another preconditioner.
+- 2026-12-30. **E6's comparison is done,** the report's tenth part, with pictures of every arm. Recommended there: the nonlinear form with a floor of 0.1% of the furthest distance and eps as a setting, 0.1 by default. **The choice is the user's and is open.**

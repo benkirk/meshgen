@@ -1,6 +1,6 @@
 # Multigrid, ranks and the smooth direction
 
-The sprint of `docs/SPRINT-eikonal.md`. So far: part G, steps G1 to G4, and steps E1 to E5. **The recommendation at the end of G2 is replaced by the one at the end of G3.**
+The sprint of `docs/SPRINT-eikonal.md`. So far: part G, steps G1 to G4, and steps E1 to E6; the choice of E6 is the user's and is open. **The recommendation at the end of G2 is replaced by the one at the end of G3.**
 
 ## G1: three multigrid packages on their defaults
 
@@ -732,3 +732,56 @@ bin/dev build/experiments/compare_poisson sphere 127 power 4,8 --multigrid > exp
 
 **A crash found and mended, in E4's code too.** hypre can not take down a multigrid whose factorisation smoother was chosen and never set up. That happened when the first guess was already the answer, and when the command line asked for another preconditioner, as E4's report suggests with `-nonlinear_pc_type ilu`. The solve now
 returns such a guess as it is, and leaves the choice alone when the command line makes it. A test holds the first. The commit of E4 has the fault; none of its numbers were touched by it, since those runs ended normally.
+
+## E6: every arm side by side
+
+**What it is for.** To choose the direction that the generator gives. Nothing new is solved here: the numbers are those of E3, E4 and E5, each from its own data file, and the pictures are drawn from one run with every arm in it (`out/power`, by `compare_poisson.sh ... power` and `pictures.py`).
+
+**In short.** The nonlinear form of E4 is the best of the smooth directions wherever it can be told apart, and the only one that is right at the nose, at the outer side and at the corner together. **Recommended: that form, with a floor of 0.1% of the furthest distance and eps left as a setting, 0.1 unless told otherwise.** The exact
+distance stays what the generator measures with.
+
+![The flare's corner, every arm](figures/all-corner.png)
+
+![The flare's nose, every arm](figures/all-nose.png)
+
+![The whole flare, every arm](figures/all-whole.png)
+
+### S5
+
+| | exact | Poisson | linear, e = 1% | nonlinear, eps = 0.05 | 0.1 | 0.2 | p form, p = 8 |
+|:--|:--|:--|:--|:--|:--|:--|:--|
+| **Flare, 171,717 nodes:** over 5 degrees off | 0 | 50% | 0.9% | 1.5% | 2.5% | 3.8% | 9.8% |
+| over 10 degrees off | 0 | 34% | 0.3% | 0.6% | 1.0% | 1.6% | 2.5% |
+| largest angle round the nose | 0 | 96 | 18 | 6.8 | not drawn | 9.0 | 41 |
+| largest angle over 60% of the height | 0 | 84 | 15 | 15 | 15 | 15 | 19 |
+| turn along an edge, 1% to 10% of the height | 30 | 99 | 11 | 14 | 14 | 14 | 11 |
+| 10% to 30% | 30 | 3.1 | 4.2 | 7.7 | 5.5 | 3.9 | 8.3 |
+| 30% to 60% | 30 | 19 | 3.0 | 3.0 | 2.1 | 1.5 | 4.9 |
+| over 60% | 30 | 50 | 2.9 | 1.7 | 1.2 | 0.9 | 3.6 |
+| distance over the exact one | 1 | 0.78 to 1.73 | 0.76 to 2.03 | 0.96 to 1.14 | 0.96 to 1.14 | 0.95 to 1.14 | 0.96 to 1.10 |
+| **Double cone, 227,851:** over 5 degrees off | 0 | 66% | 2.3% | 1.0% | 4.7% | 9.5% | 24% |
+| largest angle in the lowest layers, at the tip | 0 | 37 | 36 | 31 | 31 | 31 | 18 |
+| **Corner, 74,305:** over 5 degrees off | 0 | 47% | 3.1% | 5.6% | 9.0% | 14% | 16% |
+| **Three walls, 68,921:** over 5 degrees off | 0 | 79% | w is lost; 28% at e = 5% | 17% | not run | 29% | 43% |
+
+15 degrees is half the corner's turn, on its bisector: every smooth direction has it, and a smaller number there would be a fault.
+
+### S6: how small a smoothing
+
+The linear form loses w where a cell spans over about 2.2 e, so its outer cells hold its e up. The nonlinear form lost nothing at any floor down to 0.01% of the furthest and any eps down to 0.01. The p form has no length: p = 8 is as sharp as it was asked to be.
+
+### S7: time and memory, alone on the machine but where said
+
+| nodes | exact search | Poisson | linear | nonlinear, eps = 0.05 | p form to p = 8 |
+|:--|:--|:--|:--|:--|:--|
+| flare, 684,873, QUAD4 | 0.36 s | 3.7 s | 2.7 to 2.9 s, others running | 11 s, multigrid; 14 s, direct | 65 s after Poisson's, multigrid |
+| sphere, 2,097,152, HEX8 | 8 s | 25 s | 55 s, 5.0 GB | 64 s, 7.1 GB | 360 s after Poisson's, 6.9 GB |
+
+### Why this one
+
+- **Against the exact direction:** that one turns by 30 degrees between two nodes, at every height over the corner. This is the sprint's reason. It is still the right one where nothing has to be smooth, and it costs a sixth or less.
+- **Against the linear form:** the nose, 7 degrees for 18; a distance that can be used; and no e that the outer cells hold up. The linear form is sharper on the flare as a whole and smoother in the lowest tenth of the corner. In 3D they cost about the same.
+- **Against the p form:** the outer side, the share of the mesh that is off, and the time. The p form is better only at the cone's tip.
+- **Which eps:** it is how wide the corner's fan opens. 0.05 stays nearest the exact direction, 0.2 turns the least from cell to cell, and 0.1 lies between them in every row where it was measured. No measure here says which makes the better grid; that needs the generator to use it.
+
+**What none of them does:** smooth the lowest layers. The wall itself turns there, and the turn from the corner's node to the next is 15 degrees for every arm.
