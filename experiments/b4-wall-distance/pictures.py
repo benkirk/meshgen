@@ -36,8 +36,9 @@ def read(name, scale):
 def read_all(name, scale):
     """cells' corners, and each way's name, direction and distance at their middles: exact, Poisson's, and the smoothed ones"""
     first = open(name).readline()
-    lengths = [part.split()[1].rstrip(";") for part in first.split(", ") if part.startswith("smoothed")]
-    names = ["Exact", "Poisson"] + ["Smoothed, e = %g%%" % (100 * float(e)) for e in lengths]
+    names = ["Exact", "Poisson"]
+    for kind, *size in (part.rstrip(";").split() for part in first.split(";")[0].split(", ") if part.startswith(("smoothed", "growing"))):
+        names.append("Smoothed, e = %g%%" % (100 * float(size[0])) if kind == "smoothed" else "Smoothed, e = %s d" % size[0].split(":")[1])
     raw = np.loadtxt(name).reshape(-1, 4, 2 + 4 * len(names))
     return raw[:, :, :2] * scale, [(who, raw[:, :, 2 + 4 * k:5 + 4 * k].mean(1), raw[:, :, 5 + 4 * k].mean(1)) for k, who in enumerate(names)]
 
@@ -147,7 +148,7 @@ def beside(folder, name, scale, shown, colours, limits, says, most, unit, out, a
     save(fig, out)
 
 
-def whole_smoothed(folder):
+def whole_smoothed(folder, out="flare-whole.png"):
     corners, ways = read_all(folder / "whole.txt", 1e3)
     fig, axes = plt.subplots(2, len(ways) - 1, figsize=(5.2 * (len(ways) - 1), 5.6), sharex=True, sharey=True, layout="constrained")
     exact, d = ways[0][1:]
@@ -159,12 +160,20 @@ def whole_smoothed(folder):
     fig.colorbar(two, ax=axes[1], label="percent; blue: too short, red: too long", extend="both", shrink=0.8)
     for ax in axes[:, 0]:
         ax.set_ylabel("r, mm")
-    save(fig, "flare-whole.png")
+    save(fig, out)
 
 
 if __name__ == "__main__":
     folder = Path(sys.argv[1])
-    if "smoothed" in open(folder / "flare.txt").readline():
+    first = open(folder / "flare.txt").readline()
+    if "growing" in first:
+        OUT = Path(__file__).resolve().parents[1] / "eikonal" / "figures"
+        turn = lambda way: np.degrees(np.arctan2(way[:, 1], way[:, 0]))
+        mm = ("x, mm", "r, mm")
+        beside(folder, "flare.txt", 1e3, turn, BLUE, (90, 120), "degrees up from x", 30, mm, "growing-corner.png", height=6.0)
+        beside(folder, "nose.txt", 1e3, lambda way: turn(way) % 360, BLUE, (90, 270), "degrees up from x; 180: ahead", 30, mm, "growing-nose.png")
+        whole_smoothed(folder, "growing-whole.png")
+    elif "smoothed" in first:
         OUT = Path(__file__).resolve().parents[1] / "eikonal" / "figures"
         turn = lambda way: np.degrees(np.arctan2(way[:, 1], way[:, 0]))
         mm = ("x, mm", "r, mm")

@@ -1,6 +1,8 @@
 #include "field.h"
 
 #include "faults.h"
+#include "multigrid.h"
+#include "sides.h"
 
 #include "libmesh/boundary_info.h"
 #include "libmesh/dense_matrix.h"
@@ -68,64 +70,6 @@ std::map<dof_id_type, Real> given_nodes(const libMesh::MeshBase & mesh,
   return given;
 }
 
-/// The parts of a cell's edge that lie in some side sets, with n . along at their quadrature points; `along` is by node number, and n itself if it is empty.
-class Sides
-{
-public:
-  Sides(const libMesh::MeshBase & mesh, const std::vector<libMesh::boundary_id_type> & sets, const std::vector<Point> & along, const libMesh::FEType & type)
-      : along(along), fe(libMesh::FEBase::build(mesh.mesh_dimension(), type)), points(mesh.mesh_dimension() - 1, type.default_quadrature_order())
-  {
-    if (!along.empty() && along.size() != mesh.max_node_id())
-      throw std::invalid_argument("the direction and the mesh do not match");
-    fe->attach_quadrature_rule(&points);
-    fe->get_JxW(), fe->get_phi(), fe->get_normals();
-    std::map<libMesh::boundary_id_type, bool> seen;
-    for (const auto & [cell, side, set] : mesh.get_boundary_info().build_side_list())
-      if (std::find(sets.begin(), sets.end(), set) != sets.end())
-        {
-          seen[set] = true;
-          auto & its = of[cell];
-          if (std::find(its.begin(), its.end(), side) == its.end()) // a side in two of the sets counts once
-            its.push_back(side);
-        }
-    for (const auto set : sets)
-      if (!seen[set])
-        throw std::invalid_argument("the mesh has no side set " + std::to_string(set));
-  }
-
-  /// f(weight, n . along, the values there of the cell's functions, by function) for each point of each side of `cell`, and next() after each side
-  template <class F, class Next>
-  void each(const libMesh::Elem & cell, const F & f, const Next & next)
-  {
-    const auto at = of.find(cell.id());
-    if (at == of.end())
-      return;
-    std::vector<Real> values(cell.n_nodes());
-    for (const auto side : at->second)
-      {
-        fe->reinit(&cell, side);
-        for (unsigned int q = 0; q < points.n_points(); ++q)
-          {
-            Point there;
-            for (unsigned int a = 0; a < cell.n_nodes(); ++a)
-              {
-                values[a] = fe->get_phi()[a][q];
-                if (!along.empty())
-                  there += along[cell.node_id(a)] * values[a];
-              }
-            f(fe->get_JxW()[q], along.empty() ? Real(1) : fe->get_normals()[q] * there, values);
-          }
-        next();
-      }
-  }
-
-private:
-  const std::vector<Point> & along;
-  std::unique_ptr<libMesh::FEBase> fe;
-  libMesh::QGauss points;
-  std::map<dof_id_type, std::vector<unsigned int>> of;
-};
-
 /// The slope at place `at` of the polynomial through values at 0, 1, 2 ... n - 1, for n = 3 or 5: its weights.
 std::array<Real, 5> slope_weights(unsigned int n, unsigned int at)
 {
@@ -156,8 +100,7 @@ auto slope(const F & f, int i, int low, int high, int n)
   return sum;
 }
 
-/// Ask `solver` for conjugate gradients with hypre's multigrid, as chosen in experiments/eikonal/REPORT.md. PETSc takes hypre's settings as options only: they
-/// go into a list of their own, read here and dropped, so that no later solve sees them. The command line is read when the system is solved, after this.
+/// Ask `solver` for conjugate gradients with hypre's multigrid.
 void ask_for_multigrid(libMesh::LinearSolver<libMesh::Number> & solver)
 {
   using libMesh::libmesh_ignore; // LibmeshPetscCall2 needs it
@@ -166,18 +109,9 @@ void ask_for_multigrid(libMesh::LinearSolver<libMesh::Number> & solver)
   auto * petsc = dynamic_cast<libMesh::PetscLinearSolver<libMesh::Number> *>(&solver);
   if (!petsc)
     throw std::runtime_error("multigrid is asked of PETSc, and libMesh's solver here is another");
-  const auto & comm = solver.comm();
   PC pc;
-  PetscOptions own;
-  LibmeshPetscCall2(comm, KSPGetPC(petsc->ksp(), &pc));
-  LibmeshPetscCall2(comm, PetscOptionsCreate(&own));
-  for (const auto & [name, value] : {std::pair{"-pc_hypre_boomeramg_coarsen_type", "HMIS"}, {"-pc_hypre_boomeramg_interp_type", "ext+i"},
-                                     {"-pc_hypre_boomeramg_P_max", "4"}, {"-pc_hypre_boomeramg_strong_threshold", "0.5"}})
-    LibmeshPetscCall2(comm, PetscOptionsSetValue(own, name, value));
-  LibmeshPetscCall2(comm, PetscOptionsPush(own));
-  LibmeshPetscCall2(comm, PCSetFromOptions(pc));
-  LibmeshPetscCall2(comm, PetscOptionsPop());
-  LibmeshPetscCall2(comm, PetscOptionsDestroy(&own));
+  LibmeshPetscCall2(solver.comm(), KSPGetPC(petsc->ksp(), &pc));
+  set_up_multigrid(solver.comm(), pc);
 }
 
 } // namespace

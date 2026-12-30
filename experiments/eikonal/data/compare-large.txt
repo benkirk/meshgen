@@ -9,8 +9,8 @@ furthest from the wall 1
    60.0% to 100.0%    294912     1.2764 to   1.3520                0.00    0.02    0.56                 0.71    0.71   (1.155, -1.155, -1.155), (2, 0.01237, -0.01237)
   least squares against elements: the distance differs by at most 0.00082 of the furthest; the direction, in the lower half, by at most 0.71 degrees
   Poisson's direction is over 5, 10, 20, 45 degrees from the exact one on 0.0%, 0.0%, 0.0%, 0.0% of the mesh; it turns by 0.7 degrees along an edge at most, at (2, 0.01237, -0.01237)
-  the exact search took 14.20 s, Poisson's solve 58.18 s; the exact slope is negative on 508 of 80645 sides that are not wall, -0.0074 at least
--- smoothed, e = 0.05 of the furthest, 0.05: a cell spans 0.58 e at most; 0 nodes lost; solved in 97.58 s
+  the exact search took 8.23 s, Poisson's solve 24.61 s; the exact slope is negative on 508 of 80645 sides that are not wall, -0.0074 at least
+-- smoothed, e = 0.05 of the furthest, 0.05: a cell spans 0.58 e at most; 0 nodes lost; solved in 54.71 s
 furthest from the wall 1
   of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
     0.0% to   0.1%     16384     1.0497 to   1.0529                0.00    0.00    0.64                 0.71    0.71   (0.5778, 0.5778, -0.5778), (0.7249, -0.004483, -0.6899)
@@ -20,4 +20,4 @@ furthest from the wall 1
    30.0% to  60.0%    360448     1.0414 to   1.0444                0.00    0.00    0.54                 0.71    0.71   (0.916, 0.916, -0.916), (1.489, -0.009208, -0.5477)
    60.0% to 100.0%    294912     1.0390 to   1.0413                0.00    0.00    0.54                 0.71    0.71   (1.138, -1.138, 1.138), (1.991, 0.1853, -0.01232)
   the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 0.0%, 0.0%, 0.0%, 0.0% of the mesh; it turns by 0.7 degrees along an edge at most, at (0.7249, -0.004483, -0.6899)
-  the most memory the program had: 5.03 GB
+  the most memory the program had: 5.04 GB

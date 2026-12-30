@@ -1,4 +1,4 @@
-// compare_poisson circle|ellipse|sphere|corner|box SIZE  [smoothed E[,E...]] [window X0 X1 Y0 Y1 Z OUT] [--multigrid] [PETSc's options]
+// compare_poisson circle|ellipse|sphere|corner|box SIZE  [smoothed E[,E...]] [growing FLOOR:GROWTH[,...]] [window X0 X1 Y0 Y1 Z OUT] [--multigrid] [PETSc's options]
 // compare_poisson FILE WALL                              [the same]
 //
 // Finding P4: the distance and direction that Poisson's field gives, beside the exact ones, at every node of a mesh made here or in a file. By how far off the
@@ -21,6 +21,7 @@
 #include "analytic.h"
 #include "faults.h"
 #include "field.h"
+#include "nonlinear.h"
 #include "mesh_file.h"
 #include "recover.h"
 #include "wall_distance.h"
@@ -169,7 +170,7 @@ void shares(const libMesh::MeshBase & mesh, const FromWall & exact, const FromWa
               100 * over[2] / all, 100 * over[3] / all, turn, at(0), at(1), at(2));
 }
 
-void write_window(const libMesh::MeshBase & mesh, const std::vector<const FromWall *> & ways, const std::vector<double> & lengths, const std::vector<double> & box, const std::string & file)
+void write_window(const libMesh::MeshBase & mesh, const std::vector<const FromWall *> & ways, const std::vector<std::string> & names, const std::vector<double> & box, const std::string & file)
 {
   double layer = 0, near = 1e30;
   if (mesh.mesh_dimension() == 3)
@@ -180,8 +181,8 @@ void write_window(const libMesh::MeshBase & mesh, const std::vector<const FromWa
   if (!out)
     throw std::runtime_error(file + " can not be written");
   std::fputs("# for each corner: x y, the exact direction's x y z and distance, Poisson's", out);
-  for (const double e : lengths)
-    std::fprintf(out, ", smoothed %g", e);
+  for (const auto & name : names)
+    std::fprintf(out, ", %s", name.c_str());
   std::fprintf(out, "; z = %g\n", layer);
   const auto put = [&](const libMesh::Elem & face) {
     for (const auto & n : face.node_ref_range())
@@ -220,6 +221,18 @@ int main(int argc, char ** argv)
         lengths.push_back(std::atof(one.c_str())), good = good && lengths.back() > 0;
       good = good && !lengths.empty(), k += 2;
     }
+  std::vector<Reach> reaches; // in parts of the furthest distance
+  if (good && k < argc && std::string(argv[k]) == "growing")
+    {
+      std::istringstream in(k + 1 < argc ? argv[k + 1] : "");
+      for (std::string one; std::getline(in, one, ',');)
+        {
+          const auto colon = one.find(':');
+          good = good && colon != std::string::npos;
+          reaches.push_back({std::atof(one.c_str()), good ? std::atof(one.c_str() + colon + 1) : 0}), good = good && reaches.back().floor > 0;
+        }
+      good = good && !reaches.empty(), k += 2;
+    }
   const bool window = good && k < argc && std::string(argv[k]) == "window";
   if (window && k + 6 >= argc)
     good = false;
@@ -231,7 +244,7 @@ int main(int argc, char ** argv)
     }
   if (!good)
     {
-      std::fprintf(stderr, "usage: compare_poisson SHAPE SIZE | FILE WALL [smoothed E[,E...]] [window X0 X1 Y0 Y1 Z OUT] [--multigrid] [PETSc's options]\n");
+      std::fprintf(stderr, "usage: compare_poisson SHAPE SIZE | FILE WALL [smoothed E[,E...]] [growing FLOOR:GROWTH[,...]] [window X0 X1 Y0 Y1 Z OUT] [--multigrid] [PETSc's options]\n");
       return 2;
     }
   const std::string what = argv[1];
@@ -271,8 +284,9 @@ int main(int argc, char ** argv)
           }
       std::printf("  least squares against elements: the distance differs by at most %.2g of the furthest; the direction, in the lower half, by at most %.2g degrees\n", most, turned);
       std::vector<const FromWall *> ways{&exact, &poisson};
-      std::vector<FromWall> smoothed(lengths.size());
-      if (!lengths.empty())
+      std::vector<FromWall> smoothed(lengths.size()), growing(reaches.size());
+      std::vector<std::string> names;
+      if (!lengths.empty() || !reaches.empty())
         {
           shares(mesh, exact, poisson, "Poisson's");
           std::set<libMesh::boundary_id_type> sets;
@@ -309,14 +323,40 @@ int main(int argc, char ** argv)
               compare(mesh, exact, from, "smoothed", "smoothed");
               shares(mesh, exact, from, "the smoothed");
             }
-          for (const auto & from : smoothed)
-            ways.push_back(&from);
+          std::vector<double> last;
+          for (std::size_t i = 0; i < reaches.size(); ++i)
+            {
+              std::printf("-- growing, e from %g of the furthest to %g of the distance: ", reaches[i].floor, reaches[i].growth);
+              growing[i] = {std::vector<double>(mesh.max_node_id()), std::vector<Point>(mesh.max_node_id())};
+              lap();
+              try
+                {
+                  const auto solved = solve_eikonal(mesh, {reaches[i].floor * far, reaches[i].growth}, exact, wall, outer, last, how);
+                  std::printf("%d steps in %.2f s, from %s\n", solved.steps, lap(), last.empty() ? "the exact distance" : "the last one's field");
+                  last = growing[i].distance = solved.field;
+                }
+              catch (const std::exception & e)
+                {
+                  std::printf("%s, %.2f s\n", e.what(), lap());
+                  continue;
+                }
+              const auto g = gradient_by_elements(mesh, last);
+              for (std::size_t n = 0; n < g.size(); ++n)
+                growing[i].direction[n] = g[n].norm() > 0 ? Point(g[n] / g[n].norm()) : Point();
+              compare(mesh, exact, growing[i], "growing", "growing");
+              shares(mesh, exact, growing[i], "the growing");
+            }
+          char name[60];
+          for (std::size_t i = 0; i < smoothed.size(); ++i)
+            ways.push_back(&smoothed[i]), std::snprintf(name, sizeof name, "smoothed %g", lengths[i]), names.push_back(name);
+          for (std::size_t i = 0; i < growing.size(); ++i)
+            ways.push_back(&growing[i]), std::snprintf(name, sizeof name, "growing %g:%g", reaches[i].floor, reaches[i].growth), names.push_back(name);
           rusage used;
           getrusage(RUSAGE_SELF, &used);
           std::printf("  the most memory the program had: %.2f GB\n", used.ru_maxrss * 1024. / 1e9);
         }
       if (window)
-        write_window(mesh, ways, lengths, box, out);
+        write_window(mesh, ways, names, box, out);
       return 0;
     }
   catch (const std::exception & e)

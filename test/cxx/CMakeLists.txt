@@ -1,6 +1,6 @@
 find_program(NCDUMP ncdump REQUIRED HINTS "$ENV{LIBMESH_DIR}/bin") # the layout tests look at a file with it
 
-foreach(name mesh_file case faults field front grid panels spacing lines competitors generator recover wall_distance)
+foreach(name mesh_file case faults field nonlinear front grid panels spacing lines competitors generator recover wall_distance)
   add_executable(test_${name} test_${name}.C)
   target_link_libraries(test_${name} PRIVATE meshgen)
   target_compile_definitions(test_${name} PRIVATE NCDUMP="${NCDUMP}" TEST_DATA="${PROJECT_SOURCE_DIR}/test/data")
@@ -12,6 +12,12 @@ endforeach()
 foreach(group "off-centre circles: errors at 24, 48, 96, 192 columns, and orders" "confocal ellipses: the same" "the circles' biquadratic drift, on more meshes" "straight edges" "corners: the direction's error in degrees at 48, 96, 192 columns" "linear and quadratic fields" "ends of two kinds" "a mirrored mesh"
               "a whole ring" "between spheres" "a source that varies" "a source and values" "Poisson's field over a wall" "the smoothed eikonal" "the slope outside" "multigrid and the direct solve" "side sets by name" "refusals")
   add_test(NAME "field: ${group}" COMMAND test_field "${group}")
+endforeach()
+
+add_test(NAME "nonlinear: the jacobian" COMMAND test_nonlinear "the jacobian" -nonlinear_snes_test_jacobian)
+set_tests_properties("nonlinear: the jacobian" PROPERTIES FAIL_REGULAR_EXPRESSION "J\\|\\|_F = [0-9.]+(e-0[0-6]|e[+]|,);is not looked at;FAILED") # over 1e-6 of the Jacobian
+foreach(group "a constant reach" "a flat wall" "a growing reach" "refusals")
+  add_test(NAME "nonlinear: ${group}" COMMAND test_nonlinear "${group}")
 endforeach()
 
 foreach(group "concentric circles" "smooth shapes" "a fine nose" "a fillet" "wall sizes" "facing the stream" "a shock over a corner" "the axis rule" "the exit column" "corners" "the corner's own line"

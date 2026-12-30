@@ -1,6 +1,6 @@
 # Multigrid, ranks and the smooth direction
 
-The sprint of `docs/SPRINT-eikonal.md`. So far: part G, steps G1 to G4, and steps E1 to E3. **The recommendation at the end of G2 is replaced by the one at the end of G3.**
+The sprint of `docs/SPRINT-eikonal.md`. So far: part G, steps G1 to G4, and steps E1 to E4. **The recommendation at the end of G2 is replaced by the one at the end of G3.**
 
 ## G1: three multigrid packages on their defaults
 
@@ -561,7 +561,7 @@ against e, which it is not. **Take the direction only and keep the exact distanc
 ```sh
 bin/dev experiments/b4-wall-distance/compare_poisson.sh out/baseline out/smoothed smoothed > experiments/eikonal/data/compare.txt       # meshes from experiments/baseline.sh; 25 s
 conda-env-c9294c14e294/bin/python experiments/b4-wall-distance/pictures.py out/smoothed                                                  # the four pictures
-bin/dev build/experiments/compare_poisson sphere 127 smoothed 0.05 --multigrid > experiments/eikonal/data/compare-large.txt              # alone on the machine, 3 minutes
+bin/dev build/experiments/compare_poisson sphere 127 smoothed 0.05 --multigrid > experiments/eikonal/data/compare-large.txt              # alone on the machine, 2 minutes
 ```
 
 ### S5: against the exact direction
@@ -615,9 +615,9 @@ Parts of the mesh, by area or volume, where the direction is over 5, 10 and 20 d
 | nodes | exact search | Poisson | smoothed | |
 |:--|--:|--:|--:|:--|
 | flare, 684,873, QUAD4 | 0.36 s | 3.7 s | 2.7 to 2.9 s | direct, others running beside it |
-| sphere, 2,097,152, HEX8 | 14.2 s | 58 s | 98 s, e = 5% | multigrid, alone; 5.0 GB for all three |
+| sphere, 2,097,152, HEX8 | 8.2 s | 25 s | 55 s, e = 5% | multigrid, alone; 5.0 GB for all three |
 
-The smoothed direction needs the exact one first, so its cost comes on top. Multigrid takes longer for it than for Poisson's field because its tolerance is 1e-40 and not 1e-10. The search was timed at 8.3 s before (B4) by a program of its own on another mesh of this size; why it is 14.2 here was not looked into.
+The smoothed direction needs the exact one first, so its cost comes on top. Multigrid takes longer for it than for Poisson's field because its tolerance is 1e-40 and not 1e-10. **Corrected in E4:** this row first said 14.2, 58 and 98 s. Something else must have had the machine then: the same command, run again, gives the times above, and the search's agrees with B4's 8.3 s.
 
 ### What it says for E4
 
@@ -626,3 +626,80 @@ One e has to serve the nose, about 0.1 mm in radius, and outer cells that span a
 No job uses what changed here, and no file under `src/` did, so A5 was not run again. All tests pass, 84 in C++ and 25 in Python, six at once.
 
 **A crash that is not ours.** With eleven tests at once one program crashed as it started. The crash was caught again, 5 times in 440 starts, each time in the same place: inside `MPI_Init`, where MPI's library UCX sets up its shared memory, before any code of ours. With `UCX_TLS=self`, which turns that memory off, there was none in 660. Six at once has not shown it.
+
+## E4: the nonlinear form, whose smoothing grows with the distance
+
+**What it is for.** The linear form has one length e for the whole mesh. The nose wants a small one and the outer cells a large one. Solved for d itself, |grad d|^2 - e lap(d) = 1, the equation lets e be small at the wall and grow with d.
+
+**In short.** It works, on every shape, in 3 to 5 steps of Newton's method. With e = 5% of the distance the direction round the flare's nose is within 7 degrees of the exact one, where the linear form was up to 18 off, and the corner's turn opens as a fan. The largest angle anywhere on the flare is 15 degrees: half
+the corner's turn, on its bisector, which any smooth direction has. The distance is good too, within 14%. It costs about as much as the linear form in 3D, and several times as much in the plane.
+
+### What is solved
+
+- **e = sqrt(floor^2 + (eps d)^2)**, and not the larger of the two as the plan had it. The equation holds the slope of e, and where that jumps Newton's method came to a stand: 50 steps and no answer. The square root has the same two ends and no jump. [measured]
+- **Newton's method** is PETSc's SNES, from the exact distance, with the exact slope on every side that is not wall (decision 12). It stops when the miss is 1e-12 of what a source of 1 would be, plus what rounding leaves of the terms that cancel. Without that second part, large eps on thin cells "failed" at a miss
+  of 1e-14 which no step could lower.
+- **Each step** is a direct solve (UMFPACK), or GMRES with multigrid: `Solver::multigrid`, as for the other solves. hypre's usual smoother fails where e is small against the cells, since the equation is then mostly transport. An incomplete factorisation as the smoother of the two finest levels does not.
+
+```sh
+bin/dev ctest --test-dir build -R nonlinear                                                                                             # S2, S3 and the matrix
+bin/dev experiments/b4-wall-distance/compare_poisson.sh out/baseline out/growing growing > experiments/eikonal/data/compare-growing.txt    # 40 s
+conda-env-c9294c14e294/bin/python experiments/b4-wall-distance/pictures.py out/growing
+bin/dev build/experiments/compare_poisson sphere 127 growing 0.02:0.05 --multigrid > experiments/eikonal/data/compare-growing-large.txt   # alone, 2 minutes
+```
+
+### S2 and S3: against exact fields [measured]
+
+- **One length e:** the linear form's exact fields, flat, wall inside and wall outside, at order 1.98 to 2.18 for d on QUAD4 and HEX8 and 3.6 to 4.3 on QUAD9. S3 is met. HEX8 starts from 16 cells, not 8: on 8 and 12 the order was 2.56 and then 2.30, still falling towards 2.
+- **A growing e:** no closed form is known to us, so the equation along one radius was solved finely by Runge and Kutta's method. Order 2.01 to 2.12 on QUAD4 and HEX8, 3.9 on QUAD9.
+- **A flat wall, tilted ends, any e:** the answer is y. One length gives it to 1e-15. A growing one leaves 1e-5 or so on coarse cells, from the quadrature of the square root, and it falls faster than the cells' order.
+- **The matrix** is PETSc's differences to 6e-8, and a test holds it there.
+
+### S5: against the exact direction
+
+Parts of the mesh over 5 and 10 degrees from the exact direction; nothing is over 20 but in the box. The floor is 0.1% of the furthest distance, 2% in the box.
+
+| shape | Poisson | linear, e = 1% | eps = 0.01 | 0.05 | 0.2 | 1 |
+|:--|:--|:--|:--|:--|:--|:--|
+| made-up flare, 171,717 | 50%, 34% | 0.9%, 0.3% | 0.4%, 0.1% | **1.5%, 0.6%** | 3.8%, 1.6% | 8.6%, 3.6% |
+| made-up double cone, 227,851 | 66%, 49% | 2.3%, 0.4% | 0.3%, 0.1% | **1.0%, 0.3%** | 9.5%, 0.9% | 21%, 8.6% |
+| corner of 30 degrees, 74,305 | 47%, 25% | 3.1%, 0.8% | 1.5%, 0.3% | **5.6%, 1.9%** | 14%, 5.3% | 30%, 11% |
+| three walls, 68,921 | 79%, 64% | w is lost | - | **17%, 7.0%** | 29%, 22% | - |
+| circle, ellipse, sphere | 0; 41%, 21%; 0 | 0 | 0 | 0 | 0 | 0 |
+
+![The flare's corner](figures/growing-corner.png)
+
+![The flare's nose](figures/growing-nose.png)
+
+![The whole flare](figures/growing-whole.png)
+
+The most a direction turns along one cell's edge at the corner, flare level 1, by height as a part of the furthest; the exact one turns by 30:
+
+| height | linear, e = 1% | eps = 0.01 | 0.05 | 0.2 | 1 |
+|:--|--:|--:|--:|--:|--:|
+| 1% to 10% | 11 | 14 | 14 | 14 | 12 |
+| 10% to 30% | 4.2 | 12 | 7.7 | 3.9 | 2.1 |
+| 30% to 60% | 3.0 | 7.5 | 3.0 | 1.5 | 0.8 |
+| over 60% | 2.9 | 4.4 | 1.7 | 0.9 | 0.5 |
+
+- **Round the nose,** in the cells of its picture, the largest angle is 6.8 degrees at eps = 0.05 and 9.0 at 0.2, for the linear form's 17.6 and Poisson's 96.
+- **The two needs are now apart.** The floor sets the nose, and eps sets how wide the corner's fan opens. A larger eps is smoother and further from the exact direction.
+- **Low at the corner it smooths less than the linear form:** 14 degrees along an edge against 11, below 10% of the height. e is small there. A fan starts at a point, so close to the corner it is narrower than a cell.
+- **The cone's blunt tip** is still 31 degrees off in the lowest layers at its worst, for the linear form's 36. The tip there is given one node on the axis, and no e mends that [inferred].
+- **The distance** is 0.96 to 1.14 of the exact one on the flare at eps = 0.05, and 0.98 to 1.00 above a tenth of the height. At the cone's tip it is up to 3.4 times too long, for the linear form's 8.7.
+- **How small a floor:** 0.01% of the furthest still converged on the flare, and gave the distance to 2%. Nothing is lost as w was in S6. 0.3% is worse at the nose (1.38 times the distance) and gains one degree at the corner.
+
+### S7: time and memory, alone on the machine
+
+| nodes | linear form | nonlinear, eps = 0.05 |
+|:--|:--|:--|
+| flare, 684,873, QUAD4 | 2.7 to 2.9 s, direct | 14 s, 1.9 GB, direct; 11 s, 1.4 GB, multigrid |
+| sphere, 2,097,152, HEX8 | 55 s, 5.0 GB, multigrid | 64 s, 7.1 GB, multigrid, 3 steps |
+
+GMRES needs 3 to 8 iterations a step from eps = 0.01 to 1. An incomplete factorisation alone (`-nonlinear_pc_type ilu -nonlinear_ksp_gmres_restart 200`) takes half the time on the sphere, 34 s and 4.8 GB, but its iterations grow with e, from 11 to 94 on the flare.
+
+### What it says for E5 and E6
+
+The nonlinear form with a floor of 0.1% and eps between 0.05 and 0.2 is the one to beat. Which eps is a matter of how the grid lines are to look at the corner, which only the generator's product can say, so E6 should try both. The p form, E5, uses the same solve.
+
+A5 holds: 75 files here and 56 outside are the same, since `src/field.C` lost its side integrals and multigrid settings to two shared headers. All tests pass, 89 in C++ and 25 in Python.

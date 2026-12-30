@@ -1,6 +1,6 @@
 # Sprint: multigrid for the field, several ranks, and a direction that turns smoothly
 
-Status: **agreed 2026-12-29 (decision 6). Part G is done (`experiments/eikonal/REPORT.md`): multigrid has its name in the code, and the default is as it was. Part E is under way: E1 to E3 are done, E4 is next. Part K concludes the sprint (decision 10).** This is the detour that decision 10 of `docs/SPRINT-b4-wall-distance.md`
+Status: **agreed 2026-12-29 (decision 6). Part G is done (`experiments/eikonal/REPORT.md`): multigrid has its name in the code, and the default is as it was. Part E is under way: E1 to E4 are done, E5 is next. Part K concludes the sprint (decision 10).** This is the detour that decision 10 of `docs/SPRINT-b4-wall-distance.md`
 names. The sprint's text, bars, decisions and amendments live here only.
 
 How to read the evidence:
@@ -329,3 +329,6 @@ By the planning session of 2026-12-29.
   corner's bisector meets a tilted outer side, and the smoothed direction is up to 7 degrees off there, within 0.4 e of the side, on any mesh; (3) dd/dn = 1 is as good up to a tilt of about 20 degrees; (4) the corner's numbers now come from an exact integral, and those of the plan stand to a degree.
 - 2026-12-30. **E3 is done:** the new column in `compare_poisson` and `pictures.py`, whose old output is unchanged to the byte, `data/compare.txt`, four pictures and the report's seventh part. On the made-up flare the linear form's direction is over 5 degrees from the exact one on 0.9% of the area, for Poisson's 50%. What it leaves for E4 is the nose, up to 18 degrees off at the smallest sensible e. It also
   says: (1) the direction is to be used and the distance is not; (2) at the wall itself no smoothing helps, since the wall turns there; (3) e should be about what the largest cell spans, and not the smallest that keeps w; (4) one two-million-node solve in 3D takes 98 s by multigrid. For part K: MPI itself crashes now and then as a program starts, in UCX's shared memory, when about eleven start at once (the report has the counts); on several ranks that memory is what they talk through.
+- 2026-12-30. **E4 is done, and it converges:** `src/nonlinear.h`, S2 and S3 met, `data/compare-growing.txt`, three pictures and the report's eighth part. A constant e and every eps from 1 to 0.01 converge on every shape in 3 to 5 steps, so E5 stays in. Differences from the plan: (1) e is the square root of the
+  sum of the squares, not the larger of the two, whose jump in slope stops Newton's method; (2) HEX8 starts from 16 cells in S3; (3) 3D is in reach too, by GMRES and multigrid with an incomplete factorisation as smoother: two million nodes in 64 s. **For E6:** a floor of 0.1% of the furthest distance, and eps of 0.05 and
+  0.2. **Correction to E3's entry:** its two-million-node solve takes 55 s, not 98; the machine was busy the first time.
