@@ -52,12 +52,12 @@ def runs():
                         yield cells, size, first, solver
 
 
-def solve(run, limit):
-    """The run's line of the table"""
+def solve(run, limit, options=None, **how):
+    """The run's line of the table. With `options` the solver is only a name for them; `how` goes to subprocess.run"""
     cells, size, first, solver = run
     line = "%-6s %5d %8d %6s %-8s" % (cells, size, nodes(cells, size), first, solver)
     try:
-        p = subprocess.run([PROGRAM, cells, str(size), first, *SOLVERS[solver], *SAY], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=limit)
+        p = subprocess.run([PROGRAM, cells, str(size), first, *(SOLVERS[solver] if options is None else options), *SAY], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=limit, **how)
     except subprocess.TimeoutExpired:
         return line + " FAILED: stopped after %g s" % limit
     its = re.search(r"(CONVERGED|DIVERGED)_(\w+) iterations (\d+)", p.stdout)
@@ -67,6 +67,38 @@ def solve(run, limit):
         said = [s for s in p.stdout.splitlines() if s.strip() and "Warning, This code is" not in s]
         return line + " FAILED: exit %d; %s; %s" % (p.returncode, its[0] if its else "no word from the solver", said[-1].strip() if said else "no output")
     return line + " %5s %8s %8s %10s %10s %10.2e" % (its[3], rest[1], rest[2], rest[3], rest[4], float(residual[1]))
+
+
+def side_by_side(todo, need, work, jobs, gigabytes):
+    """work(run) for every run, the largest first, at most `jobs` at once and within the memory that need(run) expects. Returns the lines by run"""
+    most = max(map(need, todo))
+    if most > gigabytes:
+        sys.exit("one run needs %.1f GB, over the %g allowed" % (most, gigabytes))
+    lines, free, room = {}, [gigabytes], Condition()
+
+    def one(run):
+        try:
+            lines[run] = work(run)
+        finally:
+            with room:
+                free[0] += need(run)
+                room.notify_all()
+        print(lines[run], file=sys.stderr, flush=True)
+
+    with ThreadPoolExecutor(jobs) as pool:
+        waiting, begun = sorted(todo, key=lambda r: -need(r)), []
+        while waiting:
+            with room:
+                fits = next((r for r in waiting if need(r) <= free[0]), None) if sum(not f.done() for f in begun) < jobs else None
+                if fits is None:
+                    room.wait(1)
+                    continue
+                free[0] -= need(fits)
+            waiting.remove(fits)
+            begun.append(pool.submit(one, fits))
+    for f in begun:
+        f.result() # an error in the work is raised here
+    return lines
 
 
 def main():
@@ -82,38 +114,11 @@ def main():
         for r in todo:
             print("%-28s %6.2f GB" % ("%s %d %s %s" % r, expected(r[0], r[1], r[3])))
         return 0
-    most = max((expected(c, s, v) for c, s, _, v in todo), default=0)
-    if not todo or most > args.gigabytes:
-        print("nothing to run" if not todo else "one run needs %.1f GB, over the %g allowed" % (most, args.gigabytes), file=sys.stderr)
+    if not todo:
+        print("nothing to run", file=sys.stderr)
         return 2
-
-    lines, free, room = {}, [args.gigabytes], Condition()
-
-    def one(run):
-        need = expected(run[0], run[1], run[3])
-        try:
-            lines[run] = solve(run, args.limit)
-        finally:
-            with room:
-                free[0] += need
-                room.notify_all()
-        print(lines[run], file=sys.stderr, flush=True)
-
     start = time.monotonic()
-    with ThreadPoolExecutor(args.jobs) as pool:
-        waiting, under_way = sorted(todo, key=lambda r: -expected(r[0], r[1], r[3])), []
-        while waiting:
-            with room:
-                under_way = [f for f in under_way if not f.done()]
-                fits = next((r for r in waiting if expected(r[0], r[1], r[3]) <= free[0]), None) if len(under_way) < args.jobs else None
-                if fits is None:
-                    room.wait(1)
-                    continue
-                free[0] -= expected(fits[0], fits[1], fits[3])
-            waiting.remove(fits)
-            under_way.append(pool.submit(one, fits))
-    for f in under_way:
-        f.result()
+    lines = side_by_side(todo, lambda r: expected(r[0], r[1], r[3]), lambda r: solve(r, args.limit), args.jobs, args.gigabytes)
     print("== %d runs, at most %d at once, %.0f s\n%s" % (len(todo), args.jobs, time.monotonic() - start, HEAD))
     print("\n".join(lines[r] for r in todo))
     return 0

@@ -1,6 +1,6 @@
 # Sprint: multigrid for the field, several ranks, and a direction that turns smoothly
 
-Status: **agreed 2026-12-29 (decision 6). G1 is done (`experiments/eikonal/REPORT.md`); G2 is next, its settings proposed there and not yet agreed.** This is the detour that decision 10 of `docs/SPRINT-b4-wall-distance.md`
+Status: **agreed 2026-12-29 (decision 6). G1 and G2 are done (`experiments/eikonal/REPORT.md`); G3 is next, with ML and hypre (decision 8).** This is the detour that decision 10 of `docs/SPRINT-b4-wall-distance.md`
 names. The sprint's text, bars, decisions and amendments live here only.
 
 How to read the evidence:
@@ -83,6 +83,9 @@ All are the user's, 2026-12-29. Quotation marks hold the user's words. The rest 
    exact distance as one of the four ways of E2; no fixed limit on memory; a step on ranks that leaves the mesh whole on every rank; the p form dropped first if
    time runs short; the name `experiments/eikonal/`; and a status line and an amendment in `docs/PLAN.md`. p = 16 was proposed as the furthest.
    Read here from the second sentence: **p = 2, 4 and 8, and no further.**
+7. **G2's settings, and A1 on QUAD9.** "I agree, let's proceed with G2". Asked, and so agreed: the twelve settings and the five meshes of G1's report; A1 is read only on meshes whose own error is over 1e-9, since finer QUAD9 meshes are too near round-off; and a few
+   lines in `time_poisson.C` that write its field.
+8. **What goes into G3.** "Yes I agree with the g3 plan and commit". Asked, and so agreed: ML on its defaults and hypre by setting 11 of the report both go through G3; the tolerance is 1e-10 on QUAD4 and HEX8 and 1e-13 on QUAD9. Which of the two is named in the code is not decided yet.
 
 ## What is known at the start
 
@@ -297,3 +300,6 @@ By the planning session of 2026-12-29.
 - 2026-12-29. **G1 is done:** `experiments/eikonal/multigrid.py`, its data and `REPORT.md`. 116 solves, none failed, and the probe's table comes out again to the last iteration. What it changes in this plan: (1) "in the plane neither beats CHOLMOD" holds for
   first cells of 1e-5 and thinner, not for 1e-3; (2) A1 can not be read on QUAD9 at the middle and largest sizes, where two direct solves differ by more than a thousandth of the mesh's own error, or near it: how to read it there is the user's to say; (3) ML's use of coordinates can not be tried by options
   alone, since PETSc ignores it unless the program gives the coordinates; (4) A1 needs `time_poisson` to write its field, which is a few lines of C++ in G2. A dozen settings for G2 are proposed in the report.
+- 2026-12-29. **G2 is done:** `experiments/eikonal/tuning.py`, its data and the report's second part. A1 (by subtracting fields) and A3 are met by ML on its defaults and by hypre with a strength threshold of 0.5, HMIS coarsening, ext+i interpolation and at most 4 entries a row; A2 waits for G3. A tolerance
+  of 1e-10 is enough on QUAD4 and HEX8, and 1e-13 on QUAD9. Two settings of GAMG were stopped after 400 s on the large mesh. A correction: "No page read says anything on thin cells" is wrong, since PETSc's manual names highly stretched grids among what its parameters may not fix. ML is recommended, with hypre in
+  reserve; the choice is the user's.

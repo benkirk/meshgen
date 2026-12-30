@@ -1,6 +1,6 @@
 # Multigrid, ranks and the smooth direction
 
-The sprint of `docs/SPRINT-eikonal.md`. So far: step G1.
+The sprint of `docs/SPRINT-eikonal.md`. So far: steps G1 and G2.
 
 ## G1: three multigrid packages on their defaults
 
@@ -117,3 +117,97 @@ diagonals and 0.15 drops them. The risk is in cells about as tall as long, where
 - Then the tolerance, for the best one or two: 1e-6 to 1e-12. `-ksp_rtol` on the command line does take the place of the code's 1e-13 [measured: 7 iterations at 1e-6 and 14 at 1e-10 on a small HEX8 mesh].
 - **Left out of the plan's list:** ML's use of coordinates, because PETSc ignores the option unless the program hands it the coordinates, and that is C++ [measured: it is reported as unused]; and ML's number of levels, since its limit of 10 is not what holds it back [inferred].
 - **G2 needs a way to subtract two fields** for A1: an option of `time_poisson` that writes its field, a few lines.
+
+## G2: a dozen settings, and the tolerance
+
+**What it is for.** On thin cells every package's iterations grow. Can its documented settings stop that? And how early may the solve stop and still give the direct solve's field?
+
+**In short.** hypre gains most: with a strength threshold of 0.5 and its newer coarsening it is 6 times faster in 3D than on PETSc's defaults, and needs the fewest iterations of all on thin cells. ML and GAMG are best left alone: a threshold makes them worse.
+ML on its defaults is still the lightest in 3D and a little the faster. Bars A1 and A3 are met by both. A tolerance of 1e-10 is enough on QUAD4 and HEX8; QUAD9 needs 1e-12 or 1e-13.
+
+### What was run
+
+2026-12-29, the settings of the table above, unchanged, on its five meshes, and beside them the packages' defaults, CHOLMOD, and in the plane LU. PETSc reported none of the options as unused.
+
+```sh
+run="bin/dev python3 experiments/eikonal/tuning.py"
+$run                                                                                             # data/tuning.txt: up to six at once, 10 minutes
+some="--setting ml --setting hypre-hmis-0.5 --rtol 1e-6 --rtol 1e-8 --rtol 1e-10 --rtol 1e-12 --rtol 1e-13"
+$run $some --mesh "hex8 48 1e-3" --mesh "hex8 48 1e-5" --mesh "quad4 512 1e-7" --mesh "quad9 512 1e-7"      # data/tolerance.txt: 1 minute
+$run $some --mesh "hex8 96 1e-5" --jobs 1                                                        # data/tolerance-alone.txt: one at a time, 5 minutes
+```
+
+(Under bash: zsh does not split `$run` into words.) `time_poisson` now writes its field with `--field FILE`, and the script subtracts it from CHOLMOD's. **A1's number** is the largest difference between the two, over the largest error of CHOLMOD's field against the exact one. The bar is 0.001.
+
+### The settings
+
+Iterations, and time side by side with other runs, so loose. [measured]
+
+| setting | HEX8 117,649, 1e-3 | HEX8 117,649, 1e-5 | HEX8 912,673, 1e-5 | QUAD4 525,825, 1e-7 | QUAD9 525,825, 1e-7 |
+|:--|:--|:--|:--|:--|:--|
+| ML, defaults | 24, 1.2 s | 47, 1.8 s | 70, 19 s | 153, 10 s | 318, 20 s |
+| 1: threshold 0.08 | 33, 1.5 s | 52, 2.0 s | 87, 26 s | 193, 13 s | 302, 20 s |
+| 2: threshold 0.15 | 43, 1.8 s | 55, 2.2 s | 93, 28 s | 246, 17 s | 323, 24 s |
+| 3: MIS | 24, 1.7 s | 47, 2.2 s | 71, 35 s | 157, 11 s | 318, 22 s |
+| 4: MIS, 0.08 | 33, 3.1 s | 54, 2.4 s | 89, 35 s | 214, 15 s | 325, 23 s |
+| GAMG, defaults | 61, 2.9 s | 121, 2.2 s | 196, 27 s | 435, 13 s | 509, 20 s |
+| 5: threshold 0.08 | 69, 4.1 s | 122, 5.1 s | 202, 160 s | 422, 17 s | 460, 24 s |
+| 6: threshold 0.15 | 98, 7.9 s | 137, 15 s | **failed** | 517, 42 s | 541, 115 s |
+| 7: slower coarsening | 58, 1.8 s | 117, 2.5 s | 186, 28 s | 402, 17 s | 467, 25 s |
+| 8: slower, 0.08 | 69, 26 s | 115, 41 s | **failed** | 382, 44 s | 422, 85 s |
+| hypre, defaults | 26, 7.0 s | 46, 8.1 s | 71, 129 s | 176, 31 s | 205, 30 s |
+| 9: strength 0.5 | 21, 3.1 s | 36, 3.1 s | 57, 40 s | 94, 7.7 s | 92, 8.6 s |
+| 10: HMIS, ext+i, 4 | 33, 2.4 s | 68, 4.0 s | 100, 46 s | 180, 19 s | 298, 33 s |
+| **11: 10 with 0.5** | 22, 1.6 s | 38, 2.0 s | 60, 21 s | 95, 7.6 s | 93, 10 s |
+| 12: 10, aggressive | 52, 1.9 s | 91, 2.9 s | 151, 36 s | 362, 18 s | 452, 27 s |
+| CHOLMOD | 4.1 s | 4.1 s | 163 s | 2.2 s | 1.7 s |
+
+- **The two failures** are GAMG with a threshold on the large mesh: each was stopped by the script's limit of 400 s. They did not run out of memory and did not diverge; what they would have reached is not known.
+- **hypre: the reasoning about strong ties held.** A limit of 0.5, over the diagonals' 0.25, cuts the iterations by a fifth to a half, and the memory in 3D from 4.4 to 2.6 GB. The newer coarsening alone costs iterations; the two together give the few iterations of the one at the price of the other, in 2.1 GB.
+- **ML and GAMG: it did not.** Dropping weak ties took more iterations nearly everywhere, and GAMG up to 14 times longer. Why was not looked into.
+- **Nothing makes the iterations level on thin cells.** Setting 11 still goes from 38 to 60 between the two HEX8 sizes.
+- **A correction to G1 and to the plan,** which say that no page read mentions thin cells. PETSc's manual, the chapter on KSP, does: it lists "highly stretched grids or highly anisotropic problems" among what may slow multigrid down and "may not be fixed with parameters in PETSc currently". It gives 0.01 to 0.05 as typical thresholds for GAMG, so our 0.08 and 0.15 were high. [read in documentation]
+
+### The tolerance
+
+A1's number for the two best. Bold: the bar is missed. [measured]
+
+| tolerance | HEX8 117,649, 1e-3 | HEX8 117,649, 1e-5 | HEX8 912,673, 1e-5 | QUAD4 525,825, 1e-7 | QUAD9 525,825, 1e-7 |
+|:--|:--|:--|:--|:--|:--|
+| ML 1e-6 | **1.8e-3** | **3.2e-3** | **1.9e-2** | **0.41** | **480** |
+| 1e-8 | 4.3e-5 | 1.7e-5 | 2.4e-4 | **9.5e-3** | **2.9** |
+| 1e-10 | 5.1e-7 | 2.9e-7 | 4.9e-6 | 6.3e-5 | **6.5e-2** |
+| 1e-12 | 2.6e-9 | 3.3e-9 | 3.7e-8 | 8.5e-7 | 8.2e-4 |
+| 1e-13 | 4.3e-10 | 2.6e-10 | 4.0e-9 | 3.2e-8 | 1.1e-4 |
+| hypre, setting 11, 1e-6 | **2.8e-3** | **2.6e-3** | **4.2e-2** | **0.67** | **150** |
+| 1e-8 | 2.1e-5 | 2.8e-5 | 1.3e-4 | 8.5e-4 | **46** |
+| 1e-10 | 4.9e-7 | 1.4e-7 | 2.4e-6 | 2.4e-5 | **6.5e-2** |
+| 1e-12 | 5.6e-9 | 5.0e-9 | 2.0e-8 | 2.0e-7 | **5.9e-3** |
+| 1e-13 | 5.8e-10 | 1.8e-10 | 2.0e-9 | 1.8e-8 | 1.2e-4 |
+
+- **QUAD4 and HEX8: 1e-10,** with 16 times to spare on the worst mesh. 1e-8 is too loose for ML on thin QUAD4 cells, and only just enough for hypre.
+- **QUAD9: ML needs 1e-12, with almost nothing to spare; hypre needs 1e-13.** The mesh's own error is 2,300 times smaller there than on QUAD4, so the solve has to be that much better. LU's field, for comparison, is 2.7e-5 from CHOLMOD's.
+- By decision 7, A1 is not read on meshes whose own error is under 1e-9.
+
+### Against CHOLMOD, alone on the machine
+
+HEX8, 912,673 nodes, first cell 1e-5. [measured, `data/tolerance-alone.txt`]
+
+| solver | tolerance | iterations | time | memory |
+|:--|:--|--:|--:|--:|
+| ML, defaults | 1e-10 | 43 | 12.2 s | 1.30 GB |
+| | 1e-13 | 70 | 18.6 s | 1.30 GB |
+| hypre, setting 11 | 1e-10 | 42 | 15.9 s | 2.07 GB |
+| | 1e-13 | 60 | 20.4 s | 2.06 GB |
+| CHOLMOD | | | 142.8 s | 11.8 GB |
+
+### The bars
+
+- **A1 is met** by ML and by setting 11, by subtracting fields, at 1e-10 on the four meshes of linear cells and at 1e-13 on all five.
+- **A2 is not settled here:** it asks for two million nodes, which is G3. Between the two HEX8 sizes at 1e-5 and 1e-13 the time grows as N^1.16 for ML and N^1.15 for setting 11, the smaller size timed side by side.
+- **A3 is met:** 12 times faster than CHOLMOD for ML and 9 times for setting 11, at 1e-10.
+
+### What is recommended
+
+**ML on its defaults, with a tolerance of 1e-10 for linear cells and 1e-13 for QUAD9; hypre by setting 11 as the reserve; both to go through G3.** Multigrid is wanted for 3D, and there ML is the faster by a quarter at 1e-10, on two thirds of the memory. In the plane setting 11 is the better, but CHOLMOD beats both there.
+Two things could turn it round, and G3 and part K will show them: hypre's iterations grow less on thin cells, and ML is old code that has not been tried on several ranks. The choice is the user's.
