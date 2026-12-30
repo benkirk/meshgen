@@ -11,7 +11,7 @@ LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 TICKED = re.compile(r"`([\w.-]+(?:/[\w.-]+)+/?)`")
 HOME = re.compile(r"(?:^|[^\w.])(?:~/|/(?:Users|home)/)\w")
 # A plan names files it intends to create: its links are checked, its back-ticked paths are not.
-PLANS = {"docs/PLAN.md", "docs/SPRINT-b4-wall-distance.md"}
+PLANS = {"docs/PLAN.md", "docs/SPRINT-b4-wall-distance.md", "docs/SPRINT-eikonal.md"}
 
 
 def repo_files():
