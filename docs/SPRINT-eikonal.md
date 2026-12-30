@@ -1,6 +1,6 @@
 # Sprint: multigrid for the field, several ranks, and a direction that turns smoothly
 
-Status: **agreed 2026-12-29 (decision 6). Part G is done (`experiments/eikonal/REPORT.md`): multigrid has its name in the code, and the default is as it was. Part E is under way: E1 to E6 are done; the choice of the direction product, which closes E6, is with the user, and then E7. Part K concludes the sprint (decision 10).** This is the detour that decision 10 of `docs/SPRINT-b4-wall-distance.md`
+Status: **agreed 2026-12-29 (decision 6). Part G is done (`experiments/eikonal/REPORT.md`): multigrid has its name in the code, and the default is as it was. Part E is done, and the direction is chosen (decision 14). Part K is next and concludes the sprint (decision 10).** This is the detour that decision 10 of `docs/SPRINT-b4-wall-distance.md`
 names. The sprint's text, bars, decisions and amendments live here only.
 
 How to read the evidence:
@@ -92,6 +92,8 @@ All are the user's, 2026-12-29. Quotation marks hold the user's words. The rest 
 11. **S1 is judged by the root mean square** (2026-12-30). "Yes I am", to: "Are you happy to judge S1 on the typical error". The test goes on watching the largest error too, with a lower bar in the two places that E1's report names.
 12. **The outer side gets the exact slope** (2026-12-30). "Yes to both", to: "Do you agree that E3 uses the exact slope on every side that is not wall?" and to E2's commit. Read here: E4 and E6 use it too, as E2 was to decide for E3 to E6; the p form can not take it.
 13. **The rest of part E is one run** (2026-12-30). "Can we replan E as a single sprint with compact and not handoff for each step?" How it is run is under "Part E" below. "Yes please", to: "Shall I run E3 to E6 this way, starting now, with one local commit to `main` after each step (this plan change goes in with E3's) and no push?"
+14. **The smooth direction is the nonlinear form's** (2026-12-30). "I think s." and then "Yes", to: "Shall I go ahead on that basis: E4's form with 10% as the default, and the p form kept only as a tested comparison?" So: e = sqrt(floor^2 + (eps d)^2), eps a setting, 0.1 by default; the p form keeps its code and test and is not offered.
+    It answers the looking-again that decision 11 of B4 asked for. The exact distance stays the distance. Making the direction a product comes after this sprint.
 
 ## What is known at the start
 
@@ -335,3 +337,6 @@ By the planning session of 2026-12-29.
 - 2026-12-30. **E5 is done, and p = 2, 4 and 8 converge everywhere:** S4 met, `data/compare-power.txt` and the report's ninth part. At p = 8 the direction is over 5 degrees off on 10% of the made-up flare, for E4's 1.5% at eps = 0.05, and up to 46 degrees off along the outer side. It also mends a crash in E4's code, in hypre's
   multigrid when there was nothing to solve or the command line chose another preconditioner.
 - 2026-12-30. **E6's comparison is done,** the report's tenth part, with pictures of every arm. Recommended there: the nonlinear form with a floor of 0.1% of the furthest distance and eps as a setting, 0.1 by default. **The choice is the user's and is open.**
+- 2026-12-30. **E7: part E is closed** with decision 14. Points 3 and 4 of the done-state are met; 1 was met by part G; 2 is part K's. Added on the way: (1) with a floor of 0.01% in place of 0.1% the nonlinear form is level with the p form in angle at the double cone's tip and better on the flare, `data/compare-floor.txt`, so the floor should be a setting too; (2) "the p form
+  can not take it", in decision 12 and in "What is known of the p form", is wrong: a flux made of the exact distance fits its formula [derived, not run; the report's part E7]; (3) HONEE's page was read again [D], and its code [C]: p = 2 alone by default, no flux on every side that is not wall, as this plan had it.
+- **For part K:** `solve_nonlinear` refuses more than one rank as `solve_laplace` does, and the test of S3 on 2 ranks moves there (decision 10).

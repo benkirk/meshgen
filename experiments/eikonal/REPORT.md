@@ -1,6 +1,6 @@
 # Multigrid, ranks and the smooth direction
 
-The sprint of `docs/SPRINT-eikonal.md`. So far: part G, steps G1 to G4, and steps E1 to E6; the choice of E6 is the user's and is open. **The recommendation at the end of G2 is replaced by the one at the end of G3.**
+The sprint of `docs/SPRINT-eikonal.md`. So far: part G, steps G1 to G4, and part E, steps E1 to E7. Part K, several ranks, is still to come. **The recommendation at the end of G2 is replaced by the one at the end of G3.**
 
 ## G1: three multigrid packages on their defaults
 
@@ -735,7 +735,7 @@ returns such a guess as it is, and leaves the choice alone when the command line
 
 ## E6: every arm side by side
 
-**What it is for.** To choose the direction that the generator gives. Nothing new is solved here: the numbers are those of E3, E4 and E5, each from its own data file, and the pictures are drawn from one run with every arm in it (`out/power`, by `compare_poisson.sh ... power` and `pictures.py`).
+**What it is for.** To choose the direction that the generator gives. Nothing new is solved here: the numbers are those of E3, E4 and E5, each from its own data file, and the pictures are drawn from one run with every arm in it (`compare_poisson.sh ... power`, then `pictures.py`, as in E5).
 
 **In short.** The nonlinear form of E4 is the best of the smooth directions wherever it can be told apart, and the only one that is right at the nose, at the outer side and at the corner together. **Recommended: that form, with a floor of 0.1% of the furthest distance and eps left as a setting, 0.1 unless told otherwise.** The exact
 distance stays what the generator measures with.
@@ -785,3 +785,27 @@ The linear form loses w where a cell spans over about 2.2 e, so its outer cells 
 - **Which eps:** it is how wide the corner's fan opens. 0.05 stays nearest the exact direction, 0.2 turns the least from cell to cell, and 0.1 lies between them in every row where it was measured. No measure here says which makes the better grid; that needs the generator to use it.
 
 **What none of them does:** smooth the lowest layers. The wall itself turns there, and the turn from the corner's node to the next is 15 degrees for every arm.
+
+## E7: the choice, and part E closed
+
+**The choice** (decision 14, 2026-12-30): the generator's smooth direction is to be the nonlinear form of E4, with eps as a setting and 0.1 as its default. The p form stays in `src/` with its test, as a comparison, and is not offered. The exact distance stays what is measured with. Making the direction a product is work after this sprint.
+
+**Is the p form the better one where the wall matters most?** E5 had it ahead in one place, the lowest layers at the double cone's blunt tip. That was against a floor of 0.1%. With smaller floors, eps = 0.1, in the lowest 0.1% of the height: [measured, `data/compare-floor.txt`]
+
+| | floor 0.1% | 0.03% | 0.01% | 0.003% | p = 8 |
+|:--|--:|--:|--:|--:|--:|
+| cone, largest angle | 31 | 25 | 18 | 23 | 18 |
+| cone, distance over the exact one | 0.94 to 3.43 | 0.93 to 2.20 | 0.96 to 1.54 | 0.94 to 1.16 | 0.97 to 1.13 |
+| flare, largest angle | 4.1 | - | 1.6 | - | 4.2 |
+| flare, distance over the exact one | 0.96 to 1.14 | - | 1.00 to 1.02 | - | 1.00 to 1.03 |
+
+So the floor was the cause, and most of the lead goes: at 0.01% the angle is level at the cone's tip and better on the flare. The p form keeps the better distance at the tip. The price of a small floor is a sharper turn a little higher at the tip, 21 degrees along an edge for 15, between 0.1% and 1% of the height. The rest of the mesh does not change. **The floor
+should be a setting too.** 0.1% is what the tables of E6 were made with.
+
+**A correction: the p form can be given a slope outside** [derived, not run]. E5 and the plan say that its formula needs no flux there. It does not. For any length L over the furthest distance, phi = (p-1)/p (L^(p/(p-1)) - (L-d)^(p/(p-1))) solves the equation wherever lap(d) = 0, and the formula gives back d from it. So the flux to ask for on
+an outer side is (L-d) n . (exact direction), with d and the direction from the exact search. That should take away the bad layer at the outer side. What it does elsewhere is not known.
+
+```sh
+bin/dev build/experiments/compare_poisson out/baseline/cone-block/cone.L1.exo 1 growing 0.001:0.1,0.0003:0.1,0.0001:0.1,0.00003:0.1 power 2,4,8
+bin/dev build/experiments/compare_poisson out/baseline/flare/flare.L1.exo 1 growing 0.0001:0.1 power 8
+```
