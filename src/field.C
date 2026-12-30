@@ -2,6 +2,7 @@
 
 #include "faults.h"
 #include "multigrid.h"
+#include "ranks.h"
 #include "sides.h"
 
 #include "libmesh/boundary_info.h"
@@ -126,8 +127,7 @@ std::vector<Real> solve_laplace(libMesh::MeshBase & mesh, const std::map<libMesh
   for (const auto set : leaving.sides)
     if (values.count(set))
       throw std::invalid_argument("side set " + std::to_string(set) + " is given a value and a slope");
-  if (mesh.n_processors() != 1)
-    throw std::runtime_error("the field is solved on one rank");
+  look_at_ranks(mesh, how);
   if (!mesh.is_prepared())
     throw std::invalid_argument("the mesh to solve on is not prepared for use");
   const libMesh::Elem * first = nullptr; // looked up once: where cells were deleted, elements_begin() steps over every empty place, each time
@@ -227,9 +227,7 @@ std::vector<Real> solve_laplace(libMesh::MeshBase & mesh, const std::map<libMesh
     throw std::runtime_error("the field's linear system was not solved");
   system.solution->close();
 
-  std::vector<Real> phi(mesh.max_node_id());
-  for (const auto * node : mesh.node_ptr_range())
-    phi[node->id()] = (*system.solution)(dof(*node));
+  auto phi = by_node(mesh, system);
   for (const auto & [node, value] : given)
     phi[node] = value;
   return phi;
@@ -280,7 +278,7 @@ ComingIn coming_in(const libMesh::MeshBase & mesh, const std::vector<libMesh::bo
   const bool quadratic = (*mesh.elements_begin())->default_order() == libMesh::SECOND;
   Sides sides(mesh, outer, direction, libMesh::FEType(quadratic ? libMesh::SECOND : libMesh::FIRST, libMesh::LAGRANGE));
   ComingIn found;
-  for (const auto * cell : mesh.active_local_element_ptr_range())
+  for (const auto * cell : mesh.active_element_ptr_range()) // on every rank the whole mesh, so that each has the whole answer
     {
       Real least = 1;
       sides.each(*cell, [&](Real, Real out, const std::vector<Real> &) { least = std::min(least, out); },

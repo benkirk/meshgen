@@ -578,7 +578,7 @@ void poisson_over_a_wall(const Parallel::Communicator & comm)
             ReplicatedMesh mesh(comm);
             build_uneven(mesh, type, n, up);
             const double wall = inside ? 2 : 1, other = inside ? 0.5 : 2; // by the wall's radius
-            const auto phi = solve_poisson(mesh, {boundary_id_type(inside ? outer_side : wall_side)});
+            const auto phi = solve_poisson(mesh, {boundary_id_type(inside ? outer_side : wall_side)}, solver_for(comm));
             double off = 0, most = 0, squares = 0;
             for (const auto * node : mesh.node_ptr_range())
               {
@@ -602,9 +602,9 @@ void poisson_over_a_wall(const Parallel::Communicator & comm)
 
   ReplicatedMesh mesh(comm);
   build_annulus(mesh, {1, 2, 4, 0}, 8, QUAD4);
-  CHECK(refuses([&] { solve_poisson(mesh, {}); }, "at least one side set"));
+  CHECK(refuses([&] { solve_poisson(mesh, {}, solver_for(comm)); }, "at least one side set"));
   // two walls: phi is 0 on both, and at most what one of them alone gives
-  const auto both = solve_poisson(mesh, {wall_side, outer_side}), one = solve_poisson(mesh);
+  const auto both = solve_poisson(mesh, {wall_side, outer_side}, solver_for(comm)), one = solve_poisson(mesh, {wall_side}, solver_for(comm));
   for (const auto * node : mesh.node_ptr_range())
     {
       const double r = node->norm();
@@ -819,6 +819,63 @@ void multigrid_and_the_direct_solve(const Parallel::Communicator & comm)
   option("-ksp_max_it", nullptr);
 }
 
+// Bars K1 and K2 of docs/SPRINT-eikonal.md: the field on several ranks is that of one, by either solver, to a thousandth of the mesh's own error, on cells down to 1e-5 tall; every rank has
+// the whole of it; and the direct solver is refused there. The field of one rank is had in the same program, each rank solving on a mesh of its own. On one rank it holds multigrid to the direct solve.
+void several_ranks(const Parallel::Communicator & comm)
+{
+  const Parallel::Communicator self(MPI_COMM_SELF);
+  // `make` builds a mesh, `solve` gives a field on it, and `exact` is the field at a node
+  const auto look = [&](ElemType type, const char * what, const auto & make, const auto & solve, const auto & exact) {
+    ReplicatedMesh mesh(comm), whole(self);
+    make(mesh), make(whole);
+    CHECK(comm.size() == 1 || (mesh.n_active_local_elem() > 0 && mesh.n_active_local_elem() < mesh.n_active_elem())); // the work is shared out
+    const auto ours = solve(mesh, Solver::multigrid), direct = solve(whole, Solver::direct), alone = solve(whole, Solver::multigrid);
+    double own = 0, from_direct = 0, from_alone = 0;
+    for (const auto * node : whole.node_ptr_range())
+      {
+        const auto n = node->id();
+        own = std::max(own, std::abs(direct[n] - exact(*node)));
+        from_direct = std::max(from_direct, std::abs(ours[n] - direct[n])), from_alone = std::max(from_alone, std::abs(ours[n] - alone[n]));
+      }
+    std::printf("  %-5s %-34s %u ranks: the mesh is off by %8.2e; over that, from one rank's direct solve %8.1e, from its multigrid %8.1e\n", type == HEX8 ? "HEX8" : type == QUAD9 ? "QUAD9" : "QUAD4", what,
+                comm.size(), own, from_direct / own, from_alone / own);
+    CHECK(from_direct < 1e-3 * own && from_alone < 1e-3 * own);
+    CHECK(same_everywhere(comm, ours));
+    CHECK(comm.size() == 1 ? ours == alone : refuses([&] { solve(mesh, Solver::direct); }, "ask for Solver::multigrid"));
+  };
+  for (const auto type : {QUAD4, QUAD9, HEX8})
+    {
+      const bool solid = type == HEX8;
+      for (const double first : {0., 1e-5})
+        {
+          const auto ring = [&](ReplicatedMesh & mesh) {
+            if (solid)
+              build_shell(mesh, {1, 2, 16, first}, 16);
+            else
+              build_annulus(mesh, {1, 2, type == QUAD9 ? 16u : 32u, first}, type == QUAD9 ? 32 : 64, type);
+          };
+          look(type, first > 0 ? "Poisson's, first cell 1e-5" : "Poisson's, even layers", ring, [](MeshBase & mesh, Solver how) { return solve_poisson(mesh, {wall_side}, how); },
+               [&](const Point & p) { return solid ? shell_exact(p.norm(), 2) : ring_exact(p.norm(), 2); });
+          look(type, first > 0 ? "between sides, first cell 1e-5" : "between sides, even layers", ring, [](MeshBase & mesh, Solver how) { return solve_field(mesh, {wall_side}, {outer_side}, how); },
+               [&](const Point & p) { return solid ? 2 * (1 - 1 / p.norm()) : std::log(p.norm()) / std::log(2.); });
+        }
+      // the smoothed distance with its slope given outside, over a flat wall under a tilted top: the height
+      const double e = solid ? 0.5 : 0.25;
+      const int high = solid ? 2 : 1, n = solid ? 12 : 32;
+      std::vector<boundary_id_type> outer;
+      for (boundary_id_type side = 1; side < 2 * (high + 1); ++side)
+        outer.push_back(side);
+      look(type, "smoothed distance, slope outside", [&](ReplicatedMesh & mesh) { build_tilted(mesh, type, n, n, 0.5, 0.5); },
+           [&](MeshBase & mesh, Solver how) {
+             const std::vector<Point> up(mesh.max_node_id(), Point(0, high == 1, high == 2));
+             CHECK(coming_in(mesh, outer, up).sides == outer.size() * (solid ? n * n : type == QUAD9 ? n / 2 : n)); // all of them, whatever the rank's own
+             const auto w = solve_smoothed(mesh, e, {0}, how, outer, up);
+             return smoothed_distance(w, std::vector<RealGradient>(w.size()), e).distance;
+           },
+           [&](const Point & p) { return p(high); });
+    }
+}
+
 void side_sets_by_name(const Parallel::Communicator & comm)
 {
   for (const auto type : cell_types)
@@ -927,6 +984,7 @@ int main(int argc, char ** argv)
                     {"the smoothed eikonal", the_smoothed_eikonal},
                     {"the slope outside", the_slope_outside},
                     {"multigrid and the direct solve", multigrid_and_the_direct_solve},
+                    {"several ranks", several_ranks},
                     {"side sets by name", side_sets_by_name},
                     {"refusals", refusals}});
 }

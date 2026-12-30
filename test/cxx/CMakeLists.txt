@@ -1,4 +1,5 @@
 find_program(NCDUMP ncdump REQUIRED HINTS "$ENV{LIBMESH_DIR}/bin") # the layout tests look at a file with it
+find_program(MPIEXEC mpiexec REQUIRED HINTS "$ENV{LIBMESH_DIR}/bin")
 
 foreach(name mesh_file case faults field nonlinear front grid panels spacing lines competitors generator recover wall_distance)
   add_executable(test_${name} test_${name}.C)
@@ -18,6 +19,15 @@ add_test(NAME "nonlinear: the jacobian" COMMAND test_nonlinear "the jacobian" -n
 set_tests_properties("nonlinear: the jacobian" PROPERTIES FAIL_REGULAR_EXPRESSION "J\\|\\|_F = [0-9.]+(e-0[0-6]|e[+]|,);is not looked at;FAILED") # over 1e-6 of the Jacobian
 foreach(group "a constant reach" "a flat wall" "a growing reach" "the p form" "nothing to do" "refusals")
   add_test(NAME "nonlinear: ${group}" COMMAND test_nonlinear "${group}")
+endforeach()
+
+# On several ranks, by mpiexec. A rank that throws where the others do not leaves them waiting: hence the limit
+foreach(run "field;several ranks;2" "field;several ranks;4" "field;Poisson's field over a wall;2" "nonlinear;several ranks;2" "nonlinear;several ranks;4" "nonlinear;a constant reach;2")
+  list(GET run 0 program)
+  list(GET run 1 group)
+  list(GET run 2 ranks)
+  add_test(NAME "${program}: ${group}, on ${ranks} ranks" COMMAND ${MPIEXEC} -n ${ranks} $<TARGET_FILE:test_${program}> "${group}")
+  set_tests_properties("${program}: ${group}, on ${ranks} ranks" PROPERTIES PROCESSORS ${ranks} TIMEOUT 300)
 endforeach()
 
 foreach(group "concentric circles" "smooth shapes" "a fine nose" "a fillet" "wall sizes" "facing the stream" "a shock over a corner" "the axis rule" "the exit column" "corners" "the corner's own line"

@@ -27,7 +27,7 @@ struct Solved
 };
 
 /// Solve -div(k grad u) + b = 0 from the guess `start`, with u 0 on the side sets `wall`. On the side sets `outer` the slope is du/dn = n . direction, `direction` by node number; no flux through the
-/// others. The mesh as for solve_laplace. It ends when the equation's miss is under 1e-12 of what a source of 1 would be, and what rounding leaves. Throws if it does not get there in `most` steps: PETSc's options
+/// others. The mesh and the ranks as for solve_laplace. It ends when the equation's miss is under 1e-12 of what a source of 1 would be, and what rounding leaves. Throws if it does not get there in `most` steps: PETSc's options
 /// reach it with a name of their own (-nonlinear_snes_monitor, -nonlinear_pc_type).
 Solved solve_nonlinear(libMesh::MeshBase & mesh, const std::function<Law(libMesh::Real u, libMesh::Real s)> & law, const std::vector<libMesh::Real> & start,
                        const std::vector<libMesh::boundary_id_type> & wall, const std::vector<libMesh::boundary_id_type> & outer = {},

@@ -18,7 +18,7 @@ preliminary work pans out.
   a flow solution, in a loop that rebuilds the mesh.
 - **Spacing** along each line follows a written law: a first-cell height and a growth rate.
 - **A wall distance** on any mesh, exact for the mesh's own wall, with a unit direction away from the wall, is a second capability: `mesh_distance`,
-  below. A smoother direction by Poisson's equation was measured and not taken; another is to be tried: `docs/SPRINT-b4-wall-distance.md`.
+  below. A smoother direction by Poisson's equation was measured and not taken (`docs/SPRINT-b4-wall-distance.md`); the smoothed eikonal's was chosen and is not yet a product (`docs/SPRINT-eikonal.md`).
 
 It is a companion to a finite element flow solver that reads its meshes; it contains none of that solver's code.
 
@@ -30,7 +30,7 @@ It is a companion to a finite element flow solver that reads its meshes; it cont
 | `etc/` | the Python environment: its pins, the versions they resolved to, and the script that builds and activates it; and `etc/image`, the base image the C++ is built in |
 | `bin/dev` | runs a command inside that image |
 | `python/meshgen/` | code the experiments share |
-| `experiments/` | the proof of concept's scripts on analytic shapes, each with a `REPORT.md`: `experiments/a1-exact-fields/` in Python, `experiments/b1-field/`, `experiments/b2-generator/`, `experiments/b2-tip/`, `experiments/heg-cylinder/`, `experiments/b3-ellipses/`, `experiments/flare/`, `experiments/double-cone/` and `experiments/b4-wall-distance/` in C++ |
+| `experiments/` | the proof of concept's scripts on analytic shapes, each with a `REPORT.md`: `experiments/a1-exact-fields/` in Python, `experiments/b1-field/`, `experiments/b2-generator/`, `experiments/b2-tip/`, `experiments/heg-cylinder/`, `experiments/b3-ellipses/`, `experiments/flare/`, `experiments/double-cone/`, `experiments/b4-wall-distance/` and `experiments/eikonal/` in C++ |
 | `src/` | the generator's library, in C++ on libMesh: the Exodus II reader and writer, the fault check, the comparison of two meshes, the reader of case files, measured fronts, meshes of straight columns, the field and its gradient, with columns and without, the wall distance, linear panels, two analytic shapes; outlines, spacing laws, lines, sliding, and the generator that puts them together (`src/generator.h`) |
 | `apps/` | its programs: `mesh_check`, `mesh_distance`, `mesh_same` and `mesh_sample` |
 | `test/py/`, `test/cxx/` | checks that run in seconds |

@@ -2,6 +2,7 @@
 
 #include "faults.h"
 #include "multigrid.h"
+#include "ranks.h"
 #include "sides.h"
 
 #include "libmesh/dense_matrix.h"
@@ -150,6 +151,7 @@ public:
               }
           }
       }
+    mesh.comm().sum(one), mesh.comm().sum(terms); // each rank has its own cells' part
     const auto size = [](const std::vector<Real> & v) { return std::sqrt(std::inner_product(v.begin(), v.end(), v.begin(), Real(0))); };
     return 1e-12 * size(one) + std::numeric_limits<Real>::epsilon() * size(terms);
   }
@@ -170,8 +172,7 @@ private:
 Solved solve_nonlinear(libMesh::MeshBase & mesh, const std::function<Law(Real, Real)> & law, const std::vector<Real> & start, const std::vector<libMesh::boundary_id_type> & wall,
                        const std::vector<libMesh::boundary_id_type> & outer, const std::vector<Point> & direction, Solver how, int most)
 {
-  if (mesh.n_processors() != 1)
-    throw std::runtime_error("the field is solved on one rank");
+  look_at_ranks(mesh, how);
   if (!mesh.is_prepared())
     throw std::invalid_argument("the mesh to solve on is not prepared for use");
   if (start.size() != mesh.max_node_id())
@@ -194,7 +195,7 @@ Solved solve_nonlinear(libMesh::MeshBase & mesh, const std::function<Law(Real, R
   system.add_variable("u", first->default_order() == libMesh::SECOND ? libMesh::SECOND : libMesh::FIRST, libMesh::LAGRANGE);
   systems.init();
   Equation equation(mesh, system, law, on_wall, outer, direction);
-  for (const auto * node : mesh.node_ptr_range())
+  for (const auto * node : mesh.local_node_ptr_range())
     system.solution->set(equation.dof(*node), on_wall[node->id()] ? 0 : start[node->id()]);
   system.solution->close();
   system.update();
@@ -249,9 +250,7 @@ Solved solve_nonlinear(libMesh::MeshBase & mesh, const std::function<Law(Real, R
   solved.steps = system.n_nonlinear_iterations();
   if (why <= 0)
     throw std::runtime_error("Newton's method did not converge: PETSc's reason " + std::to_string(why) + " after " + std::to_string(solved.steps) + " steps");
-  solved.field.resize(mesh.max_node_id());
-  for (const auto * node : mesh.node_ptr_range())
-    solved.field[node->id()] = (*system.solution)(equation.dof(*node));
+  solved.field = by_node(mesh, system);
   return solved;
 }
 
@@ -299,6 +298,7 @@ Solved solve_p_form(libMesh::MeshBase & mesh, Real p, const std::vector<libMesh:
           A += weight[q] * std::pow(g.norm(), p), B += weight[q] * value, steepest = std::max(steepest, g.norm());
         }
     }
+  mesh.comm().sum(A), mesh.comm().sum(B), mesh.comm().max(steepest);
   if (!(A > 0 && B > 0))
     throw std::invalid_argument("the first guess of the p form is nothing, or not over 0");
   const Real c = std::pow(B / A, 1 / (p - 1)), least = std::pow(soft * c * steepest, 2);

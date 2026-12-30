@@ -1,6 +1,6 @@
 # Sprint: multigrid for the field, several ranks, and a direction that turns smoothly
 
-Status: **agreed 2026-12-29 (decision 6). Part G is done (`experiments/eikonal/REPORT.md`): multigrid has its name in the code, and the default is as it was. Part E is done, and the direction is chosen (decision 14). Part K is next and concludes the sprint (decision 10).** This is the detour that decision 10 of `docs/SPRINT-b4-wall-distance.md`
+Status: **agreed 2026-12-29 (decision 6). Part G is done (`experiments/eikonal/REPORT.md`): multigrid has its name in the code, and the default is as it was. Part E is done, and the direction is chosen (decision 14). Part K is done: the solves run on several ranks. All five points of the done-state are met, 2026-12-30.** This is the detour that decision 10 of `docs/SPRINT-b4-wall-distance.md`
 names. The sprint's text, bars, decisions and amendments live here only.
 
 How to read the evidence:
@@ -340,3 +340,6 @@ By the planning session of 2026-12-29.
 - 2026-12-30. **E7: part E is closed** with decision 14. Points 3 and 4 of the done-state are met; 1 was met by part G; 2 is part K's. Added on the way: (1) with a floor of 0.01% in place of 0.1% the nonlinear form is level with the p form in angle at the double cone's tip and better on the flare, `data/compare-floor.txt`, so the floor should be a setting too; (2) "the p form
   can not take it", in decision 12 and in "What is known of the p form", is wrong: a flux made of the exact distance fits its formula [derived, not run; the report's part E7]; (3) HONEE's page was read again [D], and its code [C]: p = 2 alone by default, no flux on every side that is not wall, as this plan had it.
 - **For part K:** `solve_nonlinear` refuses more than one rank as `solve_laplace` does, and the test of S3 on 2 ranks moves there (decision 10).
+- 2026-12-30. **K is done, and the sprint's work with it:** `solve_laplace` and `solve_nonlinear` run on several ranks, six tests under `mpiexec`, `experiments/eikonal/ranks.sh`, `data/ranks.txt` and the report's last part. K1 and K2 are met on 2 and 4 ranks, S3 on 2, and A5 on one: 75 files here and 56 outside. K3: two million nodes in 12 s on 8 ranks for 41 s on one, the iterations level;
+  the solver's memory stays at 3.5 GB in all, and the mesh's copies grow by about 1 GB a rank. What it changes in this plan: (1) of the risks "On ranks", thin columns cut by the ranks did not weaken multigrid, ML was not tried since hypre was chosen, and shared memory was near its limit at 8 ranks, so `bin/dev` now gives 1 GB; (2) the p form and `coming_in` were
+  made right on ranks too, which the plan did not name; (3) the p form at p = 4 on QUAD9 by multigrid runs out of iterations, on one rank as well. It is recorded and left.

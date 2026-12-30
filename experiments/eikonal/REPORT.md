@@ -1,6 +1,6 @@
 # Multigrid, ranks and the smooth direction
 
-The sprint of `docs/SPRINT-eikonal.md`. So far: part G, steps G1 to G4, and part E, steps E1 to E7. Part K, several ranks, is still to come. **The recommendation at the end of G2 is replaced by the one at the end of G3.**
+The sprint of `docs/SPRINT-eikonal.md`. Part G, steps G1 to G4; part E, steps E1 to E7; and part K, several ranks, at the end. **The recommendation at the end of G2 is replaced by the one at the end of G3.**
 
 ## G1: three multigrid packages on their defaults
 
@@ -809,3 +809,73 @@ an outer side is (L-d) n . (exact direction), with d and the direction from the 
 bin/dev build/experiments/compare_poisson out/baseline/cone-block/cone.L1.exo 1 growing 0.001:0.1,0.0003:0.1,0.0001:0.1,0.00003:0.1 power 2,4,8
 bin/dev build/experiments/compare_poisson out/baseline/flare/flare.L1.exo 1 growing 0.0001:0.1 power 8
 ```
+
+## K: the solve on several ranks
+
+**What it is for.** Ranks are copies of one program that share a job by messages. So far a field was solved by one. Several can be faster, and each needs less memory for its part of the matrix. This is a first step: every rank still holds the whole mesh and gets the whole field.
+
+**In short.** The field on 2 and on 4 ranks is that of one, and two million nodes take 12 s on 8 ranks for 41 s on one. Multigrid's iterations do not grow with the ranks. The solver's memory is shared out and does not grow either, but the mesh's copies do: from 4 ranks on they are the larger part.
+
+### What is in the code
+
+- **`solve_laplace`, and `solve_field`, `solve_poisson` and `solve_smoothed` through it,** run on as many ranks as the mesh's communicator has. Every rank calls with the whole mesh and the same arguments, and gets the whole field, the same to the bit. The assembly was shared out already; new is the gathering of the field (`src/ranks.h`).
+- **The direct solver is refused on more than one rank:** "the direct solver works on one rank only: on several, ask for Solver::multigrid". So is a mesh that is not whole on every rank.
+- **`solve_nonlinear` does the same,** and with it the smoothed eikonal and the p form. What it summed over one rank's cells is now summed over all.
+- **`coming_in`** counted one rank's sides only; it now looks at the whole mesh.
+- **`bin/dev` gives the container 1 GB of shared memory,** for Docker's 64 MB. MPI's ranks talk through it: 8 of them take 41 MB, in proportion to their number, so 12 would have filled it.
+
+```sh
+bin/dev ctest --test-dir build -R "on 2 ranks|on 4 ranks"                   # K1, K2, and S3 on 2 ranks: 13 s
+bin/dev experiments/eikonal/ranks.sh                                        # K3: one round of data/ranks.txt, 3 minutes, alone on the machine
+```
+
+### K1: the same field [measured]
+
+The test solves on all ranks, and on each rank alone by the direct solver and by multigrid. The largest difference, over the mesh's own error; the bar is 1e-3. Poisson's field and the one between two sides, even layers and a first cell of 1e-5, and the smoothed distance with a slope outside:
+
+| | 2 ranks | 4 ranks |
+|:--|--:|--:|
+| QUAD4 | at most 1.9e-5 | 2.3e-5 |
+| QUAD9 | 3.6e-7 | 1.4e-6 |
+| HEX8 | 5.9e-8 | 4.9e-8 |
+
+**P1 is met on 2 ranks,** by B4's own test: order 1.99 to 2.02 in the root mean square on QUAD4 and HEX8 but for 1.98 on the coarsest HEX8 pair, 3.94 to 3.99 on QUAD9. On one rank A5 holds: 75 files here and 56 outside are the same.
+
+### The nonlinear form [measured]
+
+- **S3 is met on 2 ranks,** the test that decision 10 moved here. On 2 and 4 ranks the field is that of one rank's direct solve to 1e-13, in the same number of steps, also at a reach of 0.02 + 0.02 d, where multigrid smooths by an incomplete factorisation. So hypre's Euclid works on ranks, on these small meshes; no large one was tried.
+- **A limit found on the way, and not of the ranks:** the p form at p = 4 on QUAD9 by multigrid stops at the seventh step, whose linear solve needs more than the 200 iterations of GMRES it is given. It does so on one rank too. With `-nonlinear_ksp_gmres_restart 200 -nonlinear_ksp_max_it 1000` it converges. E5 used the direct
+  solver in the plane and did not see it. The p form is not offered, so nothing was changed.
+
+### K3: time and memory [measured, `data/ranks.txt`]
+
+Poisson's field, HEX8, a first cell of 1e-5. The first of two rounds; the second is within 5%, but for 2 ranks at the larger size, 24.4 s for 26.4. Memory is summed over the ranks.
+
+| nodes | ranks | iterations | time | of it setting up, iterating, the rest | times faster | mesh and program | the solve | in all, a rank |
+|--:|--:|--:|--:|:--|--:|--:|--:|--:|
+| 912,673 | 1 | 42 | 16.0 s | 1.7, 10.7, 3.6 | 1 | 0.39 GB | 1.68 GB | 2.1 GB |
+| | 2 | 42 | 9.5 s | 1.2, 5.5, 2.8 | 1.7 | 1.02 GB | 1.57 GB | 1.3 GB |
+| | 4 | 41 | 6.1 s | 0.8, 3.1, 2.3 | 2.6 | 1.94 GB | 1.58 GB | 0.9 GB |
+| | 8 | 40 | 4.8 s | 0.6, 2.3, 1.9 | 3.3 | 3.77 GB | 1.57 GB | 0.7 GB |
+| 2,048,383 | 1 | 49 | 40.8 s | 4.1, 28.4, 8.3 | 1 | 0.82 GB | 3.79 GB | 4.6 GB |
+| | 2 | 48 | 26.4 s | 3.7, 16.7, 5.9 | 1.5 | 2.13 GB | 3.53 GB | 2.8 GB |
+| | 4 | 49 | 14.8 s | 1.8, 8.2, 4.8 | 2.7 | 4.04 GB | 3.52 GB | 1.9 GB |
+| | 8 | 47 | 12.3 s | 2.0, 6.0, 4.3 | 3.3 | 7.83 GB | 3.51 GB | 1.4 GB |
+
+- **The iterations stay level.** The plan feared that cutting the mesh across thin columns would weaken multigrid. It does not show here.
+- **Four ranks are worth it, eight hardly.** From 4 to 8 the time falls by a fifth.
+- **What holds it back:** the iterations are 4.8 times faster on 8 ranks, not 8; and "the rest" only halves, 8.3 s to 4.3. The rest is assembly, which is shared out, and what every rank does for the whole mesh: looking at each cell, numbering, taking the field in [which of these costs most is inferred from the code, not measured].
+  The machine has 8 fast cores and 4 slow ones that share one memory, and a backup program took 1.2 to 2.6 cores meanwhile. So the times on 8 ranks may be on the high side [inferred].
+- **The solver's memory does not grow with the ranks, the mesh's does,** by about 1 GB a rank at two million nodes. For a mesh that one machine can not hold as many times as it has ranks, the mesh would have to be split. That is out of this sprint's scope.
+- The ranks' libraries are counted once for each, about 0.05 GB a rank.
+
+### The bars
+
+| bar | result |
+|:--|:--|
+| K1, the same field on 2 and 4 ranks, P1 on 2, A5 on one | met |
+| K2, the direct solver refused, in words that name multigrid | met, and tested |
+| K3, a finding | above |
+| S3 on 2 ranks | met |
+
+All tests pass: 97 in C++, six of them on ranks, and 25 in Python. **With this the sprint's five points are met.**

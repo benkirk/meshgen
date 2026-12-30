@@ -2,7 +2,7 @@
 
 Status: **stage A, the proof in Python, is done; of stage B, the generator, steps B0 to B2 are done, B3 is paused ("we've
 accomplished a lot and I'm happy with a B3 pause for now") and B4 is done, in a volume of its own,
-`docs/SPRINT-b4-wall-distance.md`** (2026-12-29). Next is a short sprint, also a volume of its own: `docs/SPRINT-eikonal.md`, multigrid for the field, several ranks, and a direction that turns smoothly at corners. What follows it is the user's to say. The decisions listed under "Decisions on
+`docs/SPRINT-b4-wall-distance.md`** (2026-12-29). A short sprint after it, also a volume of its own, is done too: `docs/SPRINT-eikonal.md`, multigrid for the field, several ranks, and a direction that turns smoothly at corners (2026-12-30). What follows is the user's to say. The decisions listed under "Decisions on
 record" are the user's. Everything else is proposed.
 
 **The companion solver.** The generator is a companion to fins2, a finite element solver for high-speed
@@ -676,3 +676,5 @@ Read in full or in the part cited unless marked "abstract".
 - 2026-12-29. B4 is done (`docs/SPRINT-b4-wall-distance.md`, `experiments/b4-wall-distance/REPORT.md`). End-in-mind item 5 is met: `mesh_distance` writes the exact distance and direction on a mesh in 2D or 3D, and the Poisson distance
   is measured against them. The exact direction stays for now; a smoothed eikonal equation is to be tried in a short sprint of its own, not planned yet.
 - 2026-12-29. The detour that B4's decision 10 names is planned and agreed, in a volume of its own: `docs/SPRINT-eikonal.md`. Its bars, decisions and amendments are there and are not repeated here.
+- 2026-12-30. That sprint is done (`docs/SPRINT-eikonal.md`, `experiments/eikonal/REPORT.md`). The field can be solved by multigrid, asked for by name; the direct solver stays the default. The solves run on several ranks, with the mesh whole on each, and give
+  the field of one rank. Of the smooth directions measured the user chose the nonlinear form of the smoothed eikonal (decision 14 there). It is not a product yet: `mesh_distance` still writes the exact direction.

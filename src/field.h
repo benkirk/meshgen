@@ -36,7 +36,7 @@ struct Leaving
 /// How the linear system is solved.
 enum class Solver
 {
-  direct,    ///< a factorisation: exact but for round-off, and in 3D the limit is about a million nodes
+  direct,    ///< a factorisation, on one rank only: exact but for round-off, and in 3D the limit is about a million nodes
   multigrid, ///< conjugate gradients with hypre's algebraic multigrid: 3D meshes of two million nodes in 5 GB (experiments/eikonal/REPORT.md). It stops at
              ///< a tolerance, 1e-10 on linear cells and 1e-13 on QUAD9, where its field is the direct one to a thousandth of the mesh's own error. With a decay it is
              ///< 1e-40, so that the field keeps its digits where it is small: to about e^-70 on thin cells, while the direct solve goes further
@@ -45,7 +45,10 @@ enum class Solver
 /// Solve lap(phi) - decay phi = -source on `mesh`, prepared for use; with no source and no decay given, Laplace's equation. `decay` is 0 or more, one over
 /// the square of a length: the one over which the field falls by a factor e away from its given values. The values given on the side
 /// sets named in `values`, a slope in proportion to the field on those of `leaving`, no flux through the others. Linear elements for QUAD4 and HEX8, quadratic for QUAD9. Returns the
-/// field by node number. On one rank. Throws for a flat or turned-over cell, and if the solver does not converge. PETSc's options on the
+/// field by node number.
+///
+/// On several ranks all of them call it, each with the whole mesh and the same arguments, and each gets the whole field. The matrix and the work on it are shared out; the mesh is not.
+/// It must be Solver::multigrid there: the direct solver is refused. Throws for a flat or turned-over cell, and if the solver does not converge. PETSc's options on the
 /// command line come after what `solver` asks for: with Solver::multigrid, -pc_type gamg takes PETSc's own multigrid in place of hypre's.
 std::vector<libMesh::Real> solve_laplace(libMesh::MeshBase & mesh,
                                          const std::map<libMesh::boundary_id_type, SideValue> & values,

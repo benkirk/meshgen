@@ -11,6 +11,7 @@ image="${MESHGEN_IMAGE:-$(cat "$root/etc/image")}"
 tty=()
 [ -t 0 ] && [ -t 1 ] && tty=(-it)
 [ $# -eq 0 ] && set -- bash
-# As the caller, so the build tree is the caller's. The profile puts libMesh and its compiler on the path.
-exec docker run --rm ${tty[@]+"${tty[@]}"} --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$root:/src" -w /src "$image" \
+# As the caller, so the build tree is the caller's. The profile puts libMesh and its compiler on the path. MPI's ranks talk through shared memory: eight of them take 41 MB, and
+# Docker gives 64 unless told; what is not used is not taken.
+exec docker run --rm --shm-size 1g ${tty[@]+"${tty[@]}"} --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$root:/src" -w /src "$image" \
   bash -c '. /etc/profile.d/libmesh-stack.sh && exec "$@"' dev "$@"

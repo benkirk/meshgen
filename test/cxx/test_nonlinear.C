@@ -131,7 +131,7 @@ void a_constant_reach(const Parallel::Communicator & comm)
                    build_waved(mesh, type, type == HEX8 ? n / 2 : n / 4, type == HEX8 ? n : n / 4);
                  else
                    build_uneven(mesh, type, n, type == HEX8 ? n : n / 4);
-                 return solve_eikonal(mesh, {e, 0}, wall_distance(mesh, {wall}), {wall}, {});
+                 return solve_eikonal(mesh, {e, 0}, wall_distance(mesh, {wall}), {wall}, {}, {}, solver_for(comm));
                },
                [&](const Point & p) { return field.d(shape == 0 ? p(type == HEX8 ? 2 : 1) : p.norm()); });
       }
@@ -279,6 +279,45 @@ void nothing_to_do(const Parallel::Communicator & comm)
     }
 }
 
+// The nonlinear solves on several ranks: the field of one rank's direct solve, whole on every rank, also where the equation is mostly transport and multigrid smooths by an incomplete factorisation
+void several_ranks(const Parallel::Communicator & comm)
+{
+  const Parallel::Communicator self(MPI_COMM_SELF);
+  for (const auto type : cell_types)
+    {
+      ReplicatedMesh mesh(comm), whole(self);
+      for (auto * m : {&mesh, &whole})
+        build_uneven(*m, type, type == HEX8 ? 16 : 64, 16);
+      const auto outer = all_but(mesh, wall_side);
+      const auto exact = wall_distance(mesh, {wall_side});
+      const auto look = [&](const std::string & what, const Solved & ours, const Solved & alone) {
+        double off = 0;
+        for (std::size_t n = 0; n < alone.field.size(); ++n)
+          off = std::max(off, std::abs(ours.field[n] - alone.field[n]));
+        std::printf("  %-6s %-22s %u ranks: from one rank's direct solve by at most %8.2g; %d and %d steps\n", name(type), what.c_str(), comm.size(), off, ours.steps, alone.steps);
+        CHECK(off < 1e-10);
+        CHECK(same_everywhere(comm, ours.field));
+      };
+      for (const Reach & reach : {Reach{0.25, 0}, Reach{0.1, 0.5}, Reach{0.02, 0.02}})
+        {
+          const auto ours = solve_eikonal(mesh, reach, exact, {wall_side}, outer, {}, Solver::multigrid);
+          look("reach " + std::to_string(reach.floor).substr(0, 4) + ", " + std::to_string(reach.growth).substr(0, 4) + " d", ours, solve_eikonal(whole, reach, exact, {wall_side}, outer));
+          const auto again = solve_eikonal(mesh, reach, exact, {wall_side}, outer, ours.field, Solver::multigrid);
+          CHECK(again.steps <= 1 && same_everywhere(comm, again.field)); // a guess that is the answer
+        }
+      auto ours = exact.distance, alone = exact.distance;
+      for (const double p : {2., 4.})
+        {
+          const auto a = solve_p_form(mesh, p, {wall_side}, ours, 0.01, Solver::multigrid), b = solve_p_form(whole, p, {wall_side}, alone);
+          look("p = " + std::to_string(int(p)), a, b);
+          ours = a.field, alone = b.field;
+          if (type == QUAD9)
+            break; // at p = 4 the fifth step or so needs more than the 200 iterations of GMRES it is given, on one rank too
+        }
+      CHECK(comm.size() == 1 || refuses([&] { solve_eikonal(mesh, {0.1, 0}, exact, {wall_side}, outer); }, "ask for Solver::multigrid"));
+    }
+}
+
 void refusals(const Parallel::Communicator & comm)
 {
   ReplicatedMesh mesh(comm), unprepared(comm);
@@ -308,5 +347,5 @@ void refusals(const Parallel::Communicator & comm)
 int main(int argc, char ** argv)
 {
   return run_tests(argc, argv,
-                   {{"the jacobian", the_jacobian}, {"a constant reach", a_constant_reach}, {"a flat wall", a_flat_wall}, {"a growing reach", a_growing_reach}, {"the p form", the_p_form}, {"nothing to do", nothing_to_do}, {"refusals", refusals}});
+                   {{"the jacobian", the_jacobian}, {"a constant reach", a_constant_reach}, {"a flat wall", a_flat_wall}, {"a growing reach", a_growing_reach}, {"the p form", the_p_form}, {"nothing to do", nothing_to_do}, {"several ranks", several_ranks}, {"refusals", refusals}});
 }
