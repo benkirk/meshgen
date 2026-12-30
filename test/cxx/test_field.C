@@ -5,6 +5,7 @@
 #include "exact.h"
 #include "faults.h"
 #include "field.h"
+#include "recover.h"
 #include "shapes.h"
 #include "smooth.h"
 #include "trace.h"
@@ -520,8 +521,13 @@ void a_source_and_values(const Parallel::Communicator & comm)
   for (const auto * n : mesh.node_ptr_range())
     off = std::max(off, std::abs(phi[n->id()] - f(*n)));
   CHECK(off < 1e-11 * 200); // the largest value is about 200
-  // a source of nothing is no source, to the bit
+  // a source of nothing is no source, to the bit; and x^2 + 2 y^2 + xy + 1 has the source 3 f - 6 where the field decays by 3
   CHECK(solve_laplace(mesh, on_all_sides(f), [](const Point &) { return 0; }) == solve_laplace(mesh, on_all_sides(f)));
+  const auto decaying = solve_laplace(mesh, on_all_sides(f), [&](const Point & p) { return 3 * f(p) - 6; }, Solver::direct, 3);
+  off = 0;
+  for (const auto * n : mesh.node_ptr_range())
+    off = std::max(off, std::abs(decaying[n->id()] - f(*n)));
+  CHECK(off < 1e-11 * 200);
 }
 
 /// Move every second side of set `from` to set `to`.
@@ -560,8 +566,7 @@ void poisson_over_a_wall(const Parallel::Communicator & comm)
           }
       }
 
-  // The order. A whole ring, its columns turned by 0.3 radians on the way out so that the cells are askew; a sixth of a shell, whose ends lie
-  // along the radius and let nothing through. Layers grow by one law, so that each mesh halves the one before.
+  // the order, on an askew ring and a sixth of a shell, whose ends let nothing through
   for (const auto type : {QUAD4, QUAD9, HEX8})
     for (const bool inside : {false, true}) // the wall is the inner circle or the outer one
       {
@@ -570,26 +575,8 @@ void poisson_over_a_wall(const Parallel::Communicator & comm)
         for (std::size_t k = 0; k < numbers.size(); ++k)
           {
             const int n = numbers[k], up = type == HEX8 ? n : n / 4;
-            const auto height = [&](int j) { return std::expm1(2. * j / up) / std::expm1(2.); };
             ReplicatedMesh mesh(comm);
-            if (type == HEX8)
-              {
-                build_shell(mesh, {1, 2, unsigned(up)}, n);
-                for (auto * node : mesh.node_ptr_range())
-                  static_cast<Point &>(*node) *= (1 + height(std::lround((node->norm() - 1) * up))) / node->norm();
-              }
-            else
-              {
-                std::vector<Point> in, out;
-                std::vector<Real> heights;
-                for (int i = 0; i < n; ++i)
-                  in.push_back(space(std::polar(1., -2 * pi * i / n))), out.push_back(in.back() * 2);
-                for (int j = 0; j <= up; ++j)
-                  heights.push_back(j == up ? 1 : height(j));
-                build_columns(mesh, in, out, heights, type, true);
-                for (auto * node : mesh.node_ptr_range())
-                  static_cast<Point &>(*node) = space(plane(*node) * std::polar(1., 0.3 * (node->norm() - 1)));
-              }
+            build_uneven(mesh, type, n, up);
             const double wall = inside ? 2 : 1, other = inside ? 0.5 : 2; // by the wall's radius
             const auto phi = solve_poisson(mesh, {boundary_id_type(inside ? outer_side : wall_side)});
             double off = 0, most = 0, squares = 0;
@@ -623,6 +610,78 @@ void poisson_over_a_wall(const Parallel::Communicator & comm)
       const double r = node->norm();
       CHECK(r < 1 + 1e-9 || r > 2 - 1e-9 ? both[node->id()] == 0 : both[node->id()] > 0 && both[node->id()] < one[node->id()]);
     }
+}
+
+// Bar S1 of docs/SPRINT-eikonal.md: the linear form of the smoothed eikonal, e^2 lap(w) = w, and the distance -e ln w, against exact fields between a wall and a side
+// with no flux: a flat wall on a sheared mesh, a ring and a sixth of a shell, the wall inside and outside. e is held while the mesh is refined.
+void the_smoothed_eikonal(const Parallel::Communicator & comm)
+{
+  // the formulas themselves, against the equation: (r^(d-1) w')' / r^(d-1) = w / e^2, w(R1) = 1, w'(R2) = 0
+  for (const int dim : {1, 2, 3})
+    for (const double e : {0.05, 0.25, 2.})
+      for (const bool inside : {false, true})
+        {
+          const Smoothing exact{dim, e, inside ? 2. : 1., inside ? 1. : 2.};
+          const double h = 2e-3 * std::min(e, 1.);
+          const auto slope = [&](double r) { return (exact.w(r - 2 * h) - 8 * exact.w(r - h) + 8 * exact.w(r + h) - exact.w(r + 2 * h)) / (12 * h); };
+          CHECK(exact.w(exact.R1) == 1 && exact.d(exact.R1) == 0 && std::abs(slope(exact.R2)) * e < 1e-9 * exact.w(exact.R2) + 1e-12);
+          for (const double part : {0.1, 0.5, 0.9})
+            {
+              const double r = exact.R1 + part * (exact.R2 - exact.R1);
+              const auto flux = [&](double x) { return std::pow(x, dim - 1) * slope(x); };
+              const double lap = (flux(r - 2 * h) - 8 * flux(r - h) + 8 * flux(r + h) - flux(r + 2 * h)) / (12 * h) / std::pow(r, dim - 1);
+              CHECK(std::abs(e * e * lap / exact.w(r) - 1) < 1e-6);
+              CHECK(std::abs(exact.w(r) - std::exp(-exact.d(r) / e)) < 1e-15);
+            }
+        }
+
+  const double e = 0.25;
+  for (const auto type : {QUAD4, QUAD9, HEX8})
+    for (const int shape : {0, 1, 2}) // flat, wall inside, wall outside
+      {
+        double w_before = 0, d_before = 0, turned_before = 0, w_mean_before = 0, d_mean_before = 0;
+        const std::vector<int> numbers = type == HEX8 ? std::vector<int>{8, 12, 16, 24} : type == QUAD9 ? std::vector<int>{64, 128, 256, 512} : std::vector<int>{32, 64, 128, 256};
+        for (std::size_t k = 0; k < numbers.size(); ++k)
+          {
+            const int n = numbers[k], up = type == HEX8 ? n : n / 4;
+            ReplicatedMesh mesh(comm);
+            const bool flat = shape == 0;
+            if (flat)
+              build_waved(mesh, type, type == HEX8 ? n / 2 : up, up);
+            else
+              build_uneven(mesh, type, n, up);
+            const boundary_id_type wall = flat ? 0 : shape == 1 ? wall_side : outer_side;
+            const Smoothing exact{flat ? 1 : type == HEX8 ? 3 : 2, e, shape == 2 ? 2. : 1., shape == 2 ? 1. : 2.};
+            const auto w = solve_smoothed(mesh, e, {wall});
+            const auto found = smoothed_distance(w, gradient_by_elements(mesh, w), e);
+            CHECK(found.lost == 0);
+            double w_off = 0, d_off = 0, turned = 0, w_mean = 0, d_mean = 0;
+            for (const auto * node : mesh.node_ptr_range())
+              {
+                const Point up_there = flat ? type == HEX8 ? Point(0, 0, 1) : Point(0, 1) : Point(node->unit() * (shape == 2 ? -1. : 1.));
+                const double r = flat ? *node * up_there : node->norm();
+                w_off = std::max(w_off, std::abs(w[node->id()] - exact.w(r)));
+                d_off = std::max(d_off, std::abs(found.distance[node->id()] - exact.d(r)));
+                w_mean += std::pow(w[node->id()] - exact.w(r), 2) / mesh.n_nodes(), d_mean += std::pow(found.distance[node->id()] - exact.d(r), 2) / mesh.n_nodes();
+                if (std::abs(r - exact.R1) < 0.7) // near the other side w has no slope, and its direction is of nothing
+                  turned = std::max(turned, std::asin(std::min(1., found.direction[node->id()].cross(up_there).norm())) * 180 / pi);
+              }
+            w_mean = std::sqrt(w_mean), d_mean = std::sqrt(d_mean);
+            std::printf("  %-6s %-13s %4d: w off by at most %9.3g, d by %9.3g, the direction by %8.3g degrees", type == HEX8 ? "HEX8" : type == QUAD9 ? "QUAD9" : "QUAD4",
+                        flat ? "flat" : shape == 1 ? "wall inside" : "wall outside", n, w_off, d_off, turned);
+            if (k)
+              {
+                const double finer = std::log(double(n) / numbers[k - 1]), of_w = std::log(w_before / w_off) / finer, of_d = std::log(d_before / d_off) / finer;
+                const double w_order = std::log(w_mean_before / w_mean) / finer, d_order = std::log(d_mean_before / d_mean) / finer;
+                std::printf("; orders %.2f, %.2f, %.2f, of the root mean squares of w and d %.2f, %.2f", of_w, of_d, std::log(turned_before / turned) / finer, w_order, d_order);
+                CHECK(type == QUAD9 ? w_order >= 3 && d_order >= 3 : std::abs(w_order - 2) <= 0.2 && std::abs(d_order - 2) <= 0.2);
+                // the largest: on QUAD9 its order tends to 3 and may be just under it; on the shell with the wall inside, w's is at the piece's corner, where three cells meet
+                CHECK(type == QUAD9 ? of_w >= 2.9 && of_d >= 2.9 : std::abs(of_d - 2) <= 0.2 && (type == HEX8 && shape == 1 ? of_w >= 1.4 : std::abs(of_w - 2) <= 0.2));
+              }
+            std::printf("\n");
+            w_before = w_off, d_before = d_off, turned_before = turned, w_mean_before = w_mean, d_mean_before = d_mean;
+          }
+      }
 }
 
 // Bar A1 of docs/SPRINT-eikonal.md: multigrid's field is the direct solve's to a thousandth of the mesh's own error, on cells down to 1e-5 tall. PETSc's
@@ -665,6 +724,30 @@ void multigrid_and_the_direct_solve(const Parallel::Communicator & comm)
             CHECK(solve(Solver::direct) == direct && solve(Solver::multigrid) == hypre);
           }
       }
+  // the smoothed eikonal, 50 e deep, where w is 1e-22 and a tolerance of 1e-10 or 1e-13 leaves it no digits: d by either solver, on thin cells
+  for (const auto type : {QUAD4, QUAD9, HEX8})
+    {
+      const double e = type == HEX8 ? 0.1 : 0.02;
+      ReplicatedMesh mesh(comm);
+      if (type == HEX8)
+        build_uneven(mesh, type, 16, 16);
+      else
+        build_annulus(mesh, {1, 2, type == QUAD9 ? 96u : 192u, 1e-5}, type == QUAD9 ? 96 : 192, type);
+      const auto d = [&](Solver how) {
+        const auto w = solve_smoothed(mesh, e, {wall_side}, how);
+        const auto from = smoothed_distance(w, std::vector<RealGradient>(w.size()), e);
+        CHECK(from.lost == 0);
+        return from.distance;
+      };
+      const auto direct = d(Solver::direct), hypre = d(Solver::multigrid);
+      const Smoothing exact{type == HEX8 ? 3 : 2, e};
+      double own = 0, apart = 0;
+      for (const auto * node : mesh.node_ptr_range())
+        own = std::max(own, std::abs(direct[node->id()] - exact.d(node->norm()))), apart = std::max(apart, std::abs(hypre[node->id()] - direct[node->id()]));
+      std::printf("  the smoothed distance, e = %g: off by %8.2e; from the direct solve, over that: hypre %8.1e\n", e, own, apart / own);
+      CHECK(apart < 1e-3 * own && hypre != direct);
+    }
+
   ReplicatedMesh mesh(comm);
   build_annulus(mesh, {1, 2, 16, 1e-3}, 32, QUAD4);
   option("-ksp_max_it", "2");
@@ -707,6 +790,10 @@ void refusals(const Parallel::Communicator & comm)
   CHECK(refuses([&] { solve_laplace(mesh, {}); }, "at least one side set"));
   CHECK(refuses([&] { solve_laplace(mesh, {{9, one}}); }, "no side set 9"));
   CHECK(refuses([&] { solve_laplace(mesh, {{wall_side, zero}, {first_end, one}}); }, "two values"));
+  CHECK(refuses([&] { solve_laplace(mesh, {{wall_side, one}}, {}, Solver::direct, -1); }, "0 or more"));
+  CHECK(refuses([&] { solve_laplace(mesh, {{wall_side, one}}, {}, Solver::direct, NAN); }, "0 or more"));
+  CHECK(refuses([&] { solve_smoothed(mesh, 0); }, "over 0"));
+  CHECK(refuses([&] { solve_smoothed(mesh, 1, {}); }, "at least one side set"));
   CHECK(refuses([&] { solve_laplace(unprepared, {{wall_side, zero}}); }, "not prepared"));
   skewed(turned, QUAD4);
   std::swap(turned.node_ref(20)(1), turned.node_ref(33)(1));
@@ -766,6 +853,7 @@ int main(int argc, char ** argv)
                     {"a source that varies", a_source_that_varies},
                     {"a source and values", a_source_and_values},
                     {"Poisson's field over a wall", poisson_over_a_wall},
+                    {"the smoothed eikonal", the_smoothed_eikonal},
                     {"multigrid and the direct solve", multigrid_and_the_direct_solve},
                     {"side sets by name", side_sets_by_name},
                     {"refusals", refusals}});

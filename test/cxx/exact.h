@@ -84,4 +84,25 @@ struct Corner
   }
 };
 
+/// The linear form of the smoothed eikonal: e^2 lap(w) = w, w 1 on the wall at r = R1 and no flux at r = R2, which may be the smaller. In 1 dimension r is a height
+/// and the wall is flat; in 2 and 3 the wall is a circle and a sphere. By its logarithm, so that nothing is lost where w is small.
+struct Smoothing
+{
+  int dim;
+  double e, R1 = 1, R2 = 2;
+
+  double d(double r) const { return e * (log_u(R1) - log_u(r)); } ///< -e ln w
+  double w(double r) const { return std::exp(-d(r) / e); }
+
+private:
+  double log_u(double r) const
+  {
+    if (dim == 2) // the sum of I0 and K0 of r/e that has no slope at R2
+      return std::log(std::cyl_bessel_i(0, r / e) * std::cyl_bessel_k(1, R2 / e) + std::cyl_bessel_k(0, r / e) * std::cyl_bessel_i(1, R2 / e));
+    // cosh(t) - c sinh(t), in 3 dimensions over r
+    const double t = (R2 - r) / e, far = std::abs(t), c = dim == 3 ? std::copysign(e / R2, t) : 0;
+    return far + std::log((1 - c) / 2 + (1 + c) / 2 * std::exp(-2 * far)) - (dim == 3 ? std::log(r) : 0);
+  }
+};
+
 #endif

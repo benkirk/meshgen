@@ -1,6 +1,6 @@
 # Multigrid, ranks and the smooth direction
 
-The sprint of `docs/SPRINT-eikonal.md`. So far: part G, steps G1 to G4. **The recommendation at the end of G2 is replaced by the one at the end of G3.**
+The sprint of `docs/SPRINT-eikonal.md`. So far: part G, steps G1 to G4, and step E1. **The recommendation at the end of G2 is replaced by the one at the end of G3.**
 
 ## G1: three multigrid packages on their defaults
 
@@ -316,3 +316,108 @@ bin/dev build/experiments/time_poisson quad4 256 1e-5 --multigrid -pc_type gamg 
 **The slow lookup of G3 is gone:** the first cell is looked up once. The flare with its cells cut takes 0.83 s with no gaps closed, for 27.3 s before, and `shape_solve` no longer closes them.
 
 **A5 is met.** Every job's tables and meshes are the baseline's: 75 files here and 56 outside this repository, the meshes bit for bit. All tests pass, 67 in C++ and 25 in Python.
+
+## E1: the linear form of the smoothed eikonal
+
+**What it is for.** The exact direction to the wall jumps at a corner. The cheapest direction that turns smoothly comes from one linear solve: e^2 lap(w) = w, with w = 1 on the wall. Then d = -e ln w is a smoothed distance, and the way w falls is its direction. e is a
+length: how far the smoothing reaches. This step asks whether we solve that equation rightly, and how small e can be. It does not ask yet how good the direction is on our shapes (E3).
+
+**In short.** It is solved rightly: S1 is met. What limits e is the cells, and not the digits, as the plan had feared: e must be at least about half the distance that a linear cell spans, and a quarter for QUAD9, or w turns negative and has no logarithm. At twice that e, d is off by 1 to 6% of the gap on linear cells and by 1% on QUAD9.
+
+### What is in the code
+
+- `solve_laplace` takes a last argument, `decay`: lap(phi) - decay phi = -source. Not given, the bits are the old ones (A5, below). `solve_smoothed` asks for w (`src/field.h`).
+- `smoothed_distance` (`src/recover.h`) makes d and the direction of w, its gradient and e. **A node where w is not over 0 gets an infinite distance and no direction, and is counted,** in `lost`.
+- With a decay, multigrid's tolerance is 1e-40.
+
+### S1: against exact fields
+
+2026-12-29. e = 0.25, a gap of 1, the direct solve, three refinements: over a flat wall on waved cells, a ring with askew cells and a sixth of a shell, the wall inside and outside, no flux through the other side. The test checks each exact field against its equation first. [measured]
+
+```sh
+bin/dev build/test/cxx/test_field "the smoothed eikonal"
+```
+
+| cells | orders of w, root mean square | of d | of w, largest error | of d |
+|:--|:--|:--|:--|:--|
+| QUAD4 | 1.97 to 2.05 | 2.00 to 2.15 | 1.99 to 2.16 | 2.00 to 2.16 |
+| HEX8 | 1.95 to 2.13 | 2.00 to 2.16 | 1.96 to 2.16; on the shell with the wall inside 1.46 to 1.58 | 1.88 to 2.17 |
+| QUAD9 | 3.68 to 3.99 | 3.64 to 4.00 | 3.03 to 3.98 | 2.95 to 3.99 |
+
+**S1 did not say which error it means,** and it matters in two places:
+
+- **HEX8 on the shell, wall inside, w's largest error:** order about 1.5. It is at the corner of the piece, where three cells meet. The mean, d, and the flat wall's largest error have order 2. B4 saw the same place lag for Poisson's field, but less (1.85 to 1.90, with the wall outside).
+- **QUAD9 over the flat wall, d's largest error:** 2.95 and 2.96 on the two finest meshes. It tends to 3 and is not over it; the mean's order is 3.8 to 3.9.
+
+The test holds the mean to S1's numbers. It holds the largest to them too, but for these two, where it asks 1.4 and 2.9. QUAD9's sequence starts at 64 spacings: from 32 to 64 the orders are as low as 2.3, on cells wider than e.
+
+The user has since settled it: S1 is judged by the mean (decision 11 of the plan).
+
+### How small e can be
+
+```sh
+bin/dev experiments/eikonal/linear_form.sh > experiments/eikonal/data/linear_form.txt       # 1 minute 13 s: 23 meshes, 90 lengths e
+```
+
+What decides is how many e the distance changes by across one cell, at its worst. A gap of 1; the largest error of d, by the direct solve. [measured]
+
+| a cell spans | linear cells: d off by | QUAD9: d off by |
+|:--|:--|:--|
+| 0.4 e | 0.005 | 0.00001 |
+| 0.9 to 1.3 e | 0.014 to 0.06 | 0.0005 to 0.0007 |
+| 2 to 2.2 e | 0.13 to 0.19 | 0.007 |
+| 3 to 3.5 e | w is lost | 0.026 to 0.036 |
+| 4 to 5 e | w is lost | 0.08 to 0.13; lost on one mesh of five |
+| 6 e and more | w is lost | w is lost |
+
+- **What fails first is w's sign.** Linear cells: no node lost on any mesh up to 2.22 e, the first at 2.23, and all from 2.46 on. In one dimension the bound is the square root of 6, 2.45. QUAD9: none to 4.06, the first at 4.11, all from 6.1.
+- **It is not only far from the wall.** On waved cells w is lost from the second layer up, where cells along the wall are too long for e.
+- **Long before that d is off.** The error adds up from cell to cell, so it is largest furthest out.
+- **The digits do not limit it. The plan said they would, at about 30 e.** The direct solve keeps w right in proportion however small it is: at 333 e, with w down to 3e-161, no node is lost and d's error is what the cells give. Each value comes from its neighbours' by sums that hardly cancel. [inferred; the numbers are measured]
+  At about 700 e w is under the smallest double, as the plan has it.
+- **The direction's length vanished at 354 e:** the square of w's gradient is under the smallest double there. A test found it. `smoothed_distance` now divides by w first.
+
+### The tolerance
+
+A1's measure: multigrid's d less the direct one's, over the mesh's own error. The bar is 1e-3. No node lost by the direct solve. [measured]
+
+| mesh, nodes | furthest | 1e-10 | 1e-13 | 1e-20 | 1e-30 | 1e-40 |
+|:--|:--|:--|:--|:--|:--|:--|
+| QUAD4 thin, 33,153 | 33 e | 0.7, 11 nodes lost | 1e-2 | 2e-8 | 4e-13 | 4e-13 |
+| QUAD4 thin, 296,065 | 50 e | 13, 2533 lost | 4, 37 lost | 5e-5 | 1e-12 | 1e-12 |
+| | 67 e | 6, 11068 lost | 6, 7718 lost | 0.6 | 1e-7 | 5e-10 |
+| | 100 e | 3, 19268 lost | 4, 16328 lost | 3, 8541 lost | 1, 4589 lost | **9e-3** |
+| QUAD9 thin, 131,841 | 67 e | 1, 1928 lost | 1, 1935 lost | 1e-3 | 2e-11 | 2e-11 |
+| QUAD4 waved, 66,049 | 200 e | 1 | 0.7 | 0.2 | 3e-2 | 6e-4 |
+| | 333 e | 0.3, 14959 lost | 0.3, 14255 lost | 0.4, 12958 lost | 0.3, 6980 lost | **0.3, 4956 lost** |
+
+"Thin" is a first cell of 1e-5.
+
+- **1e-40 it is.** The tolerances of part G are wrong here: they lose nodes that the direct solve keeps. 1e-40 costs about twice the iterations of 1e-20 (120 for 65 on the 296,065 nodes, 4.4 s for 2.7) and is good to 67 e on every mesh.
+- **Its own limit is near 100 e on thin cells.** There 1e-60 and 1e-80 do no better than 6e-3, with PETSc's floor of 1e-50 taken away. Past it, take the direct solve.
+- hypre's setting 11 needs no change: a small e makes the solve easier. On 912,673 nodes in 3D it was not tried.
+
+### The direction
+
+Degrees off over a flat wall on waved cells, up to 0.7 of the gap: root mean square, and largest. e = 0.05. [measured]
+
+| mesh | from w, by elements | from w, by least squares | from d, by elements | from d, by least squares |
+|:--|:--|:--|:--|:--|
+| QUAD4, 4,225 nodes | 0.19, 1.5 | 0.57, 3.4 | **0.07, 0.13** | 0.07, 0.13 |
+| QUAD9, 4,225 | 0.31, 0.87 | 0.08, 0.87 | 0.03, 0.32 | **0.02, 0.29** |
+| HEX8, 4,225 | 1.6, 6.8 | 4.1, 10 | **0.60, 1.05** | 0.59, 1.04 |
+
+- **Take the direction from d and not from w.** They are the same direction, but w falls by e-folds within a cell and d is nearly straight. It is 2.6 to 11 times closer in the mean, by elements. It needs a mesh with no node lost. The function takes a gradient of w, as planned; the probe has both, and E3 should use d's.
+- On the shell the largest error, 3.5 to 10 degrees and of order 1, is on the wall at the piece's corners: the direction of one flat facet there. It is no error of w's.
+- **Near a side with no flux the direction is of nothing,** as Poisson's is. E2 is about that.
+
+### What the linear form can and can not do
+
+`closed_forms.py` repeats two of the plan's closed forms, with no mesh. [measured; `data/closed_forms.txt`]
+
+- **It can** give a smooth distance and direction by one symmetric solve, on thin cells too, in the plane and in space. By the direct solver it costs what Poisson's field does. [inferred: the same matrix pattern]
+- **It can not give the true distance over a curved wall.** Near a circle of radius 1, d is too long by 4.9% for e = 0.1, 1.5% for 0.03 and 0.5% for 0.01; near a sphere twice that. A nose has to be large against e.
+- **It can not reach a side with no flux rightly:** over a flat wall d is short there by e ln 2, 7% of the gap for e = 0.1.
+- **It can not have one e that suits the whole mesh.** The outer cells, which are the largest, set the smallest e, and the wall then gets the same one. That is what the nonlinear form (E4) is for.
+
+**A5 is met:** every job's tables and meshes are the baseline's, 75 files here and 56 outside this repository. All tests pass, 67 in C++ and 25 in Python.

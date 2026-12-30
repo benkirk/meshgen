@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <limits>
 #include <map>
 #include <memory>
 #include <stdexcept>
@@ -198,6 +199,25 @@ FromWall poisson_distance(const std::vector<Real> & phi, const std::vector<RealG
       const Real g = gradient[n].norm(), up = std::max(phi[n], Real(0)), root = std::sqrt(g * g + 2 * up);
       from.distance.push_back(root > 0 ? 2 * up / (g + root) : 0); // the same number, without taking one large number from another
       from.direction.push_back(g > 0 ? Point(gradient[n] / g) : Point());
+    }
+  return from;
+}
+
+Smoothed smoothed_distance(const std::vector<Real> & w, const std::vector<RealGradient> & gradient, Real e)
+{
+  if (w.size() != gradient.size())
+    throw std::invalid_argument("the field and its gradient do not match");
+  if (!(e > 0))
+    throw std::invalid_argument("the smoothing's length must be over 0");
+  Smoothed from;
+  for (std::size_t n = 0; n < w.size(); ++n)
+    {
+      const bool there = w[n] > 0;
+      const Point down = there ? Point(gradient[n] / -w[n]) : Point(); // over w first: far from the wall the square of w's own gradient is under the smallest number
+      const Real g = down.norm();
+      from.distance.push_back(there ? 0 - e * std::log(w[n]) : std::numeric_limits<Real>::infinity());
+      from.direction.push_back(g > 0 ? Point(down / g) : Point());
+      from.lost += !there;
     }
   return from;
 }

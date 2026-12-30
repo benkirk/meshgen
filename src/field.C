@@ -124,8 +124,10 @@ void ask_for_multigrid(libMesh::LinearSolver<libMesh::Number> & solver)
 } // namespace
 
 std::vector<Real> solve_laplace(libMesh::MeshBase & mesh, const std::map<libMesh::boundary_id_type, SideValue> & values,
-                                const Source & source, Solver how)
+                                const Source & source, Solver how, Real decay)
 {
+  if (!(decay >= 0 && std::isfinite(decay)))
+    throw std::invalid_argument("a field's decay is a number, 0 or more");
   if (mesh.n_processors() != 1)
     throw std::runtime_error("the field is solved on one rank");
   if (!mesh.is_prepared())
@@ -152,7 +154,7 @@ std::vector<Real> solve_laplace(libMesh::MeshBase & mesh, const std::map<libMesh
   fe->attach_quadrature_rule(&points);
   const auto & weight = fe->get_JxW();
   const auto & grad = fe->get_dphi();
-  const auto * shape = source ? &fe->get_phi() : nullptr; // asked for only if used
+  const auto * shape = source || decay > 0 ? &fe->get_phi() : nullptr; // asked for only if used
   const auto * place = source ? &fe->get_xyz() : nullptr;
   libMesh::DenseMatrix<Real> K;
   libMesh::DenseVector<Real> F;
@@ -169,6 +171,11 @@ std::vector<Real> solve_laplace(libMesh::MeshBase & mesh, const std::map<libMesh
         for (unsigned int a = 0; a < n; ++a)
           for (unsigned int b = 0; b < n; ++b)
             K(a, b) += weight[q] * (grad[a][q] * grad[b][q]);
+      if (decay > 0)
+        for (unsigned int q = 0; q < points.n_points(); ++q)
+          for (unsigned int a = 0; a < n; ++a)
+            for (unsigned int b = 0; b < n; ++b)
+              K(a, b) += weight[q] * decay * ((*shape)[a][q] * (*shape)[b][q]);
       if (source)
         for (unsigned int q = 0; q < points.n_points(); ++q)
           {
@@ -199,7 +206,8 @@ std::vector<Real> solve_laplace(libMesh::MeshBase & mesh, const std::map<libMesh
   if (how == Solver::multigrid)
     {
       ask_for_multigrid(solver);
-      solver.solve(*system.matrix, *system.solution, *system.rhs, quadratic ? 1e-13 : 1e-10, 1000);
+      // a field that decays is wanted where it is smallest too: its own tolerance, by the same report
+      solver.solve(*system.matrix, *system.solution, *system.rhs, decay > 0 ? 1e-40 : quadratic ? 1e-13 : 1e-10, 1000);
     }
   else
     {
@@ -242,6 +250,16 @@ std::vector<Real> solve_poisson(libMesh::MeshBase & mesh, const std::vector<libM
   for (const auto set : wall)
     values[set] = [](const Point &) { return 0; };
   return solve_laplace(mesh, values, [](const Point &) { return 1; }, solver);
+}
+
+std::vector<Real> solve_smoothed(libMesh::MeshBase & mesh, Real e, const std::vector<libMesh::boundary_id_type> & wall, Solver solver)
+{
+  if (!(e > 0))
+    throw std::invalid_argument("the smoothing's length must be over 0");
+  std::map<libMesh::boundary_id_type, SideValue> values;
+  for (const auto set : wall)
+    values[set] = [](const Point &) { return 1; };
+  return solve_laplace(mesh, values, {}, solver, 1 / (e * e));
 }
 
 std::vector<RealGradient> nodal_gradient(const libMesh::MeshBase & mesh, const Columns & columns,

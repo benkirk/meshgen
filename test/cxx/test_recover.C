@@ -184,6 +184,27 @@ void over_a_flat_wall(const Parallel::Communicator & comm)
     }
 }
 
+// Over a flat wall with nothing beyond, w = exp(-y / e): d is y and the direction is up, however small w is. Where w is not over 0 there is no distance, and that is counted.
+void the_smoothed_distance(const Parallel::Communicator &)
+{
+  const double e = 0.01;
+  std::vector<Real> w, heights{0, 1e-12, 1e-3, 0.3, 1, 7};
+  std::vector<RealGradient> g;
+  for (const double y : heights)
+    w.push_back(std::exp(-y / e)), g.push_back(RealGradient(0, -w.back() / e));
+  const auto from = smoothed_distance(w, g, e);
+  CHECK(from.lost == 0 && from.distance[0] == 0);
+  for (std::size_t k = 0; k < heights.size(); ++k)
+    CHECK(std::abs(from.distance[k] - heights[k]) <= 1e-15 * (heights[k] + 1) && (from.direction[k] - Point(0, 1)).norm() < 1e-15);
+  const auto odd = smoothed_distance({-1e-9, 0, NAN, 0.5}, {RealGradient(1), RealGradient(1), RealGradient(1), RealGradient()}, e);
+  CHECK(odd.lost == 3);
+  for (const int k : {0, 1, 2})
+    CHECK(std::isinf(odd.distance[k]) && odd.direction[k].norm() == 0);
+  CHECK(std::abs(odd.distance[3] - e * std::log(2.)) < 1e-16 && odd.direction[3].norm() == 0);
+  CHECK(refuses([] { smoothed_distance({1}, {}, 1); }, "do not match"));
+  CHECK(refuses([] { smoothed_distance({}, {}, 0); }, "over 0"));
+}
+
 void refusals(const Parallel::Communicator & comm)
 {
   ReplicatedMesh mesh(comm), line(comm);
@@ -217,5 +238,6 @@ int main(int argc, char ** argv)
                     {"mixed cells", mixed_cells},
                     {"the weight", the_weight},
                     {"over a flat wall", over_a_flat_wall},
+                    {"the smoothed distance", the_smoothed_distance},
                     {"refusals", refusals}});
 }
