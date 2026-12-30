@@ -1,6 +1,6 @@
 # Multigrid, ranks and the smooth direction
 
-The sprint of `docs/SPRINT-eikonal.md`. So far: part G, steps G1 to G4, and steps E1 and E2. **The recommendation at the end of G2 is replaced by the one at the end of G3.**
+The sprint of `docs/SPRINT-eikonal.md`. So far: part G, steps G1 to G4, and steps E1 to E3. **The recommendation at the end of G2 is replaced by the one at the end of G3.**
 
 ## G1: three multigrid packages on their defaults
 
@@ -546,3 +546,83 @@ The plan feared that a negative slope would cost the matrix its positive definit
 - Look at the outer side where a corner's bisector meets it.
 
 **A5 is met:** every job's tables and meshes are the baseline's, 75 files here and 56 outside this repository. All tests pass: 84 in C++ and 25 in Python. The C++ number rose from 67 because the field's 18 groups, one of them new, are now run as tests of their own, side by side.
+
+## E3: how good the linear form's direction is on our shapes
+
+**What it is for.** E1 and E2 got the equation solved rightly. This step lays its direction beside the exact one and Poisson's, on the shapes of B4's finding P4, with the exact slope asked for on every side that is not wall.
+
+**In short.** On the made-up flare the new direction is over 5 degrees from the exact one on about 1% of the area; Poisson's is on 50%. It is within a degree or so nearly everywhere, the outer side included. What is left is a narrow band at a corner, which is what it is for, and two strips at a nose that is small
+against e, which it is not. **Take the direction only and keep the exact distance:** the smoothed distance is wrong by up to a factor of 2 at the flare's nose.
+
+### What was run
+
+2026-12-30. `compare_poisson` and `pictures.py` gained the new column. Without the new argument they print what they did, to the byte. e is given as a part of the furthest distance from the wall. [measured]
+
+```sh
+bin/dev experiments/b4-wall-distance/compare_poisson.sh out/baseline out/smoothed smoothed > experiments/eikonal/data/compare.txt       # meshes from experiments/baseline.sh; 25 s
+conda-env-c9294c14e294/bin/python experiments/b4-wall-distance/pictures.py out/smoothed                                                  # the four pictures
+bin/dev build/experiments/compare_poisson sphere 127 smoothed 0.05 --multigrid > experiments/eikonal/data/compare-large.txt              # alone on the machine, 3 minutes
+```
+
+### S5: against the exact direction
+
+Parts of the mesh, by area or volume, where the direction is over 5, 10 and 20 degrees from the exact one. Over 45 degrees the smoothed one is nowhere.
+
+| shape, nodes | Poisson | smoothed, smallest e with no node lost and a cell spanning under 2 e | smoothed, e = 5% |
+|:--|:--|:--|:--|
+| circle, 66,048 | 0, 0, 0 | 2%: 0, 0, 0 | 0, 0, 0 |
+| ellipse, 66,048 | 41%, 21%, 10% | 2%: 0, 0, 0 | 0, 0, 0 |
+| sphere, 68,921 | 0, 0, 0 | 5%: 0, 0, 0 | 0, 0, 0 |
+| corner of 30 degrees, 74,305 | 47%, 25%, 5.2% | 1%: 3.1%, 0.8%, 0 | 11%, 4.4%, 0 |
+| three walls, 68,921 | 79%, 64%, 41% | 5%: 28%, 19%, 5.7% | 28%, 19%, 5.7% |
+| made-up flare, 171,717 | 50%, 34%, 20% | 1%: **0.9%, 0.3%, 0.0%** | 3.3%, 1.4%, 0.0% |
+| made-up double cone, 227,851 | 66%, 49%, 28% | 1%: **2.3%, 0.4%, 0.0%** | 13%, 2.7%, 0.0% |
+
+![The flare's corner: each direction, and its angle to the exact one](figures/flare-corner.png)
+
+![The flare's nose](figures/flare-nose.png)
+
+![The whole flare: angles, and distances against the exact one](figures/flare-whole.png)
+
+![Three walls, on the plane z = 0.51](figures/three-walls.png)
+
+- **At the corner it does what was wanted.** The most that a direction turns along one cell's edge on the flare, by height over the wall as a part of the furthest:
+
+  | height | exact | Poisson, anywhere | smoothed, e = 0.5% | 1% | 2% | 5% |
+  |:--|--:|--:|--:|--:|--:|--:|
+  | under 0.1% | 15 | 14.9 | 15.0 | 15.0 | 15.0 | 14.9 |
+  | 1% to 10% | 30 | 99 | 12 | 11 | 9.5 | 8.3 |
+  | 10% to 30% | 30 | 3.1 | 6.4 | 4.2 | 3.1 | 2.2 |
+  | 30% to 60% | 30 | 19 | 5.4 | 3.1 | 2.1 | 1.3 |
+
+  Every one of the smoothed direction's is at the corner. On the finest flare, 684,873 nodes, the 1% column is 6.9, 2.3 and 1.6 from the second row down.
+- **At the wall itself nothing smooths it.** In the lowest layers it turns by 15 degrees from the corner's node to the next, as the exact one does. The wall turns there, and any direction from it must.
+- **The outer side is right.** Beyond 60% of the height half of the flare's nodes are within 0.3 degrees and 95 in 100 within 3 at e = 1%, where Poisson's are 26 and 72 degrees off. The corner's band is the rest.
+- **The nose is its weak place.** At the flare's leading edge, which is small against e, the direction is up to 18 degrees off at e = 1%, 27 at 5% and 32 at 20%, along the two lines where the edge's round part meets its straight sides. At the double cone's blunt tip it is up to 35, in the lowest layers; Poisson's is 37 there. The exact direction has nothing wrong
+  at a nose: a smooth one only loses there.
+- **The distance is not to be used.** At e = 1% it runs from 0.76 of the exact one in the corner to 2.0 times it at the flare's nose, and to 8.7 times at the cone's tip. The exact one is at hand.
+- **Three walls:** better than Poisson's by far, but the bands are as wide as 12 e, and at e = 5% they take over a quarter of the box.
+- **Negative slopes:** none on the flare, the corner, the box, the ellipse or the circle. On the double cone 1 side of 1774 has one, at the tip's node on the wall. On the sphere 160 of 8000, all at the piece's ends, -0.02 at most. This is what E2 expected.
+
+### S6: how small an e
+
+- **w's sign fails first, as in E1.** No node is lost up to 2.16 e in a cell (the flare, on two levels); the first at 2.34 (the box, one node), and many from 2.9 on.
+- **The outer cells decide.** So on the flare e can be 1% of the furthest on level 0, 0.5% on level 1 and 0.3% on level 2.
+- **The smallest is not the best.** At 2.2 e in a cell the distance is up to 9% too long far out, by the mesh's own error, and the corner's turn is spread over few cells. **An e of about what the largest cell spans** gives errors under a degree and a turn of 3 to 4 degrees a cell.
+
+### S7: time and memory
+
+| nodes | exact search | Poisson | smoothed | |
+|:--|--:|--:|--:|:--|
+| flare, 684,873, QUAD4 | 0.36 s | 3.7 s | 2.7 to 2.9 s | direct, others running beside it |
+| sphere, 2,097,152, HEX8 | 14.2 s | 58 s | 98 s, e = 5% | multigrid, alone; 5.0 GB for all three |
+
+The smoothed direction needs the exact one first, so its cost comes on top. Multigrid takes longer for it than for Poisson's field because its tolerance is 1e-40 and not 1e-10. The search was timed at 8.3 s before (B4) by a program of its own on another mesh of this size; why it is 14.2 here was not looked into.
+
+### What it says for E4
+
+One e has to serve the nose, about 0.1 mm in radius, and outer cells that span a third of a millimetre on level 1. That is the compromise that a growing e is meant to end: small at the nose, large far out. The gain to be had is the two strips at the nose; at the corner the turn should become a fan all the way out [inferred]. Everywhere else the linear form is already within a degree.
+
+No job uses what changed here, and no file under `src/` did, so A5 was not run again. All tests pass, 84 in C++ and 25 in Python, six at once.
+
+**A crash that is not ours.** With eleven tests at once one program crashed as it started. The crash was caught again, 5 times in 440 starts, each time in the same place: inside `MPI_Init`, where MPI's library UCX sets up its shared memory, before any code of ours. With `UCX_TLS=self`, which turns that memory off, there was none in 660. Six at once has not shown it.

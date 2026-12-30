@@ -3,6 +3,9 @@
     python experiments/b4-wall-distance/pictures.py DIRECTORY     # flare.txt, whole.txt and box.txt there; figures/ here
 
 It prints on how much of the flare's area the two are how far apart.
+
+If the windows have the smoothed eikonal's directions too (compare_poisson.sh ... smoothed), it draws those beside the two instead, into experiments/eikonal/figures: the flare's corner, its nose and the whole of it,
+and the three walls.
 """
 import sys
 from pathlib import Path
@@ -28,6 +31,15 @@ def read(name, scale):
     raw = np.loadtxt(name).reshape(-1, 4, 10)
     exact, poisson = raw[:, :, 2:5].mean(1), raw[:, :, 6:9].mean(1)
     return raw[:, :, :2] * scale, exact, raw[:, :, 5].mean(1), poisson, raw[:, :, 9].mean(1)
+
+
+def read_all(name, scale):
+    """cells' corners, and each way's name, direction and distance at their middles: exact, Poisson's, and the smoothed ones"""
+    first = open(name).readline()
+    lengths = [part.split()[1].rstrip(";") for part in first.split(", ") if part.startswith("smoothed")]
+    names = ["Exact", "Poisson"] + ["Smoothed, e = %g%%" % (100 * float(e)) for e in lengths]
+    raw = np.loadtxt(name).reshape(-1, 4, 2 + 4 * len(names))
+    return raw[:, :, :2] * scale, [(who, raw[:, :, 2 + 4 * k:5 + 4 * k].mean(1), raw[:, :, 5 + 4 * k].mean(1)) for k, who in enumerate(names)]
 
 
 def between(a, b):
@@ -114,6 +126,51 @@ def box(folder):
     save(fig, "three-walls.png")
 
 
+def beside(folder, name, scale, shown, colours, limits, says, most, unit, out, arrow=11, height=8.0):
+    """above, each way's direction; below, its angle to the exact one"""
+    corners, ways = read_all(folder / name, scale)
+    fig, axes = plt.subplots(2, len(ways), figsize=(3.9 * len(ways), height), sharex=True, sharey=True, layout="constrained")
+    for ax, (who, way, _) in zip(axes[0], ways):
+        cells = draw(ax, corners, shown(way), colours, *limits, who)
+        arrows(ax, corners, way, arrow)
+    fig.colorbar(cells, ax=axes[0], label=says, shrink=0.8)
+    axes[1][0].axis("off")
+    for ax, (who, way, _) in zip(axes[1][1:], ways[1:]):
+        cells = draw(ax, corners, between(ways[0][1], way), ORANGE, 0, most, who + ": angle to the exact one")
+    fig.colorbar(cells, ax=axes[1], label="degrees; darkest: %g or more" % most, shrink=0.8, extend="max")
+    for ax in (axes[0][0], axes[1][1]):
+        ax.set_ylabel(unit[1])
+        ax.tick_params(labelleft=True)
+    for ax in list(axes[1][1:]) + [axes[0][0]]:
+        ax.set_xlabel(unit[0])
+        ax.tick_params(labelbottom=True)
+    save(fig, out)
+
+
+def whole_smoothed(folder):
+    corners, ways = read_all(folder / "whole.txt", 1e3)
+    fig, axes = plt.subplots(2, len(ways) - 1, figsize=(5.2 * (len(ways) - 1), 5.6), sharex=True, sharey=True, layout="constrained")
+    exact, d = ways[0][1:]
+    for (above, below), (who, way, its) in zip(axes.T, ways[1:]):
+        one = draw(above, corners, between(exact, way), ORANGE, 0, 30, who + ": angle to the exact direction")
+        two = draw(below, corners, 100 * (its / d - 1), TWO, -30, 30, who + ": distance against the exact one")
+        below.set_xlabel("x, mm")
+    fig.colorbar(one, ax=axes[0], label="degrees; darkest: 30 or more", extend="max", shrink=0.8)
+    fig.colorbar(two, ax=axes[1], label="percent; blue: too short, red: too long", extend="both", shrink=0.8)
+    for ax in axes[:, 0]:
+        ax.set_ylabel("r, mm")
+    save(fig, "flare-whole.png")
+
+
 if __name__ == "__main__":
     folder = Path(sys.argv[1])
-    corner(folder), whole(folder), box(folder)
+    if "smoothed" in open(folder / "flare.txt").readline():
+        OUT = Path(__file__).resolve().parents[1] / "eikonal" / "figures"
+        turn = lambda way: np.degrees(np.arctan2(way[:, 1], way[:, 0]))
+        mm = ("x, mm", "r, mm")
+        beside(folder, "flare.txt", 1e3, turn, BLUE, (90, 120), "degrees up from x", 30, mm, "flare-corner.png", height=6.8)
+        beside(folder, "nose.txt", 1e3, lambda way: turn(way) % 360, BLUE, (90, 270), "degrees up from x; 180: ahead", 30, mm, "flare-nose.png")
+        beside(folder, "box.txt", 1, lambda way: way[:, 2], BLUE, (0, 1), "the direction's part out of the page", 60, ("x; the wall is at x = 0", "y; the wall is at y = 0"), "three-walls.png")
+        whole_smoothed(folder)
+    else:
+        corner(folder), whole(folder), box(folder)

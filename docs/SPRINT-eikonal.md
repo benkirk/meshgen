@@ -1,6 +1,6 @@
 # Sprint: multigrid for the field, several ranks, and a direction that turns smoothly
 
-Status: **agreed 2026-12-29 (decision 6). Part G is done (`experiments/eikonal/REPORT.md`): multigrid has its name in the code, and the default is as it was. Part E is under way: E1 and E2 are done, E3 is next. Part K concludes the sprint (decision 10).** This is the detour that decision 10 of `docs/SPRINT-b4-wall-distance.md`
+Status: **agreed 2026-12-29 (decision 6). Part G is done (`experiments/eikonal/REPORT.md`): multigrid has its name in the code, and the default is as it was. Part E is under way: E1 to E3 are done, E4 is next. Part K concludes the sprint (decision 10).** This is the detour that decision 10 of `docs/SPRINT-b4-wall-distance.md`
 names. The sprint's text, bars, decisions and amendments live here only.
 
 How to read the evidence:
@@ -91,6 +91,7 @@ All are the user's, 2026-12-29. Quotation marks hold the user's words. The rest 
 10. **Part E comes before part K.** "Commit, then handoff for part E please. I'd like to then conclude with K". So the order is E1 to E7, then K, which closes the sprint. E needs part G only. Where E4 speaks of a test on 2 ranks "if part K is done", that test moves to K.
 11. **S1 is judged by the root mean square** (2026-12-30). "Yes I am", to: "Are you happy to judge S1 on the typical error". The test goes on watching the largest error too, with a lower bar in the two places that E1's report names.
 12. **The outer side gets the exact slope** (2026-12-30). "Yes to both", to: "Do you agree that E3 uses the exact slope on every side that is not wall?" and to E2's commit. Read here: E4 and E6 use it too, as E2 was to decide for E3 to E6; the p form can not take it.
+13. **The rest of part E is one run** (2026-12-30). "Can we replan E as a single sprint with compact and not handoff for each step?" How it is run is under "Part E" below. "Yes please", to: "Shall I run E3 to E6 this way, starting now, with one local commit to `main` after each step (this plan change goes in with E3's) and no push?"
 
 ## What is known at the start
 
@@ -235,6 +236,14 @@ else a job uses. New files go to `experiments/eikonal/`, with `data/` and `REPOR
 
 **Part E: the smooth direction.**
 
+*How E3 to E7 are run (decision 13).* One session, compacted as it fills, with no hand-off or kickoff between steps.
+
+- **Nothing lives in the conversation only.** Before the next step starts, a step's numbers are in `data/`, its findings in `REPORT.md`, and what it changes is in the amendments here. One local note is kept up to date in place: where the work stands, what is next, what was tried and failed. After a compaction, the note and this part are read again.
+- **Commits:** one for each step from E3 to E6, made without asking again, once its check is met or its failure recorded, all tests pass, A5 holds where it applies, and the staged files are scanned. Explicit paths; nothing is pushed.
+- **No stop between E3 and E6,** only a short report after each. E4 is tried whatever E3 finds, since one constant e is known to be a compromise.
+- **An arm that does not converge is recorded and left.** For E4: a constant e first, then eps d with eps from 1 down to 0.1, each from the last one's field, by a direct solve in the plane. If the constant e does not meet S3, or no eps converges on the corner and the flare, E4 ends there. E5 shares its code, so it is then dropped.
+- **It stops for the user** at E6, for the choice of the direction product; and before that only if a bar would have to change, a mesh or the default solve would change, or something private would be needed. E7 follows the choice, with one hand-off, for K.
+
 - **E1. The linear form.** The cheapest smooth direction: one solve, by part G's solver. `solve_laplace` gains a term in phi itself; `-e ln w` and the direction of `-grad w` stand beside
   `poisson_distance` in `src/recover.h`. The tolerance is chosen again, since w needs its digits where it is smallest and Poisson's field does not. *Check:* S1.
 - **E2. The outer side, four ways:** no flux; the exact distance given, as picked in decision 2; dd/dn = 1; the exact slope given. First from closed forms by a kept script, then on
@@ -318,3 +327,5 @@ By the planning session of 2026-12-29.
 - 2026-12-30. **E2 is done:** a side term in `solve_laplace`, the outer side in `solve_smoothed`, `experiments/eikonal/outer_side.C` and `outer_side.sh`, the closed forms, their data and the report's sixth part. **The exact slope is recommended for E3 to E6.** S2 is met for the linear form, on meshes whose cells span less than e; HEX8 with the top at 60 degrees and leaning ends meets it on the finer pair only,
   and the test holds HEX8 at 45. The table of slopes comes out again from the formula and on the ring; on the shell its signs do, and not its digits. What it changes in this plan: (1) the fear that a negative slope spoils the matrix is lifted over a convex body by a short argument, and by Cholesky in every case tried; no outer side here has such a slope; (2) the exact slope jumps where a
   corner's bisector meets a tilted outer side, and the smoothed direction is up to 7 degrees off there, within 0.4 e of the side, on any mesh; (3) dd/dn = 1 is as good up to a tilt of about 20 degrees; (4) the corner's numbers now come from an exact integral, and those of the plan stand to a degree.
+- 2026-12-30. **E3 is done:** the new column in `compare_poisson` and `pictures.py`, whose old output is unchanged to the byte, `data/compare.txt`, four pictures and the report's seventh part. On the made-up flare the linear form's direction is over 5 degrees from the exact one on 0.9% of the area, for Poisson's 50%. What it leaves for E4 is the nose, up to 18 degrees off at the smallest sensible e. It also
+  says: (1) the direction is to be used and the distance is not; (2) at the wall itself no smoothing helps, since the wall turns there; (3) e should be about what the largest cell spans, and not the smallest that keeps w; (4) one two-million-node solve in 3D takes 98 s by multigrid. For part K: MPI itself crashes now and then as a program starts, in UCX's shared memory, when about eleven start at once (the report has the counts); on several ranks that memory is what they talk through.

@@ -1,0 +1,658 @@
+== circle 512: 66048 nodes
+furthest from the wall 1
+  of the furthest     nodes   Poisson's distance over the exact   angle between: half, 95%, most   turn along an edge: exact, Poisson   the most of the angle at, of Poisson's turn at
+    0.0% to   0.1%       512     1.0004 to   1.0004                0.00    0.00    0.00                 0.70    0.70   (0.8111, 0.5863, 0), (0.8768, 0.4826, 0)
+    0.1% to   1.0%      5120     1.0008 to   1.0049                0.00    0.00    0.00                 0.70    0.70   (-0.6542, 0.7584, 0), (0.0987, -1.002, 0)
+    1.0% to  10.0%     22016     1.0055 to   1.0454                0.00    0.00    0.00                 0.70    0.70   (-0.9688, 0.5178, 0), (-0.9238, 0.5692, 0)
+   10.0% to  30.0%     16896     1.0469 to   1.1110                0.00    0.00    0.00                 0.70    0.70   (-0.9015, -0.7215, 0), (-0.9756, -0.537, 0)
+   30.0% to  60.0%     11776     1.1133 to   1.1519                0.00    0.00    0.00                 0.70    0.70   (-0.09638, -1.569, 0), (1.554, 0.05724, 0)
+   60.0% to 100.0%      9216     1.1137 to   1.1531                0.00    0.00    0.00                 0.70    0.70   (-0.1226, 1.996, 0), (-0.8772, 1.797, 0)
+  least squares against elements: the distance differs by at most 0.00036 of the furthest; the direction, in the lower half, by at most 5.6e-13 degrees
+  Poisson's direction is over 5, 10, 20, 45 degrees from the exact one on 0.0%, 0.0%, 0.0%, 0.0% of the mesh; it turns by 0.7 degrees along an edge at most, at (-0.8772, 1.797, 0)
+  the exact search took 0.03 s, Poisson's solve 0.28 s; the exact slope is negative on 0 of 512 sides that are not wall, 1 at least
+-- smoothed, e = 0.003 of the furthest, 0.003: a cell spans 9.58 e at most; 12800 nodes lost; solved in 0.26 s
+-- smoothed, e = 0.005 of the furthest, 0.005: a cell spans 5.75 e at most; 8192 nodes lost; solved in 0.28 s
+-- smoothed, e = 0.01 of the furthest, 0.01: a cell spans 2.87 e at most; 1536 nodes lost; solved in 0.29 s
+-- smoothed, e = 0.02 of the furthest, 0.02: a cell spans 1.44 e at most; 0 nodes lost; solved in 0.28 s
+furthest from the wall 1
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.0% to   0.1%       512     1.0101 to   1.0101                0.00    0.00    0.00                 0.70    0.70   (0.8111, 0.5863, 0), (0.9947, 0.1103, 0)
+    0.1% to   1.0%      5120     1.0100 to   1.0101                0.00    0.00    0.00                 0.70    0.70   (-0.6542, 0.7584, 0), (-1.001, -0.0986, 0)
+    1.0% to  10.0%     22016     1.0100 to   1.0102                0.00    0.00    0.00                 0.70    0.70   (0.8484, 0.5519, 0), (0.03721, 1.01, 0)
+   10.0% to  30.0%     16896     1.0102 to   1.0122                0.00    0.00    0.00                 0.70    0.70   (-1.108, -0.06805, 0), (0.3713, 1.038, 0)
+   30.0% to  60.0%     11776     1.0124 to   1.0201                0.00    0.00    0.00                 0.70    0.70   (-1.273, -0.3189, 0), (-1.302, 0.577, 0)
+   60.0% to 100.0%      9216     1.0208 to   1.0425                0.00    0.00    0.00                 0.70    0.70   (1.971, -0.3419, 0), (-1.498, 1.325, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 0.0%, 0.0%, 0.0%, 0.0% of the mesh; it turns by 0.7 degrees along an edge at most, at (0.03721, 1.01, 0)
+-- smoothed, e = 0.03 of the furthest, 0.03: a cell spans 0.96 e at most; 0 nodes lost; solved in 0.35 s
+furthest from the wall 1
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.0% to   0.1%       512     1.0149 to   1.0149                0.00    0.00    0.00                 0.70    0.70   (0.8111, 0.5863, 0), (0.8768, 0.4826, 0)
+    0.1% to   1.0%      5120     1.0149 to   1.0149                0.00    0.00    0.00                 0.70    0.70   (-0.6542, 0.7584, 0), (0.9695, -0.2683, 0)
+    1.0% to  10.0%     22016     1.0145 to   1.0149                0.00    0.00    0.00                 0.70    0.70   (0.01254, 1.022, 0), (-0.7173, -0.7173, 0)
+   10.0% to  30.0%     16896     1.0145 to   1.0147                0.00    0.00    0.00                 0.70    0.70   (-0.3794, 1.06, 0), (0.3713, 1.038, 0)
+   30.0% to  60.0%     11776     1.0147 to   1.0171                0.00    0.00    0.00                 0.70    0.70   (-1.286, 0.5511, 0), (-1.364, 0.6048, 0)
+   60.0% to 100.0%      9216     1.0174 to   1.0246                0.00    0.00    0.00                 0.70    0.70   (-0.6274, 1.899, 0), (-1.94, 0.1192, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 0.0%, 0.0%, 0.0%, 0.0% of the mesh; it turns by 0.7 degrees along an edge at most, at (0.9695, -0.2683, 0)
+-- smoothed, e = 0.05 of the furthest, 0.05: a cell spans 0.57 e at most; 0 nodes lost; solved in 0.37 s
+furthest from the wall 1
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.0% to   0.1%       512     1.0247 to   1.0247                0.00    0.00    0.00                 0.70    0.70   (0.8111, 0.5863, 0), (0.8768, 0.4826, 0)
+    0.1% to   1.0%      5120     1.0246 to   1.0247                0.00    0.00    0.00                 0.70    0.70   (0.6542, 0.7584, 0), (0.9224, 0.4089, 0)
+    1.0% to  10.0%     22016     1.0237 to   1.0246                0.00    0.00    0.00                 0.70    0.70   (-0.01241, -1.011, 0), (-0.03721, -1.01, 0)
+   10.0% to  30.0%     16896     1.0223 to   1.0237                0.00    0.00    0.00                 0.70    0.70   (1.107, -0.1227, 0), (1.036, -0.5215, 0)
+   30.0% to  60.0%     11776     1.0215 to   1.0223                0.00    0.00    0.00                 0.70    0.70   (-1.328, 0.197, 0), (-1.566, 0.1349, 0)
+   60.0% to 100.0%      9216     1.0215 to   1.0222                0.00    0.00    0.00                 0.70    0.70   (-0.9211, -1.775, 0), (-0.9211, -1.775, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 0.0%, 0.0%, 0.0%, 0.0% of the mesh; it turns by 0.7 degrees along an edge at most, at (0.9224, 0.4089, 0)
+-- smoothed, e = 0.1 of the furthest, 0.1: a cell spans 0.29 e at most; 0 nodes lost; solved in 0.31 s
+furthest from the wall 1
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.0% to   0.1%       512     1.0489 to   1.0489                0.00    0.00    0.00                 0.70    0.70   (0.789, -0.6157, 0), (-0.606, 0.7965, 0)
+    0.1% to   1.0%      5120     1.0486 to   1.0488                0.00    0.00    0.00                 0.70    0.70   (0.7998, -0.6086, 0), (-0.5382, 0.8499, 0)
+    1.0% to  10.0%     22016     1.0467 to   1.0486                0.00    0.00    0.00                 0.70    0.70   (-1.006, -0.1367, 0), (-0.5421, 0.856, 0)
+   10.0% to  30.0%     16896     1.0431 to   1.0466                0.00    0.00    0.00                 0.70    0.70   (-0.5111, 0.985, 0), (-0.5231, -0.9787, 0)
+   30.0% to  60.0%     11776     1.0391 to   1.0430                0.00    0.00    0.00                 0.70    0.70   (1.277, -0.3032, 0), (1.302, -0.7591, 0)
+   60.0% to 100.0%      9216     1.0340 to   1.0390                0.00    0.00    0.00                 0.70    0.70   (1.808, 0.8551, 0), (-0.3144, -1.812, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 0.0%, 0.0%, 0.0%, 0.0% of the mesh; it turns by 0.7 degrees along an edge at most, at (-0.5382, 0.8499, 0)
+-- smoothed, e = 0.2 of the furthest, 0.2: a cell spans 0.14 e at most; 0 nodes lost; solved in 0.27 s
+furthest from the wall 1
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.0% to   0.1%       512     1.0957 to   1.0957                0.00    0.00    0.00                 0.70    0.70   (-0.5863, -0.8111, 0), (-0.8038, 0.5962, 0)
+    0.1% to   1.0%      5120     1.0953 to   1.0957                0.00    0.00    0.00                 0.70    0.70   (-0.5899, 0.8161, 0), (-0.912, -0.4314, 0)
+    1.0% to  10.0%     22016     1.0915 to   1.0953                0.00    0.00    0.00                 0.70    0.70   (-0.8967, -0.4935, 0), (-0.9116, -0.4449, 0)
+   10.0% to  30.0%     16896     1.0844 to   1.0914                0.00    0.00    0.00                 0.70    0.70   (-0.4093, 1.023, 0), (1.103, -0.1223, 0)
+   30.0% to  60.0%     11776     1.0759 to   1.0841                0.00    0.00    0.00                 0.70    0.70   (-1.15, -0.6328, 0), (-1.306, 0.4314, 0)
+   60.0% to 100.0%      9216     1.0624 to   1.0755                0.00    0.00    0.00                 0.70    0.70   (1.768, 0.0217, 0), (-1.58, 0.7951, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 0.0%, 0.0%, 0.0%, 0.0% of the mesh; it turns by 0.7 degrees along an edge at most, at (-0.9116, -0.4449, 0)
+  the most memory the program had: 0.18 GB
+== ellipse 512: 66048 nodes
+furthest from the wall 1
+  of the furthest     nodes   Poisson's distance over the exact   angle between: half, 95%, most   turn along an edge: exact, Poisson   the most of the angle at, of Poisson's turn at
+    0.0% to   0.1%       512     1.0001 to   1.0008                0.01    0.02    0.02                 1.41    1.40   (1.892, -0.3258, 0), (2.001, -0.01229, 0)
+    0.1% to   1.0%      5120     1.0002 to   1.0098                0.05    0.20    0.25                 1.41    1.40   (1.891, 0.3427, 0), (2.002, 0, 0)
+    1.0% to  10.0%     22016     1.0014 to   1.0830                0.35    1.49    2.03                 1.41    1.39   (-1.934, 0.4329, 0), (-2.011, -1.252e-16, 0)
+   10.0% to  30.0%     16896     1.0122 to   1.1784                1.50    3.71    4.46                 1.41    1.29   (-2.021, -0.6293, 0), (2.102, -0.01478, 0)
+   30.0% to  60.0%     11776     1.0319 to   1.2132                3.28    6.67    7.92                 1.41    1.18   (-2.148, -0.9182, 0), (2.303, -0.0197, 0)
+   60.0% to 100.0%      9216     1.0333 to   1.2118                8.57   57.35   73.96                 1.41   19.18   (-2.333, -1.301, 0), (0.9037, 1.887, 0)
+  least squares against elements: the distance differs by at most 0.00041 of the furthest; the direction, in the lower half, by at most 0.0047 degrees
+  Poisson's direction is over 5, 10, 20, 45 degrees from the exact one on 41.0%, 21.1%, 10.1%, 3.6% of the mesh; it turns by 19.2 degrees along an edge at most, at (0.9037, 1.887, 0)
+  the exact search took 0.05 s, Poisson's solve 0.32 s; the exact slope is negative on 0 of 512 sides that are not wall, 1 at least
+-- smoothed, e = 0.003 of the furthest, 0.003: a cell spans 9.58 e at most; 12800 nodes lost; solved in 0.27 s
+-- smoothed, e = 0.005 of the furthest, 0.005: a cell spans 5.75 e at most; 8192 nodes lost; solved in 0.29 s
+-- smoothed, e = 0.01 of the furthest, 0.01: a cell spans 2.87 e at most; 1536 nodes lost; solved in 0.32 s
+-- smoothed, e = 0.02 of the furthest, 0.02: a cell spans 1.44 e at most; 0 nodes lost; solved in 0.30 s
+furthest from the wall 1
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.0% to   0.1%       512     1.0026 to   1.0198                0.00    0.00    0.00                 1.41    1.41   (1.915, -0.2907, 0), (-2.001, 0.01229, 0)
+    0.1% to   1.0%      5120     1.0026 to   1.0198                0.00    0.01    0.02                 1.41    1.41   (1.943, 0.2595, 0), (2.002, 0, 0)
+    1.0% to  10.0%     22016     1.0027 to   1.0197                0.01    0.08    0.11                 1.41    1.40   (-2.006, 0.328, 0), (-2.011, -1.252e-16, 0)
+   10.0% to  30.0%     16896     1.0032 to   1.0189                0.04    0.17    0.20                 1.41    1.40   (-2.155, 0.4591, 0), (2.102, -0.01478, 0)
+   30.0% to  60.0%     11776     1.0061 to   1.0252                0.08    0.23    0.24                 1.41    1.39   (2.347, -0.6998, 0), (-2.303, -1.966e-16, 0)
+   60.0% to 100.0%      9216     1.0153 to   1.0463                0.10    0.24    0.24                 1.41    1.39   (2.391, 0.765, 0), (-3, 0.03681, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 0.0%, 0.0%, 0.0%, 0.0% of the mesh; it turns by 1.4 degrees along an edge at most, at (-2.001, 0.01229, 0)
+-- smoothed, e = 0.03 of the furthest, 0.03: a cell spans 0.96 e at most; 0 nodes lost; solved in 0.27 s
+furthest from the wall 1
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.0% to   0.1%       512     1.0038 to   1.0295                0.00    0.00    0.00                 1.41    1.41   (1.922, -0.2789, 0), (2.001, -0.01229, 0)
+    0.1% to   1.0%      5120     1.0038 to   1.0295                0.00    0.02    0.02                 1.41    1.41   (-1.943, -0.2595, 0), (2.002, 0, 0)
+    1.0% to  10.0%     22016     1.0038 to   1.0292                0.02    0.11    0.16                 1.41    1.40   (-2.006, 0.328, 0), (2.011, -0.01254, 0)
+   10.0% to  30.0%     16896     1.0041 to   1.0271                0.06    0.25    0.30                 1.41    1.39   (-2.144, 0.4755, 0), (2.102, -0.01478, 0)
+   30.0% to  60.0%     11776     1.0053 to   1.0248                0.12    0.34    0.36                 1.41    1.39   (-2.347, 0.6998, 0), (2.303, 0, 0)
+   60.0% to 100.0%      9216     1.0092 to   1.0303                0.15    0.36    0.37                 1.41    1.39   (2.44, -0.8374, 0), (3, -0.03681, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 0.0%, 0.0%, 0.0%, 0.0% of the mesh; it turns by 1.4 degrees along an edge at most, at (2.001, -0.01229, 0)
+-- smoothed, e = 0.05 of the furthest, 0.05: a cell spans 0.57 e at most; 0 nodes lost; solved in 0.31 s
+furthest from the wall 1
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.0% to   0.1%       512     1.0063 to   1.0486                0.00    0.00    0.00                 1.41    1.41   (1.922, -0.2789, 0), (2.001, -0.01229, 0)
+    0.1% to   1.0%      5120     1.0063 to   1.0486                0.00    0.03    0.04                 1.41    1.41   (1.936, 0.2715, 0), (2.002, 0, 0)
+    1.0% to  10.0%     22016     1.0063 to   1.0481                0.03    0.18    0.26                 1.41    1.40   (-2.006, 0.328, 0), (2.011, -0.01254, 0)
+   10.0% to  30.0%     16896     1.0063 to   1.0442                0.10    0.40    0.49                 1.41    1.39   (2.144, -0.4755, 0), (2.102, -0.01478, 0)
+   30.0% to  60.0%     11776     1.0067 to   1.0384                0.19    0.55    0.59                 1.41    1.37   (-2.332, 0.7197, 0), (2.303, 0, 0)
+   60.0% to 100.0%      9216     1.0080 to   1.0337                0.25    0.60    0.61                 1.41    1.38   (-2.475, 0.9025, 0), (3, -0.03681, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 0.0%, 0.0%, 0.0%, 0.0% of the mesh; it turns by 1.4 degrees along an edge at most, at (2.001, -0.01229, 0)
+-- smoothed, e = 0.1 of the furthest, 0.1: a cell spans 0.29 e at most; 0 nodes lost; solved in 0.27 s
+furthest from the wall 1
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.0% to   0.1%       512     1.0125 to   1.0945                0.00    0.01    0.01                 1.41    1.41   (1.922, -0.2789, 0), (2.001, -0.01229, 0)
+    0.1% to   1.0%      5120     1.0125 to   1.0944                0.01    0.05    0.06                 1.41    1.41   (-1.936, -0.2715, 0), (2.002, 0, 0)
+    1.0% to  10.0%     22016     1.0124 to   1.0935                0.05    0.32    0.47                 1.41    1.40   (-1.998, -0.3414, 0), (2.011, -0.01254, 0)
+   10.0% to  30.0%     16896     1.0122 to   1.0855                0.20    0.75    0.89                 1.41    1.37   (2.133, 0.4917, 0), (2.102, -0.01478, 0)
+   30.0% to  60.0%     11776     1.0122 to   1.0733                0.37    1.02    1.10                 1.41    1.35   (2.317, -0.7392, 0), (-2.303, -1.966e-16, 0)
+   60.0% to 100.0%      9216     1.0119 to   1.0617                0.49    1.11    1.13                 1.41    1.35   (-2.535, -1.072, 0), (3, -0, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 0.0%, 0.0%, 0.0%, 0.0% of the mesh; it turns by 1.4 degrees along an edge at most, at (2.001, -0.01229, 0)
+-- smoothed, e = 0.2 of the furthest, 0.2: a cell spans 0.14 e at most; 0 nodes lost; solved in 0.26 s
+furthest from the wall 1
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.0% to   0.1%       512     1.0248 to   1.1793                0.00    0.01    0.01                 1.41    1.41   (-1.922, 0.2789, 0), (-2.001, 0.01229, 0)
+    0.1% to   1.0%      5120     1.0248 to   1.1791                0.01    0.08    0.11                 1.41    1.40   (1.929, 0.2835, 0), (-2.002, -1.229e-16, 0)
+    1.0% to  10.0%     22016     1.0246 to   1.1773                0.10    0.56    0.80                 1.41    1.40   (1.99, -0.3547, 0), (2.011, -0.01254, 0)
+   10.0% to  30.0%     16896     1.0242 to   1.1619                0.38    1.29    1.54                 1.41    1.35   (2.11, -0.5236, 0), (2.102, 0, 0)
+   30.0% to  60.0%     11776     1.0236 to   1.1384                0.71    1.78    1.92                 1.41    1.32   (-2.285, 0.7774, 0), (2.303, 0, 0)
+   60.0% to 100.0%      9216     1.0208 to   1.1159                0.93    1.96    2.00                 1.41    1.31   (-2.514, -1.095, 0), (3, -0, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 0.0%, 0.0%, 0.0%, 0.0% of the mesh; it turns by 1.4 degrees along an edge at most, at (-2.001, 0.01229, 0)
+  the most memory the program had: 0.19 GB
+== corner 192: 74305 nodes
+furthest from the wall 1
+  of the furthest     nodes   Poisson's distance over the exact   angle between: half, 95%, most   turn along an edge: exact, Poisson   the most of the angle at, of Poisson's turn at
+    0.0% to   0.1%       385     0.9828 to   1.0046                0.01    0.10    1.38                15.00   13.62   (0.00437, 0.003125, 0), (0.00437, 0.003125, 0)
+    0.1% to   1.0%      5775     0.8656 to   1.0063                0.04    0.98   10.44                15.00   12.39   (0.001916, 0.01224, 0), (-0.0002818, 0.001052, 0)
+    1.0% to  10.0%     25025     0.8636 to   1.0000                0.40    6.59   14.41                15.00    4.32   (-0.0221, 0.1014, 0), (-0.002771, 0.01034, 0)
+   10.0% to  30.0%     19250     0.8646 to   0.9993                1.81   11.77   14.78                15.00    0.58   (-0.07547, 0.2996, 0), (-0.0322, 0.1013, 0)
+   30.0% to  60.0%     13090     0.8684 to   0.9938                4.08   13.35   14.87                15.00    0.22   (-0.1623, 0.5895, 0), (-0.08128, 0.3034, 0)
+   60.0% to 100.0%     10395     0.8790 to   0.9806                9.41   47.19   73.34                15.00   19.45   (-0.4738, 1, 0), (-0.2329, 0.9981, 0)
+  least squares against elements: the distance differs by at most 0.00099 of the furthest; the direction, in the lower half, by at most 0.075 degrees
+  Poisson's direction is over 5, 10, 20, 45 degrees from the exact one on 46.8%, 25.2%, 5.2%, 1.8% of the mesh; it turns by 19.4 degrees along an edge at most, at (-0.2329, 0.9981, 0)
+  the exact search took 0.03 s, Poisson's solve 0.24 s; the exact slope is negative on 0 of 768 sides that are not wall, -8.6e-14 at least
+-- smoothed, e = 0.003 of the furthest, 0.003: a cell spans 6.41 e at most; 9947 nodes lost; solved in 0.25 s
+-- smoothed, e = 0.005 of the furthest, 0.005: a cell spans 3.85 e at most; 4770 nodes lost; solved in 0.27 s
+-- smoothed, e = 0.01 of the furthest, 0.01: a cell spans 1.92 e at most; 0 nodes lost; solved in 0.28 s
+furthest from the wall 1
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.0% to   0.1%       385     0.6685 to   1.0002                0.00    0.00    0.93                15.00   14.07   (-0.005347, 0.0005208, 0), (-0.0001396, 0.0005208, 0)
+    0.1% to   1.0%      5775     0.6889 to   1.0002                0.00    0.00    7.83                15.00   13.23   (-0.007777, 0.009638, 0), (-0.005489, 0.001052, 0)
+    1.0% to  10.0%     25025     0.8359 to   1.0011                0.00    0.14   12.28                15.00    6.96   (-0.03156, 0.09885, 0), (-0.002771, 0.01034, 0)
+   10.0% to  30.0%     19250     0.9551 to   1.0061                0.00    1.14   12.99                15.00    2.70   (-0.08442, 0.2972, 0), (-0.02713, 0.1013, 0)
+   30.0% to  60.0%     13090     0.9858 to   1.0224                0.00    2.11   13.10                15.00    2.01   (-0.1282, 0.4953, 0), (-0.07714, 0.3057, 0)
+   60.0% to 100.0%     10395     1.0119 to   1.0751                0.00    2.69   14.85                15.00    3.07   (-0.2718, 1, 0), (-0.2613, 1.004, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 3.1%, 0.8%, 0.0%, 0.0% of the mesh; it turns by 14.1 degrees along an edge at most, at (-0.0001396, 0.0005208, 0)
+-- smoothed, e = 0.02 of the furthest, 0.02: a cell spans 0.96 e at most; 0 nodes lost; solved in 0.25 s
+furthest from the wall 1
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.0% to   0.1%       385     0.5891 to   1.0001                0.00    0.01    1.10                15.00   13.90   (-0.005347, 0.0005208, 0), (-0.0001396, 0.0005208, 0)
+    0.1% to   1.0%      5775     0.6116 to   1.0001                0.00    0.06    8.89                15.00   12.90   (0.001916, 0.01224, 0), (-0.0002818, 0.001052, 0)
+    1.0% to  10.0%     25025     0.7779 to   1.0003                0.00    0.90   13.18                15.00    5.88   (-0.03156, 0.09885, 0), (-0.002771, 0.01034, 0)
+   10.0% to  30.0%     19250     0.9288 to   1.0016                0.00    3.76   13.81                15.00    1.80   (-0.08442, 0.2972, 0), (-0.02274, 0.1038, 0)
+   30.0% to  60.0%     13090     0.9668 to   1.0054                0.00    5.86   14.03                15.00    1.18   (-0.1542, 0.5917, 0), (-0.08128, 0.3034, 0)
+   60.0% to 100.0%     10395     0.9849 to   1.0146                0.00    7.13   16.55                15.00    2.61   (-0.2646, 1.002, 0), (-0.2595, 0.9827, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 5.8%, 1.9%, 0.0%, 0.0% of the mesh; it turns by 13.9 degrees along an edge at most, at (-0.0001396, 0.0005208, 0)
+-- smoothed, e = 0.03 of the furthest, 0.03: a cell spans 0.64 e at most; 0 nodes lost; solved in 0.24 s
+furthest from the wall 1
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.0% to   0.1%       385     0.5458 to   1.0000                0.00    0.02    1.18                15.00   13.82   (0.00437, 0.003125, 0), (-0.0001396, 0.0005208, 0)
+    0.1% to   1.0%      5775     0.5685 to   1.0000                0.00    0.14    9.33                15.00   12.77   (-0.007777, 0.009638, 0), (-0.005489, 0.001052, 0)
+    1.0% to  10.0%     25025     0.7405 to   1.0002                0.00    1.68   13.53                15.00    5.44   (-0.03156, 0.09885, 0), (-0.007965, 0.01034, 0)
+   10.0% to  30.0%     19250     0.9096 to   1.0007                0.00    5.51   14.10                15.00    1.45   (-0.08442, 0.2972, 0), (-0.02713, 0.1013, 0)
+   30.0% to  60.0%     13090     0.9546 to   1.0024                0.00    7.81   14.31                15.00    0.89   (-0.1542, 0.5917, 0), (-0.08128, 0.3034, 0)
+   60.0% to 100.0%     10395     0.9741 to   1.0063                0.01    9.20   16.30                15.00    2.09   (-0.2718, 1, 0), (-0.2666, 0.9808, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 7.9%, 2.9%, 0.0%, 0.0% of the mesh; it turns by 13.8 degrees along an edge at most, at (-0.0001396, 0.0005208, 0)
+-- smoothed, e = 0.05 of the furthest, 0.05: a cell spans 0.38 e at most; 0 nodes lost; solved in 0.24 s
+furthest from the wall 1
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.0% to   0.1%       385     0.4949 to   1.0000                0.00    0.03    1.25                15.00   13.75   (-0.005347, 0.0005208, 0), (0.00437, 0.003125, 0)
+    0.1% to   1.0%      5775     0.5173 to   1.0000                0.00    0.29    9.73                15.00   12.64   (-0.007777, 0.009638, 0), (-0.005489, 0.001052, 0)
+    1.0% to  10.0%     25025     0.6909 to   1.0001                0.00    2.83   13.84                15.00    5.05   (-0.0221, 0.1014, 0), (-0.002771, 0.01034, 0)
+   10.0% to  30.0%     19250     0.8806 to   1.0003                0.00    7.40   14.35                15.00    1.15   (-0.07547, 0.2996, 0), (-0.0322, 0.1013, 0)
+   30.0% to  60.0%     13090     0.9362 to   1.0009                0.02    9.70   14.52                15.00    0.65   (-0.1542, 0.5917, 0), (-0.08607, 0.3034, 0)
+   60.0% to 100.0%     10395     0.9600 to   1.0022                0.13   10.98   15.92                15.00    1.50   (-0.2718, 1, 0), (-0.2646, 1.002, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 11.4%, 4.4%, 0.0%, 0.0% of the mesh; it turns by 13.8 degrees along an edge at most, at (0.00437, 0.003125, 0)
+-- smoothed, e = 0.1 of the furthest, 0.1: a cell spans 0.19 e at most; 0 nodes lost; solved in 0.23 s
+furthest from the wall 1
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.0% to   0.1%       385     0.4325 to   1.0000                0.00    0.06    1.31                15.00   13.69   (-0.005347, 0.0005208, 0), (-0.0001396, 0.0005208, 0)
+    0.1% to   1.0%      5775     0.4535 to   1.0000                0.00    0.52   10.06                15.00   12.52   (0.001916, 0.01224, 0), (0.004228, 0.003655, 0)
+    1.0% to  10.0%     25025     0.6218 to   1.0000                0.01    4.27   14.10                15.00    4.71   (-0.03156, 0.09885, 0), (-0.002771, 0.01034, 0)
+   10.0% to  30.0%     19250     0.8324 to   1.0001                0.05    9.36   14.55                15.00    0.88   (-0.08442, 0.2972, 0), (-0.0322, 0.1013, 0)
+   30.0% to  60.0%     13090     0.9039 to   1.0002                0.33   11.44   14.69                15.00    0.44   (-0.1542, 0.5917, 0), (-0.08128, 0.3034, 0)
+   60.0% to 100.0%     10395     0.9358 to   1.0003                1.10   12.40   15.56                15.00    0.95   (-0.2646, 1.002, 0), (-0.2595, 0.9827, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 17.8%, 7.0%, 0.0%, 0.0% of the mesh; it turns by 13.7 degrees along an edge at most, at (-0.0001396, 0.0005208, 0)
+-- smoothed, e = 0.2 of the furthest, 0.2: a cell spans 0.10 e at most; 0 nodes lost; solved in 0.24 s
+furthest from the wall 1
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.0% to   0.1%       385     0.3774 to   0.9997                0.00    0.08    1.34                15.00   13.66   (-0.005347, 0.0005208, 0), (-0.005347, 0.0005208, 0)
+    0.1% to   1.0%      5775     0.3965 to   0.9997                0.01    0.73   10.26                15.00   12.46   (-0.007777, 0.009638, 0), (-0.0002818, 0.001052, 0)
+    1.0% to  10.0%     25025     0.5537 to   0.9997                0.06    5.36   14.26                15.00    4.51   (-0.0221, 0.1014, 0), (-0.002771, 0.01034, 0)
+   10.0% to  30.0%     19250     0.7746 to   0.9996                0.41   10.58   14.67                15.00    0.73   (-0.07547, 0.2996, 0), (-0.02713, 0.1013, 0)
+   30.0% to  60.0%     13090     0.8617 to   0.9990                1.46   12.46   14.79                15.00    0.33   (-0.1542, 0.5917, 0), (-0.08128, 0.3034, 0)
+   60.0% to 100.0%     10395     0.9035 to   0.9976                3.06   13.21   15.36                15.00    0.65   (-0.2718, 1, 0), (-0.2666, 0.9808, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 25.9%, 10.2%, 0.0%, 0.0% of the mesh; it turns by 13.7 degrees along an edge at most, at (-0.005347, 0.0005208, 0)
+  the most memory the program had: 0.20 GB
+== sphere 40: 68921 nodes
+furthest from the wall 1
+  of the furthest     nodes   Poisson's distance over the exact   angle between: half, 95%, most   turn along an edge: exact, Poisson   the most of the angle at, of Poisson's turn at
+    0.1% to   1.0%      5043     1.0021 to   1.0109                0.00    1.16    2.00                 2.25    2.25   (0.5788, 0.5788, -0.5788), (1.008, 0, 0)
+    1.0% to  10.0%     23534     1.0109 to   1.0966                0.00    1.16    1.82                 2.25    2.25   (0.584, -0.584, 0.584), (1.098, 0, 0)
+   10.0% to  30.0%     16810     1.1056 to   1.2440                0.01    1.16    1.68                 2.25    2.25   (0.6408, -0.6408, -0.6408), (1.284, 0.05043, 0)
+   30.0% to  60.0%     11767     1.2612 to   1.3485                0.01    1.15    1.68                 2.25    2.25   (0.759, -0.759, 0.759), (1.565, 0, 0)
+   60.0% to 100.0%     10086     1.2453 to   1.3528                0.02    1.15    1.75                 2.25    2.25   (1.155, -1.155, -1.155), (2, 0, 0)
+  least squares against elements: the distance differs by at most 0.0043 of the furthest; the direction, in the lower half, by at most 2.1 degrees
+  Poisson's direction is over 5, 10, 20, 45 degrees from the exact one on 0.0%, 0.0%, 0.0%, 0.0% of the mesh; it turns by 2.3 degrees along an edge at most, at (2, 0, 0)
+  the exact search took 0.25 s, Poisson's solve 2.62 s; the exact slope is negative on 160 of 8000 sides that are not wall, -0.023 at least
+-- smoothed, e = 0.003 of the furthest, 0.003: a cell spans 30.03 e at most; 23534 nodes lost; solved in 2.42 s
+-- smoothed, e = 0.005 of the furthest, 0.005: a cell spans 18.02 e at most; 18491 nodes lost; solved in 2.22 s
+-- smoothed, e = 0.01 of the furthest, 0.01: a cell spans 9.01 e at most; 13448 nodes lost; solved in 1.99 s
+-- smoothed, e = 0.02 of the furthest, 0.02: a cell spans 4.50 e at most; 6724 nodes lost; solved in 1.89 s
+-- smoothed, e = 0.03 of the furthest, 0.03: a cell spans 3.00 e at most; 3362 nodes lost; solved in 1.91 s
+-- smoothed, e = 0.05 of the furthest, 0.05: a cell spans 1.80 e at most; 0 nodes lost; solved in 1.78 s
+furthest from the wall 1
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.1% to   1.0%      5043     1.0485 to   1.0580                0.00    1.16    2.03                 2.25    2.25   (0.5788, 0.5788, -0.5788), (0.7873, 0, 0.6206)
+    1.0% to  10.0%     23534     1.0491 to   1.0568                0.00    1.16    1.85                 2.25    2.25   (0.584, -0.584, 0.584), (1.098, 0, 0)
+   10.0% to  30.0%     16810     1.0489 to   1.0512                0.00    1.16    1.70                 2.25    2.25   (0.6408, -0.6408, -0.6408), (1.284, 0.05043, 0)
+   30.0% to  60.0%     11767     1.0508 to   1.0611                0.00    1.16    1.70                 2.25    2.25   (0.9036, 0.9036, 0.9036), (1.565, 0, 0)
+   60.0% to 100.0%     10086     1.0640 to   1.1025                0.00    1.16    1.71                 2.25    2.25   (1.103, -1.103, -1.103), (2, 0, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 0.0%, 0.0%, 0.0%, 0.0% of the mesh; it turns by 2.3 degrees along an edge at most, at (2, 0, 0)
+-- smoothed, e = 0.1 of the furthest, 0.1: a cell spans 0.90 e at most; 0 nodes lost; solved in 1.75 s
+furthest from the wall 1
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.1% to   1.0%      5043     1.0986 to   1.1093                0.00    1.16    2.02                 2.25    2.25   (0.5788, -0.5788, 0.5788), (0.7623, 0, -0.6511)
+    1.0% to  10.0%     23534     1.0958 to   1.1075                0.00    1.16    1.83                 2.25    2.25   (0.584, -0.584, 0.584), (1.098, 0, 0)
+   10.0% to  30.0%     16810     1.0899 to   1.0974                0.00    1.16    1.69                 2.25    2.25   (0.6408, -0.6408, -0.6408), (1.284, 0.05043, 0)
+   30.0% to  60.0%     11767     1.0848 to   1.0901                0.00    1.16    1.69                 2.25    2.25   (0.9036, -0.9036, 0.9036), (1.565, 0, 0)
+   60.0% to 100.0%     10086     1.0798 to   1.0850                0.00    1.16    1.69                 2.25    2.25   (1.103, -1.103, -1.103), (1.998, 0.07852, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 0.0%, 0.0%, 0.0%, 0.0% of the mesh; it turns by 2.3 degrees along an edge at most, at (1.998, 0.07852, 0)
+-- smoothed, e = 0.2 of the furthest, 0.2: a cell spans 0.45 e at most; 0 nodes lost; solved in 1.79 s
+furthest from the wall 1
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.1% to   1.0%      5043     1.1987 to   1.2112                0.00    1.16    2.01                 2.25    2.25   (0.5788, -0.5788, 0.5788), (0.7873, 0, 0.6206)
+    1.0% to  10.0%     23534     1.1910 to   1.2083                0.00    1.16    1.83                 2.25    2.25   (0.584, -0.584, 0.584), (1.098, 0, 0)
+   10.0% to  30.0%     16810     1.1767 to   1.1924                0.00    1.16    1.69                 2.25    2.25   (0.6408, -0.6408, -0.6408), (1.284, 0, -0.05043)
+   30.0% to  60.0%     11767     1.1601 to   1.1758                0.00    1.16    1.68                 2.25    2.25   (0.9036, -0.9036, -0.9036), (1.565, 0, 0)
+   60.0% to 100.0%     10086     1.1311 to   1.1579                0.01    1.16    1.69                 2.25    2.25   (1.103, 1.103, -1.103), (1.998, 0.07852, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 0.0%, 0.0%, 0.0%, 0.0% of the mesh; it turns by 2.3 degrees along an edge at most, at (1.998, 0.07852, 0)
+  the most memory the program had: 0.50 GB
+== box 40: 68921 nodes
+furthest from the wall 1
+  of the furthest     nodes   Poisson's distance over the exact   angle between: half, 95%, most   turn along an edge: exact, Poisson   the most of the angle at, of Poisson's turn at
+    0.1% to   1.0%      4681     0.6162 to   1.0001                1.81   15.15   26.33                45.00   25.45   (0.01035, 0.005, 0.01035), (0.005, 0.01035, 0.005)
+    1.0% to  10.0%     37367     0.6323 to   1.0001                9.21   36.45   49.68                54.74   18.18   (0.1007, 0.08948, 0.1007), (0.01608, 0.01035, 0.01608)
+   10.0% to  30.0%     17856     0.6394 to   0.9935               21.70   41.76   50.75                54.74    4.92   (0.2674, 0.2912, 0.2912), (0.1257, 0.1257, 0.1007)
+   30.0% to  60.0%      3753     0.6500 to   0.9401               29.42   44.64   50.73                54.74    7.05   (0.3437, 0.3166, 0.3437), (0.5955, 0.8643, 1)
+   60.0% to 100.0%       343     0.6509 to   0.8087               28.91   44.17   48.79                54.74   19.42   (0.6923, 0.6923, 0.6423), (0.9298, 0.8643, 0.9298)
+  least squares against elements: the distance differs by at most 0.004 of the furthest; the direction, in the lower half, by at most 1.6 degrees
+  Poisson's direction is over 5, 10, 20, 45 degrees from the exact one on 78.5%, 63.8%, 41.3%, 0.1% of the mesh; it turns by 28.4 degrees along an edge at most, at (0.01035, 0.01035, 0.005)
+  the exact search took 0.42 s, Poisson's solve 2.51 s; the exact slope is negative on 0 of 4800 sides that are not wall, 0 at least
+-- smoothed, e = 0.01 of the furthest, 0.01: a cell spans 7.02 e at most; 2240 nodes lost; solved in 2.19 s
+-- smoothed, e = 0.02 of the furthest, 0.02: a cell spans 3.51 e at most; 135 nodes lost; solved in 2.22 s
+-- smoothed, e = 0.03 of the furthest, 0.03: a cell spans 2.34 e at most; 1 nodes lost; solved in 1.90 s
+-- smoothed, e = 0.05 of the furthest, 0.05: a cell spans 1.40 e at most; 0 nodes lost; solved in 1.73 s
+furthest from the wall 1
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.1% to   1.0%      4681     0.0764 to   1.0008                0.48   12.36   24.99                45.00   26.52   (0.005, 0.01035, 0.01035), (0.01035, 0.005, 0.005)
+    1.0% to  10.0%     37367     0.1369 to   1.0016                1.69   31.88   45.59                54.74   19.97   (0.08948, 0.08948, 0.07895), (0.01608, 0.01608, 0.01035)
+   10.0% to  30.0%     17856     0.5975 to   1.0051                2.41   34.41   45.42                54.74   14.26   (0.1128, 0.1128, 0.1007), (0.3166, 0.511, 0.2912)
+   30.0% to  60.0%      3753     0.8374 to   1.0148                2.68   29.10   39.18                54.74   23.47   (0.3437, 0.3166, 0.3437), (0.5955, 0.5955, 0.5955)
+   60.0% to 100.0%       343     0.9315 to   1.0220                6.60   22.03   28.50                54.74   33.29   (0.6923, 0.6923, 0.6423), (0.9298, 0.9298, 0.8643)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 27.5%, 19.1%, 5.7%, 0.0% of the mesh; it turns by 33.3 degrees along an edge at most, at (0.9298, 0.9298, 0.8643)
+  the most memory the program had: 0.51 GB
+== box 40: 68921 nodes
+furthest from the wall 1
+  of the furthest     nodes   Poisson's distance over the exact   angle between: half, 95%, most   turn along an edge: exact, Poisson   the most of the angle at, of Poisson's turn at
+    0.1% to   1.0%      4681     0.6162 to   1.0001                1.81   15.15   26.33                45.00   25.45   (0.01035, 0.005, 0.01035), (0.005, 0.01035, 0.005)
+    1.0% to  10.0%     37367     0.6323 to   1.0001                9.21   36.45   49.68                54.74   18.18   (0.1007, 0.08948, 0.1007), (0.01608, 0.01035, 0.01608)
+   10.0% to  30.0%     17856     0.6394 to   0.9935               21.70   41.76   50.75                54.74    4.92   (0.2674, 0.2912, 0.2912), (0.1257, 0.1257, 0.1007)
+   30.0% to  60.0%      3753     0.6500 to   0.9401               29.42   44.64   50.73                54.74    7.05   (0.3437, 0.3166, 0.3437), (0.5955, 0.8643, 1)
+   60.0% to 100.0%       343     0.6509 to   0.8087               28.91   44.17   48.79                54.74   19.42   (0.6923, 0.6923, 0.6423), (0.9298, 0.8643, 0.9298)
+  least squares against elements: the distance differs by at most 0.004 of the furthest; the direction, in the lower half, by at most 1.6 degrees
+  Poisson's direction is over 5, 10, 20, 45 degrees from the exact one on 78.5%, 63.8%, 41.3%, 0.1% of the mesh; it turns by 28.4 degrees along an edge at most, at (0.01035, 0.01035, 0.005)
+  the exact search took 0.40 s, Poisson's solve 2.45 s; the exact slope is negative on 0 of 4800 sides that are not wall, 0 at least
+-- smoothed, e = 0.1 of the furthest, 0.1: a cell spans 0.70 e at most; 0 nodes lost; solved in 2.12 s
+furthest from the wall 1
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.1% to   1.0%      4681     0.0396 to   1.0003                1.00   13.54   25.68                45.00   25.97   (0.005, 0.01035, 0.01035), (0.005, 0.01035, 0.005)
+    1.0% to  10.0%     37367     0.0737 to   1.0005                4.33   33.22   47.81                54.74   19.04   (0.08948, 0.1007, 0.1007), (0.01608, 0.01608, 0.01608)
+   10.0% to  30.0%     17856     0.4246 to   1.0009                8.43   38.34   47.91                54.74    8.46   (0.1257, 0.1128, 0.1257), (0.404, 0.2912, 0.2912)
+   30.0% to  60.0%      3753     0.7030 to   1.0009               11.64   36.25   45.82                54.74   13.21   (0.3166, 0.3437, 0.3437), (1, 0.5955, 0.5955)
+   60.0% to 100.0%       343     0.8382 to   0.9899               17.97   34.81   40.37                54.74   30.01   (0.6423, 0.6923, 0.6923), (1, 1, 0.9298)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 45.5%, 33.0%, 18.3%, 0.0% of the mesh; it turns by 30.0 degrees along an edge at most, at (1, 1, 0.9298)
+-- smoothed, e = 0.2 of the furthest, 0.2: a cell spans 0.35 e at most; 0 nodes lost; solved in 2.00 s
+furthest from the wall 1
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.1% to   1.0%      4681     0.0201 to   0.9918                1.41   14.31   26.04                45.00   25.69   (0.01035, 0.01035, 0.005), (0.01035, 0.005, 0.005)
+    1.0% to  10.0%     37367     0.0383 to   0.9916                6.63   35.35   48.87                54.74   18.57   (0.08948, 0.1007, 0.1007), (0.01608, 0.01608, 0.01035)
+   10.0% to  30.0%     17856     0.2712 to   0.9870               15.24   39.99   49.32                54.74    5.81   (0.1701, 0.187, 0.187), (0.3166, 0.2674, 0.3166)
+   30.0% to  60.0%      3753     0.5362 to   0.9647               21.45   40.53   48.80                54.74    8.01   (0.3437, 0.3166, 0.3437), (0.8643, 0.5955, 0.5955)
+   60.0% to 100.0%       343     0.7006 to   0.8731               25.22   41.30   46.14                54.74   31.57   (0.6423, 0.6923, 0.6923), (1, 1, 1)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 63.1%, 48.2%, 29.0%, 0.0% of the mesh; it turns by 31.6 degrees along an edge at most, at (1, 1, 1)
+  the most memory the program had: 0.49 GB
+== flare.L0.exo 1: 43179 nodes
+furthest from the wall 0.02959
+  of the furthest     nodes   Poisson's distance over the exact   angle between: half, 95%, most   turn along an edge: exact, Poisson   the most of the angle at, of Poisson's turn at
+    0.0% to   0.1%      2967     0.9995 to   1.1124                0.01    1.19    9.33                15.00   14.93   (8.892e-05, 0.03228, 0), (0.1017, 0.0325, 0)
+    0.1% to   1.0%      6746     0.9115 to   1.5984                0.08   13.29   27.72                30.00   14.43   (4.153e-05, 0.03206, 0), (0.1017, 0.03253, 0)
+    1.0% to  10.0%     14905     0.8200 to   1.7280                5.46   52.19   94.26                30.00   84.47   (-0.001408, 0.03284, 0), (-0.0004785, 0.03093, 0)
+   10.0% to  30.0%      7357     0.7786 to   1.0079                4.92   57.27   78.15                30.00    5.37   (0.0269, 0.01989, 0), (0.04642, 0.01537, 0)
+   30.0% to  60.0%      6980     0.7960 to   1.0349                8.45   49.95   77.97                30.00   18.56   (0.03463, 0.01712, 0), (0.04689, 0.01304, 0)
+   60.0% to 100.0%      3835     0.8247 to   1.0418               26.16   72.77   80.29                30.00   49.22   (0.1373, 0.07563, 0), (0.1456, 0.08032, 0)
+  least squares against elements: the distance differs by at most 0.00057 of the furthest; the direction, in the lower half, by at most 1.8 degrees
+  Poisson's direction is over 5, 10, 20, 45 degrees from the exact one on 49.5%, 33.8%, 19.6%, 7.7% of the mesh; it turns by 84.5 degrees along an edge at most, at (-0.0004785, 0.03093, 0)
+  the exact search took 0.02 s, Poisson's solve 0.17 s; the exact slope is negative on 0 of 608 sides that are not wall, 5.1e-06 at least
+-- smoothed, e = 0.003 of the furthest, 8.878e-05: a cell spans 7.19 e at most; 8215 nodes lost; solved in 0.15 s
+-- smoothed, e = 0.005 of the furthest, 0.000148: a cell spans 4.32 e at most; 3695 nodes lost; solved in 0.16 s
+-- smoothed, e = 0.01 of the furthest, 0.0002959: a cell spans 2.16 e at most; 0 nodes lost; solved in 0.17 s
+furthest from the wall 0.02959
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.0% to   0.1%      2967     0.8503 to   2.0272                0.00    0.46    7.01                15.00   14.98   (0.0001106, 0.03253, 0), (0.1017, 0.0325, 0)
+    0.1% to   1.0%      6746     0.8529 to   1.9135                0.00    8.79   17.89                30.00   14.84   (4.153e-05, 0.03206, 0), (0.1017, 0.03253, 0)
+    1.0% to  10.0%     14905     0.8762 to   1.5060                0.02   12.08   18.03                30.00   13.44   (2.783e-05, 0.03199, 0), (0.1016, 0.03282, 0)
+   10.0% to  30.0%      7357     0.9777 to   1.0829                0.08    0.43   14.96                30.00    7.88   (0.1009, 0.03551, 0), (0.1008, 0.03586, 0)
+   30.0% to  60.0%      6980     1.0064 to   1.0946                0.63    1.52   14.46                30.00    6.24   (0.09924, 0.04174, 0), (0.09924, 0.04174, 0)
+   60.0% to 100.0%      3835     1.0256 to   1.0908                1.31    2.41   13.35                30.00    6.45   (0.09694, 0.05054, 0), (0.09364, 0.06209, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 0.8%, 0.2%, 0.0%, 0.0% of the mesh; it turns by 15.0 degrees along an edge at most, at (0.1017, 0.0325, 0)
+-- smoothed, e = 0.02 of the furthest, 0.0005918: a cell spans 1.08 e at most; 0 nodes lost; solved in 0.17 s
+furthest from the wall 0.02959
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.0% to   0.1%      2967     0.7641 to   2.6958                0.00    0.82    8.04                15.00   14.97   (0.0001106, 0.03253, 0), (0.1009, 0.0325, 0)
+    0.1% to   1.0%      6746     0.7691 to   2.5056                0.00   11.65   21.76                30.00   14.74   (4.153e-05, 0.03206, 0), (0.1017, 0.03253, 0)
+    1.0% to  10.0%     14905     0.8125 to   1.8388                0.06   16.28   22.18                30.00   12.63   (2.783e-05, 0.03199, 0), (0.1016, 0.03282, 0)
+   10.0% to  30.0%      7357     0.9352 to   1.0174                0.02    0.11   14.97                30.00    5.75   (0.1009, 0.03551, 0), (0.1013, 0.036, 0)
+   30.0% to  60.0%      6980     0.9826 to   1.0194                0.13    0.38   14.82                30.00    3.89   (0.09924, 0.04174, 0), (0.0983, 0.04155, 0)
+   60.0% to 100.0%      3835     0.9989 to   1.0187                0.28    7.15   14.38                30.00    3.37   (0.09694, 0.05054, 0), (0.09318, 0.06198, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 1.6%, 0.5%, 0.0%, 0.0% of the mesh; it turns by 15.0 degrees along an edge at most, at (0.1009, 0.0325, 0)
+-- smoothed, e = 0.03 of the furthest, 0.0008878: a cell spans 0.72 e at most; 0 nodes lost; solved in 0.17 s
+furthest from the wall 0.02959
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.0% to   0.1%      2967     0.7109 to   3.2134                0.00    1.06    8.50                15.00   14.96   (0.0001106, 0.03253, 0), (0.1017, 0.0325, 0)
+    0.1% to   1.0%      6746     0.7174 to   2.9626                0.00   13.01   23.77                30.00   14.68   (4.153e-05, 0.03206, 0), (0.1017, 0.03253, 0)
+    1.0% to  10.0%     14905     0.7719 to   2.0922                0.20   18.80   24.49                30.00   12.15   (-5.724e-08, 0.03183, 0), (0.1016, 0.03282, 0)
+   10.0% to  30.0%      7357     0.9131 to   1.0253                0.01    0.21   14.98                30.00    4.76   (0.1009, 0.03551, 0), (0.1013, 0.036, 0)
+   30.0% to  60.0%      6980     0.9623 to   1.0084                0.06    0.23   14.87                30.00    3.18   (0.09924, 0.04174, 0), (0.09964, 0.04185, 0)
+   60.0% to 100.0%      3835     0.9809 to   1.0081                0.12    9.24   14.58                30.00    2.66   (0.09694, 0.05054, 0), (0.09542, 0.05064, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 2.3%, 0.9%, 0.0%, 0.0% of the mesh; it turns by 15.0 degrees along an edge at most, at (0.1017, 0.0325, 0)
+-- smoothed, e = 0.05 of the furthest, 0.00148: a cell spans 0.43 e at most; 0 nodes lost; solved in 0.18 s
+furthest from the wall 0.02959
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.0% to   0.1%      2967     0.6455 to   3.9792                0.00    1.25    8.93                15.00   14.95   (0.0001106, 0.03253, 0), (0.1017, 0.0325, 0)
+    0.1% to   1.0%      6746     0.6534 to   3.6348                0.00   14.40   25.87                30.00   14.61   (4.153e-05, 0.03206, 0), (0.1017, 0.03253, 0)
+    1.0% to  10.0%     14905     0.7189 to   2.4518                0.50   21.76   27.23                30.00   11.62   (-5.724e-08, 0.03183, 0), (0.1009, 0.03281, 0)
+   10.0% to  30.0%      7357     0.8826 to   1.0403                0.00    0.62   14.98                30.00    3.89   (0.1009, 0.03551, 0), (0.1013, 0.036, 0)
+   30.0% to  60.0%      6980     0.9401 to   1.0030                0.02    1.25   14.91                30.00    2.57   (0.09924, 0.04174, 0), (0.0983, 0.04155, 0)
+   60.0% to 100.0%      3835     0.9632 to   1.0029                0.04   11.06   14.71                30.00    2.03   (0.09364, 0.06209, 0), (0.09477, 0.05051, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 3.3%, 1.3%, 0.0%, 0.0% of the mesh; it turns by 15.0 degrees along an edge at most, at (0.1017, 0.0325, 0)
+-- smoothed, e = 0.1 of the furthest, 0.002959: a cell spans 0.22 e at most; 0 nodes lost; solved in 0.20 s
+furthest from the wall 0.02959
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.0% to   0.1%      2967     0.5637 to   5.0731                0.00    1.45    9.28                15.00   14.94   (8.892e-05, 0.03228, 0), (0.1017, 0.0325, 0)
+    0.1% to   1.0%      6746     0.5725 to   4.5842                0.00   15.47   27.84                30.00   14.54   (4.153e-05, 0.03206, 0), (0.1017, 0.03253, 0)
+    1.0% to  10.0%     14905     0.6458 to   2.9271                0.98   24.86   30.06                30.00   11.06   (-2.147e-05, 0.03172, 0), (0.1016, 0.03282, 0)
+   10.0% to  30.0%      7357     0.8336 to   1.0609                0.00    1.37   14.98                30.00    3.16   (0.1009, 0.03551, 0), (0.1019, 0.03625, 0)
+   30.0% to  60.0%      6980     0.9065 to   1.0008                0.00    3.57   14.94                30.00    1.92   (0.09924, 0.04174, 0), (0.1014, 0.04288, 0)
+   60.0% to 100.0%      3835     0.9377 to   1.0007                0.01   12.55   15.00                30.00    1.48   (0.09364, 0.06209, 0), (0.09405, 0.05038, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 5.0%, 2.1%, 0.0%, 0.0% of the mesh; it turns by 14.9 degrees along an edge at most, at (0.1017, 0.0325, 0)
+-- smoothed, e = 0.2 of the furthest, 0.005918: a cell spans 0.11 e at most; 0 nodes lost; solved in 0.21 s
+furthest from the wall 0.02959
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.0% to   0.1%      2967     0.4911 to   5.9973                0.00    1.54    9.48                15.00   14.94   (8.892e-05, 0.03228, 0), (0.1017, 0.0325, 0)
+    0.1% to   1.0%      6746     0.5001 to   5.3751                0.00   16.34   29.06                30.00   14.48   (4.41e-05, 0.03202, 0), (0.1017, 0.03253, 0)
+    1.0% to  10.0%     14905     0.5745 to   3.2944                1.37   26.82   32.08                30.00   10.69   (-3.853e-05, 0.03161, 0), (0.1016, 0.03282, 0)
+   10.0% to  30.0%      7357     0.7755 to   1.0768                0.00    2.18   14.99                30.00    2.66   (0.1009, 0.03551, 0), (0.1013, 0.036, 0)
+   30.0% to  60.0%      6980     0.8642 to   1.0004                0.00    6.04   14.96                30.00    1.51   (0.09924, 0.04174, 0), (0.1014, 0.04288, 0)
+   60.0% to 100.0%      3835     0.9052 to   1.0002                0.32   13.35   15.19                30.00    1.10   (0.09364, 0.06209, 0), (0.09318, 0.05064, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 7.3%, 3.0%, 0.0%, 0.0% of the mesh; it turns by 14.9 degrees along an edge at most, at (0.1017, 0.0325, 0)
+  the most memory the program had: 0.14 GB
+== flare.L1.exo 1: 171717 nodes
+furthest from the wall 0.0296
+  of the furthest     nodes   Poisson's distance over the exact   angle between: half, 95%, most   turn along an edge: exact, Poisson   the most of the angle at, of Poisson's turn at
+    0.0% to   0.1%     12531     0.9934 to   1.1217                0.01    1.23   11.32                15.00   14.93   (8.112e-05, 0.03227, 0), (0.1017, 0.0325, 0)
+    0.1% to   1.0%     26522     0.8766 to   1.6059                0.08   13.22   28.31                30.00   13.84   (3.444e-05, 0.03203, 0), (0.1017, 0.03253, 0)
+    1.0% to  10.0%     59612     0.8158 to   1.7283                5.41   51.74   97.62                30.00   98.90   (-0.0006104, 0.03103, 0), (-0.0004785, 0.03093, 0)
+   10.0% to  30.0%     29321     0.7789 to   1.0082                4.93   56.81   79.19                30.00    3.06   (0.03021, 0.0187, 0), (0.04811, 0.01484, 0)
+   30.0% to  60.0%     27865     0.7961 to   1.0355                8.46   49.19   79.15                30.00   18.59   (0.03463, 0.01712, 0), (0.04687, 0.01298, 0)
+   60.0% to 100.0%     15089     0.8244 to   1.0423               25.83   72.21   83.83                30.00   50.38   (0.1387, 0.07634, 0), (0.1451, 0.08004, 0)
+  least squares against elements: the distance differs by at most 0.00027 of the furthest; the direction, in the lower half, by at most 1.4 degrees
+  Poisson's direction is over 5, 10, 20, 45 degrees from the exact one on 49.7%, 33.9%, 19.5%, 7.7% of the mesh; it turns by 98.9 degrees along an edge at most, at (-0.0004785, 0.03093, 0)
+  the exact search took 0.08 s, Poisson's solve 0.71 s; the exact slope is negative on 0 of 1216 sides that are not wall, 2.5e-06 at least
+-- smoothed, e = 0.003 of the furthest, 8.88e-05: a cell spans 3.60 e at most; 6832 nodes lost; solved in 0.82 s
+-- smoothed, e = 0.005 of the furthest, 0.000148: a cell spans 2.16 e at most; 0 nodes lost; solved in 0.76 s
+furthest from the wall 0.0296
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.0% to   0.1%     12531     0.8483 to   1.5936                0.00    0.33    7.40                15.00   14.98   (0.0001032, 0.03253, 0), (0.1017, 0.0325, 0)
+    0.1% to   1.0%     26522     0.8540 to   1.5260                0.00    5.93   15.00                30.00   14.67   (0.1017, 0.03256, 0), (0.1017, 0.03253, 0)
+    1.0% to  10.0%     59612     0.8947 to   1.2901                0.02    8.39   14.99                30.00   12.02   (0.1016, 0.03282, 0), (0.1016, 0.03282, 0)
+   10.0% to  30.0%     29321     0.9944 to   1.0823                0.08    0.42   14.95                30.00    6.35   (0.1009, 0.03551, 0), (0.1009, 0.03551, 0)
+   30.0% to  60.0%     27865     1.0058 to   1.0946                0.62    1.47   14.03                30.00    5.39   (0.09929, 0.04153, 0), (0.09689, 0.05009, 0)
+   60.0% to 100.0%     15089     1.0243 to   1.0911                1.30    2.25   15.96                30.00    6.19   (0.09499, 0.05754, 0), (0.09364, 0.06209, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 0.4%, 0.1%, 0.0%, 0.0% of the mesh; it turns by 15.0 degrees along an edge at most, at (0.1017, 0.0325, 0)
+-- smoothed, e = 0.01 of the furthest, 0.000296: a cell spans 1.08 e at most; 0 nodes lost; solved in 0.71 s
+furthest from the wall 0.0296
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.0% to   0.1%     12531     0.7620 to   2.0334                0.00    0.48    8.77                15.00   14.97   (0.0001032, 0.03253, 0), (0.1017, 0.0325, 0)
+    0.1% to   1.0%     26522     0.7731 to   1.9147                0.00    8.74   18.03                30.00   14.47   (3.444e-05, 0.03203, 0), (0.1017, 0.03253, 0)
+    1.0% to  10.0%     59612     0.8446 to   1.5077                0.01   12.09   18.03                30.00   10.68   (2.783e-05, 0.03199, 0), (0.1016, 0.03282, 0)
+   10.0% to  30.0%     29321     0.9598 to   1.0170                0.02    0.09   14.97                30.00    4.23   (0.1009, 0.03551, 0), (0.1009, 0.03551, 0)
+   30.0% to  60.0%     27865     0.9960 to   1.0193                0.13    0.33   14.72                30.00    3.07   (0.09929, 0.04153, 0), (0.09947, 0.04157, 0)
+   60.0% to 100.0%     15089     1.0060 to   1.0187                0.27    2.62   15.02                30.00    3.10   (0.09495, 0.05768, 0), (0.09364, 0.06209, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 0.9%, 0.3%, 0.0%, 0.0% of the mesh; it turns by 15.0 degrees along an edge at most, at (0.1017, 0.0325, 0)
+-- smoothed, e = 0.02 of the furthest, 0.000592: a cell spans 0.54 e at most; 0 nodes lost; solved in 0.77 s
+furthest from the wall 0.0296
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.0% to   0.1%     12531     0.6719 to   2.7055                0.00    0.86    9.89                15.00   14.96   (0.0001032, 0.03253, 0), (0.1017, 0.0325, 0)
+    0.1% to   1.0%     26522     0.6877 to   2.5069                0.00   11.42   22.06                30.00   14.27   (3.444e-05, 0.03203, 0), (0.1017, 0.03253, 0)
+    1.0% to  10.0%     59612     0.7858 to   1.8408                0.06   16.30   22.21                30.00    9.46   (2.184e-05, 0.03196, 0), (0.1013, 0.03281, 0)
+   10.0% to  30.0%     29321     0.9304 to   1.0154                0.00    0.05   14.98                30.00    3.06   (0.1009, 0.03551, 0), (0.1013, 0.03583, 0)
+   30.0% to  60.0%     27865     0.9697 to   1.0046                0.03    0.10   14.86                30.00    2.07   (0.09929, 0.04153, 0), (0.09991, 0.04192, 0)
+   60.0% to 100.0%     15089     0.9848 to   1.0045                0.07    7.04   15.07                30.00    1.74   (0.09495, 0.05768, 0), (0.0961, 0.05035, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 1.7%, 0.7%, 0.0%, 0.0% of the mesh; it turns by 15.0 degrees along an edge at most, at (0.1017, 0.0325, 0)
+-- smoothed, e = 0.03 of the furthest, 0.000888: a cell spans 0.36 e at most; 0 nodes lost; solved in 0.70 s
+furthest from the wall 0.0296
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.0% to   0.1%     12531     0.6216 to   3.2260                0.00    1.05   10.40                15.00   14.95   (0.0001032, 0.03253, 0), (0.1013, 0.0325, 0)
+    0.1% to   1.0%     26522     0.6392 to   2.9640                0.00   12.84   24.18                30.00   14.16   (3.444e-05, 0.03203, 0), (0.1017, 0.03253, 0)
+    1.0% to  10.0%     59612     0.7481 to   2.0944                0.19   18.82   24.55                30.00    8.89   (7.829e-06, 0.03187, 0), (0.1013, 0.03281, 0)
+   10.0% to  30.0%     29321     0.9106 to   1.0251                0.00    0.21   14.98                30.00    2.60   (0.1009, 0.03551, 0), (0.1016, 0.03594, 0)
+   30.0% to  60.0%     27865     0.9562 to   1.0021                0.01    0.29   14.89                30.00    1.68   (0.09929, 0.04153, 0), (0.09991, 0.04192, 0)
+   60.0% to 100.0%     15089     0.9746 to   1.0020                0.03    9.08   15.05                30.00    1.36   (0.09495, 0.05768, 0), (0.09582, 0.05029, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 2.3%, 1.0%, 0.0%, 0.0% of the mesh; it turns by 14.9 degrees along an edge at most, at (0.1013, 0.0325, 0)
+-- smoothed, e = 0.05 of the furthest, 0.00148: a cell spans 0.22 e at most; 0 nodes lost; solved in 0.73 s
+furthest from the wall 0.0296
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.0% to   0.1%     12531     0.5623 to   3.9962                0.00    1.24   10.86                15.00   14.94   (0.0001032, 0.03253, 0), (0.1017, 0.0325, 0)
+    0.1% to   1.0%     26522     0.5812 to   3.6365                0.00   14.27   26.41                30.00   14.06   (3.444e-05, 0.03203, 0), (0.1013, 0.03253, 0)
+    1.0% to  10.0%     59612     0.6981 to   2.4544                0.48   21.72   27.24                30.00    8.32   (-5.724e-08, 0.03183, 0), (0.1016, 0.03282, 0)
+   10.0% to  30.0%     29321     0.8813 to   1.0402                0.00    0.59   14.99                30.00    2.17   (0.1009, 0.03551, 0), (0.1013, 0.03583, 0)
+   30.0% to  60.0%     27865     0.9372 to   1.0008                0.00    1.27   14.92                30.00    1.33   (0.09929, 0.04153, 0), (0.1005, 0.04211, 0)
+   60.0% to 100.0%     15089     0.9607 to   1.0007                0.01   10.91   15.04                30.00    1.03   (0.09495, 0.05768, 0), (0.09547, 0.05044, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 3.3%, 1.4%, 0.0%, 0.0% of the mesh; it turns by 14.9 degrees along an edge at most, at (0.1017, 0.0325, 0)
+-- smoothed, e = 0.1 of the furthest, 0.00296: a cell spans 0.11 e at most; 0 nodes lost; solved in 0.66 s
+furthest from the wall 0.0296
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.0% to   0.1%     12531     0.4900 to   5.0972                0.00    1.40   11.25                15.00   14.94   (8.112e-05, 0.03227, 0), (0.1017, 0.0325, 0)
+    0.1% to   1.0%     26522     0.5090 to   4.5865                0.00   15.44   28.54                30.00   13.96   (3.444e-05, 0.03203, 0), (0.1017, 0.03253, 0)
+    1.0% to  10.0%     59612     0.6283 to   2.9303                0.97   24.80   30.12                30.00    7.80   (-1.723e-05, 0.03173, 0), (0.1016, 0.03282, 0)
+   10.0% to  30.0%     29321     0.8330 to   1.0609                0.00    1.32   14.99                30.00    1.73   (0.1009, 0.03551, 0), (0.1013, 0.03583, 0)
+   30.0% to  60.0%     27865     0.9047 to   1.0002                0.00    3.58   14.95                30.00    0.99   (0.09929, 0.04153, 0), (0.09764, 0.04145, 0)
+   60.0% to 100.0%     15089     0.9367 to   1.0002                0.02   12.43   15.15                30.00    0.74   (0.09364, 0.06209, 0), (0.09405, 0.05038, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 5.1%, 2.2%, 0.0%, 0.0% of the mesh; it turns by 14.9 degrees along an edge at most, at (0.1017, 0.0325, 0)
+-- smoothed, e = 0.2 of the furthest, 0.00592: a cell spans 0.05 e at most; 0 nodes lost; solved in 0.62 s
+furthest from the wall 0.0296
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.0% to   0.1%     12531     0.4267 to   6.0283                0.00    1.50   11.46                15.00   14.93   (8.112e-05, 0.03227, 0), (0.1017, 0.0325, 0)
+    0.1% to   1.0%     26522     0.4448 to   5.3782                0.00   16.23   29.80                30.00   13.90   (3.444e-05, 0.03203, 0), (0.1017, 0.03253, 0)
+    1.0% to  10.0%     59612     0.5596 to   3.2983                1.38   26.84   32.10                30.00    7.50   (-3.853e-05, 0.03161, 0), (0.1016, 0.03282, 0)
+   10.0% to  30.0%     29321     0.7751 to   1.0768                0.00    2.14   14.99                30.00    1.45   (0.1009, 0.03551, 0), (0.1016, 0.03594, 0)
+   30.0% to  60.0%     27865     0.8624 to   1.0002                0.00    6.04   14.96                30.00    0.77   (0.09929, 0.04153, 0), (0.1015, 0.04267, 0)
+   60.0% to 100.0%     15089     0.9044 to   1.0000                0.33   13.28   15.33                30.00    0.56   (0.09364, 0.06209, 0), (0.09362, 0.05051, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 7.4%, 3.2%, 0.0%, 0.0% of the mesh; it turns by 14.9 degrees along an edge at most, at (0.1017, 0.0325, 0)
+  the most memory the program had: 0.39 GB
+== flare.L2.exo 1: 684873 nodes
+furthest from the wall 0.02962
+  of the furthest     nodes   Poisson's distance over the exact   angle between: half, 95%, most   turn along an edge: exact, Poisson   the most of the angle at, of Poisson's turn at
+    0.0% to   0.1%     51361     0.9626 to   1.1266                0.01    1.34   11.90                15.00   14.93   (7.424e-05, 0.03228, 0), (0.1017, 0.0325, 0)
+    0.1% to   1.0%    105283     0.8651 to   1.6095                0.08   13.21   28.35                30.00   12.84   (3.311e-05, 0.03201, 0), (0.1017, 0.03253, 0)
+    1.0% to  10.0%    238451     0.8138 to   1.7285                5.38   51.53  100.11                30.00  107.04   (-0.0005718, 0.031, 0), (-0.0004785, 0.03093, 0)
+   10.0% to  30.0%    117119     0.7790 to   1.0082                4.94   56.60   79.74                30.00    1.60   (0.0338, 0.01741, 0), (0.0484, 0.01479, 0)
+   30.0% to  60.0%    111328     0.7966 to   1.0357                8.47   48.86   79.73                30.00   19.03   (0.03435, 0.01721, 0), (0.04739, 0.01268, 0)
+   60.0% to 100.0%     59778     0.8244 to   1.0427               25.65   71.95   88.17                30.00   48.13   (0.09374, 0.06212, 0), (0.1451, 0.08004, 0)
+  least squares against elements: the distance differs by at most 0.00013 of the furthest; the direction, in the lower half, by at most 1.3 degrees
+  Poisson's direction is over 5, 10, 20, 45 degrees from the exact one on 49.8%, 33.9%, 19.5%, 7.7% of the mesh; it turns by 107.0 degrees along an edge at most, at (-0.0004785, 0.03093, 0)
+  the exact search took 0.36 s, Poisson's solve 3.66 s; the exact slope is negative on 0 of 2432 sides that are not wall, 1.2e-06 at least
+-- smoothed, e = 0.003 of the furthest, 8.885e-05: a cell spans 1.80 e at most; 0 nodes lost; solved in 2.86 s
+furthest from the wall 0.02962
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.0% to   0.1%     51361     0.8258 to   1.3831                0.00    0.33    6.84                15.00   14.98   (9.99e-05, 0.03253, 0), (0.1017, 0.0325, 0)
+    0.1% to   1.0%    105283     0.8394 to   1.3387                0.00    4.06   15.00                30.00   14.27   (0.1017, 0.03256, 0), (0.1017, 0.03253, 0)
+    1.0% to  10.0%    238451     0.9113 to   1.1860                0.01    6.17   14.99                30.00    9.66   (0.1016, 0.03302, 0), (0.1016, 0.0328, 0)
+   10.0% to  30.0%    117119     0.9963 to   1.0526                0.05    0.26   14.93                30.00    4.48   (0.1009, 0.03551, 0), (0.1009, 0.03551, 0)
+   30.0% to  60.0%    111328     1.0038 to   1.0600                0.40    0.92   15.90                30.00    4.14   (0.09695, 0.05021, 0), (0.09687, 0.05019, 0)
+   60.0% to 100.0%     59778     1.0163 to   1.0582                0.83    1.37   16.45                30.00    5.15   (0.09499, 0.05754, 0), (0.09374, 0.06212, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 0.3%, 0.1%, 0.0%, 0.0% of the mesh; it turns by 15.0 degrees along an edge at most, at (0.1017, 0.0325, 0)
+-- smoothed, e = 0.005 of the furthest, 0.0001481: a cell spans 1.08 e at most; 0 nodes lost; solved in 2.69 s
+furthest from the wall 0.02962
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.0% to   0.1%     51361     0.7610 to   1.5954                0.00    0.34    7.89                15.00   14.97   (9.99e-05, 0.03253, 0), (0.1017, 0.0325, 0)
+    0.1% to   1.0%    105283     0.7821 to   1.5265                0.00    5.88   15.00                30.00   14.00   (0.1017, 0.03256, 0), (0.1015, 0.03253, 0)
+    1.0% to  10.0%    238451     0.8826 to   1.2904                0.00    8.40   15.00                30.00    8.37   (0.1016, 0.03296, 0), (0.1016, 0.0328, 0)
+   10.0% to  30.0%    117119     0.9774 to   1.0170                0.02    0.09   14.95                30.00    3.29   (0.1009, 0.03551, 0), (0.1008, 0.03549, 0)
+   30.0% to  60.0%    111328     1.0014 to   1.0192                0.13    0.31   15.02                30.00    2.59   (0.09695, 0.05021, 0), (0.09913, 0.04149, 0)
+   60.0% to 100.0%     59778     1.0058 to   1.0188                0.27    0.46   15.21                30.00    2.94   (0.09499, 0.05754, 0), (0.09374, 0.06212, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 0.5%, 0.2%, 0.0%, 0.0% of the mesh; it turns by 15.0 degrees along an edge at most, at (0.1017, 0.0325, 0)
+-- smoothed, e = 0.01 of the furthest, 0.0002962: a cell spans 0.54 e at most; 0 nodes lost; solved in 2.67 s
+furthest from the wall 0.02962
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.0% to   0.1%     51361     0.6711 to   2.0365                0.00    0.63    9.27                15.00   14.96   (7.424e-05, 0.03228, 0), (0.1017, 0.0325, 0)
+    0.1% to   1.0%    105283     0.7009 to   1.9153                0.00    8.67   18.06                30.00   13.63   (9.988e-05, 0.03279, 0), (0.1017, 0.03253, 0)
+    1.0% to  10.0%    238451     0.8347 to   1.5081                0.00   12.10   18.06                30.00    6.90   (3.107e-05, 0.03201, 0), (0.1016, 0.0328, 0)
+   10.0% to  30.0%    117119     0.9556 to   1.0050                0.00    0.02   14.97                30.00    2.28   (0.1009, 0.03551, 0), (0.1012, 0.03569, 0)
+   30.0% to  60.0%    111328     0.9837 to   1.0046                0.03    0.08   14.93                30.00    1.60   (0.09695, 0.05021, 0), (0.09958, 0.0416, 0)
+   60.0% to 100.0%     59778     0.9932 to   1.0045                0.07    3.01   15.05                30.00    1.53   (0.0969, 0.05042, 0), (0.09374, 0.06212, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 1.0%, 0.4%, 0.0%, 0.0% of the mesh; it turns by 15.0 degrees along an edge at most, at (0.1017, 0.0325, 0)
+-- smoothed, e = 0.02 of the furthest, 0.0005923: a cell spans 0.27 e at most; 0 nodes lost; solved in 2.64 s
+furthest from the wall 0.02962
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.0% to   0.1%     51361     0.5869 to   2.7104                0.00    1.00   10.41                15.00   14.95   (7.424e-05, 0.03228, 0), (0.1015, 0.0325, 0)
+    0.1% to   1.0%    105283     0.6217 to   2.5077                0.00   11.41   22.13                30.00   13.33   (9.988e-05, 0.03279, 0), (0.1017, 0.03253, 0)
+    1.0% to  10.0%    238451     0.7770 to   1.8413                0.06   16.31   22.23                30.00    5.86   (9.975e-05, 0.03286, 0), (0.1016, 0.0328, 0)
+   10.0% to  30.0%    117119     0.9291 to   1.0153                0.00    0.05   14.98                30.00    1.63   (0.1009, 0.03551, 0), (0.1013, 0.03574, 0)
+   30.0% to  60.0%    111328     0.9664 to   1.0011                0.01    0.04   14.95                30.00    1.06   (0.09695, 0.05021, 0), (0.09993, 0.04182, 0)
+   60.0% to 100.0%     59778     0.9806 to   1.0011                0.02    7.22   15.15                30.00    0.88   (0.09374, 0.06212, 0), (0.09623, 0.05038, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 1.7%, 0.7%, 0.0%, 0.0% of the mesh; it turns by 14.9 degrees along an edge at most, at (0.1015, 0.0325, 0)
+  the most memory the program had: 1.40 GB
+== cone.L0.exo 1: 57276 nodes
+furthest from the wall 0.03558
+  of the furthest     nodes   Poisson's distance over the exact   angle between: half, 95%, most   turn along an edge: exact, Poisson   the most of the angle at, of Poisson's turn at
+    0.0% to   0.1%      2451     0.9573 to   1.7044                0.02    3.95   35.80                44.62   26.28   (-1.369e-05, 3.117e-05, 0), (-1.084e-06, 4.89e-06, 0)
+    0.1% to   1.0%      7888     0.8816 to   1.7407                0.53   28.77   36.02                30.00   13.95   (-2.706e-05, 5.822e-05, 0), (0.09205, 0.04297, 0)
+    1.0% to  10.0%     29370     0.8557 to   1.7058               13.63   61.75   87.87                30.00   70.30   (-5.638e-05, 0.001388, 0), (0.0003465, 0.001607, 0)
+   10.0% to  30.0%     11315     0.8578 to   1.2906               10.53   45.07   80.18                30.00   25.25   (0.03758, 0.02694, 0), (0.1056, 0.08073, 0)
+   30.0% to  60.0%      5321     0.8278 to   1.1919               37.19   76.59   92.36                30.00   78.45   (0.08023, 0.05657, 0), (0.07777, 0.05482, 0)
+   60.0% to 100.0%       567     0.8386 to   1.0012               27.31   48.84   58.90                 1.46   19.39   (0.1422, 0.1489, 0), (0.152, 0.166, 0)
+  least squares against elements: the distance differs by at most 0.0011 of the furthest; the direction, in the lower half, by at most 9 degrees
+  Poisson's direction is over 5, 10, 20, 45 degrees from the exact one on 65.4%, 48.9%, 28.4%, 9.6% of the mesh; it turns by 78.4 degrees along an edge at most, at (0.07777, 0.05482, 0)
+  the exact search took 0.02 s, Poisson's solve 0.22 s; the exact slope is negative on 1 of 887 sides that are not wall, -0.71 at least
+-- smoothed, e = 0.003 of the furthest, 0.0001067: a cell spans 11.54 e at most; 2973 nodes lost; solved in 0.22 s
+-- smoothed, e = 0.005 of the furthest, 0.0001779: a cell spans 6.93 e at most; 565 nodes lost; solved in 0.21 s
+-- smoothed, e = 0.01 of the furthest, 0.0003558: a cell spans 3.46 e at most; 28 nodes lost; solved in 0.18 s
+-- smoothed, e = 0.02 of the furthest, 0.0007115: a cell spans 1.73 e at most; 0 nodes lost; solved in 0.19 s
+furthest from the wall 0.03558
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.0% to   0.1%      2451     0.6863 to   8.6368                0.00    3.68   35.29                44.62   25.12   (-1.369e-05, 3.117e-05, 0), (-1.084e-06, 4.89e-06, 0)
+    0.1% to   1.0%      7888     0.6994 to   4.1000                0.01   27.26   35.26                30.00   14.35   (-2.706e-05, 5.822e-05, 0), (0.09205, 0.04297, 0)
+    1.0% to  10.0%     29370     0.7919 to   1.9607                7.05   22.94   29.50                30.00    9.93   (-0.0001557, 0.0003301, 0), (0.09182, 0.04326, 0)
+   10.0% to  30.0%     11315     0.9327 to   1.1350                0.01    7.30   14.77                30.00    3.54   (0.08969, 0.04582, 0), (0.08897, 0.04559, 0)
+   30.0% to  60.0%      5321     0.9688 to   1.0718                0.78    7.74   15.14                30.00    3.34   (0.08455, 0.05192, 0), (0.08023, 0.05657, 0)
+   60.0% to 100.0%       567     1.0194 to   1.0483                1.71    4.63    5.74                 1.46    1.21   (0.1536, 0.1524, 0), (0.1536, 0.1524, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 5.1%, 0.8%, 0.0%, 0.0% of the mesh; it turns by 25.1 degrees along an edge at most, at (-1.084e-06, 4.89e-06, 0)
+-- smoothed, e = 0.03 of the furthest, 0.001067: a cell spans 1.15 e at most; 0 nodes lost; solved in 0.19 s
+furthest from the wall 0.03558
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.0% to   0.1%      2451     0.6354 to  10.0765                0.00    3.93   35.67                44.62   25.32   (-1.369e-05, 3.117e-05, 0), (-5.05e-06, 4.984e-06, 0)
+    0.1% to   1.0%      7888     0.6502 to   4.7066                0.02   28.58   35.88                30.00   14.25   (-2.706e-05, 5.822e-05, 0), (0.09205, 0.04297, 0)
+    1.0% to  10.0%     29370     0.7542 to   2.1585                7.83   24.81   31.16                30.00    9.35   (-0.0001557, 0.0003301, 0), (0.09182, 0.04326, 0)
+   10.0% to  30.0%     11315     0.9123 to   1.1675                0.01    8.70   14.82                30.00    3.04   (0.08969, 0.04582, 0), (0.08897, 0.04559, 0)
+   30.0% to  60.0%      5321     0.9558 to   1.0889                1.06    9.16   15.12                30.00    2.76   (0.08455, 0.05192, 0), (0.08023, 0.05657, 0)
+   60.0% to 100.0%       567     1.0118 to   1.0584                1.99    6.35    7.53                 1.46    1.01   (0.1536, 0.1524, 0), (0.1536, 0.1524, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 8.5%, 1.3%, 0.0%, 0.0% of the mesh; it turns by 25.3 degrees along an edge at most, at (-5.05e-06, 4.984e-06, 0)
+-- smoothed, e = 0.05 of the furthest, 0.001779: a cell spans 0.69 e at most; 0 nodes lost; solved in 0.19 s
+furthest from the wall 0.03558
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.0% to   0.1%      2451     0.5751 to  11.9547                0.00    4.07   35.98                44.62   25.52   (-1.369e-05, 3.117e-05, 0), (-1.084e-06, 4.89e-06, 0)
+    0.1% to   1.0%      7888     0.5913 to   5.4906                0.06   29.82   36.39                30.00   14.15   (-2.706e-05, 5.822e-05, 0), (0.09205, 0.04297, 0)
+    1.0% to  10.0%     29370     0.7042 to   2.4009                8.61   26.63   32.69                30.00    8.76   (-0.0001557, 0.0003301, 0), (0.09143, 0.04305, 0)
+   10.0% to  30.0%     11315     0.8827 to   1.2205                0.00   10.37   15.28                30.00    2.60   (0.1537, 0.1347, 0), (0.09043, 0.04684, 0)
+   30.0% to  60.0%      5321     0.9370 to   1.1191                1.92   10.85   15.09                30.00    2.26   (0.08455, 0.05192, 0), (0.08023, 0.05657, 0)
+   60.0% to 100.0%       567     1.0063 to   1.0784                3.51    8.14    9.43                 1.46    1.18   (0.1536, 0.1524, 0), (0.1508, 0.1656, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 12.3%, 2.6%, 0.0%, 0.0% of the mesh; it turns by 25.5 degrees along an edge at most, at (-1.084e-06, 4.89e-06, 0)
+-- smoothed, e = 0.1 of the furthest, 0.003558: a cell spans 0.35 e at most; 0 nodes lost; solved in 0.20 s
+furthest from the wall 0.03558
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.0% to   0.1%      2451     0.5014 to  14.2360                0.00    4.29   36.20                44.62   25.71   (-1.369e-05, 3.117e-05, 0), (-1.084e-06, 4.89e-06, 0)
+    0.1% to   1.0%      7888     0.5179 to   6.4281                0.15   30.75   36.77                30.00   14.05   (-2.706e-05, 5.822e-05, 0), (0.09205, 0.04297, 0)
+    1.0% to  10.0%     29370     0.6343 to   2.6719                9.35   28.25   33.97                30.00    8.22   (-0.0001557, 0.0003301, 0), (0.09182, 0.04326, 0)
+   10.0% to  30.0%     11315     0.8342 to   1.3165                0.00   12.36   17.19                30.00    2.12   (0.1537, 0.1347, 0), (0.09008, 0.04647, 0)
+   30.0% to  60.0%      5321     0.9046 to   1.1767                3.51   12.90   15.61                30.00    1.86   (0.08023, 0.05657, 0), (0.08023, 0.05657, 0)
+   60.0% to 100.0%       567     1.0093 to   1.1175                5.27   10.30   11.83                 1.46    1.28   (0.1536, 0.1524, 0), (0.1508, 0.1656, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 17.5%, 5.9%, 0.0%, 0.0% of the mesh; it turns by 25.7 degrees along an edge at most, at (-1.084e-06, 4.89e-06, 0)
+-- smoothed, e = 0.2 of the furthest, 0.007115: a cell spans 0.17 e at most; 0 nodes lost; solved in 0.20 s
+furthest from the wall 0.03558
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.0% to   0.1%      2451     0.4368 to  15.8929                0.00    4.37   36.31                44.62   25.83   (-1.369e-05, 3.117e-05, 0), (-1.084e-06, 4.89e-06, 0)
+    0.1% to   1.0%      7888     0.4527 to   7.0979                0.25   31.32   36.96                30.00   13.99   (-2.706e-05, 5.822e-05, 0), (0.09205, 0.04297, 0)
+    1.0% to  10.0%     29370     0.5654 to   2.8544                9.80   29.14   34.66                30.00    7.89   (-0.0001557, 0.0003301, 0), (0.09143, 0.04305, 0)
+   10.0% to  30.0%     11315     0.7767 to   1.4452                0.05   13.80   18.61                30.00    1.78   (0.1537, 0.1347, 0), (0.09043, 0.04684, 0)
+   30.0% to  60.0%      5321     0.8641 to   1.2571                5.17   14.50   16.40                30.00    1.64   (0.1448, 0.1371, 0), (0.08023, 0.05657, 0)
+   60.0% to 100.0%       567     1.0304 to   1.1708                6.47   11.73   13.66                 1.46    1.20   (0.1536, 0.1524, 0), (0.1508, 0.1656, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 22.6%, 9.4%, 0.0%, 0.0% of the mesh; it turns by 25.8 degrees along an edge at most, at (-1.084e-06, 4.89e-06, 0)
+  the most memory the program had: 0.16 GB
+== cone.L1.exo 1: 227851 nodes
+furthest from the wall 0.03558
+  of the furthest     nodes   Poisson's distance over the exact   angle between: half, 95%, most   turn along an edge: exact, Poisson   the most of the angle at, of Poisson's turn at
+    0.0% to   0.1%     10240     0.9559 to   1.7227                0.02    4.09   36.59                43.90   26.82   (-1.294e-05, 2.727e-05, 0), (-2.516e-06, 2.421e-06, 0)
+    0.1% to   1.0%     31484     0.8663 to   1.7435                0.53   28.82   36.68                30.00   12.87   (-1.644e-05, 3.525e-05, 0), (0.09205, 0.04297, 0)
+    1.0% to  10.0%    116960     0.8559 to   1.7076               13.57   61.07   89.97                30.00   78.04   (3.68e-05, 0.001436, 0), (0.0003205, 0.001591, 0)
+   10.0% to  30.0%     45177     0.8572 to   1.2908               10.53   44.45   81.21                30.00   25.35   (0.03806, 0.02725, 0), (0.1056, 0.08077, 0)
+   30.0% to  60.0%     21076     0.8278 to   1.1922               36.88   76.14   96.44                30.00   69.63   (0.0804, 0.05669, 0), (0.07777, 0.05482, 0)
+   60.0% to 100.0%      2187     0.8429 to   1.0037               27.04   48.92   59.32                 0.74   19.43   (0.1422, 0.1489, 0), (0.1516, 0.1662, 0)
+  least squares against elements: the distance differs by at most 0.00053 of the furthest; the direction, in the lower half, by at most 8.8 degrees
+  Poisson's direction is over 5, 10, 20, 45 degrees from the exact one on 65.5%, 49.1%, 28.4%, 9.7% of the mesh; it turns by 78.0 degrees along an edge at most, at (0.0003205, 0.001591, 0)
+  the exact search took 0.09 s, Poisson's solve 1.06 s; the exact slope is negative on 1 of 1774 sides that are not wall, -0.71 at least
+-- smoothed, e = 0.003 of the furthest, 0.0001067: a cell spans 5.81 e at most; 1731 nodes lost; solved in 0.99 s
+-- smoothed, e = 0.005 of the furthest, 0.0001779: a cell spans 3.49 e at most; 287 nodes lost; solved in 0.98 s
+-- smoothed, e = 0.01 of the furthest, 0.0003558: a cell spans 1.74 e at most; 0 nodes lost; solved in 1.09 s
+furthest from the wall 0.03558
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.0% to   0.1%     10240     0.6838 to   8.7036                0.00    3.19   35.70                43.90   25.65   (-6.435e-06, 1.35e-05, 0), (-5.259e-07, 2.372e-06, 0)
+    0.1% to   1.0%     31484     0.7116 to   3.2758                0.00   24.18   35.02                30.00   13.68   (-1.644e-05, 3.525e-05, 0), (0.09183, 0.04287, 0)
+    1.0% to  10.0%    116960     0.8365 to   1.6610                5.49   19.03   26.03                30.00    7.22   (-0.0001516, 0.0003245, 0), (0.09194, 0.0434, 0)
+   10.0% to  30.0%     45177     0.9579 to   1.0899                0.01    5.19   15.05                30.00    2.62   (0.08676, 0.04928, 0), (0.08922, 0.04563, 0)
+   30.0% to  60.0%     21076     0.9831 to   1.0469                0.31    5.56   15.03                30.00    2.91   (0.08118, 0.05593, 0), (0.0804, 0.05669, 0)
+   60.0% to 100.0%      2187     1.0144 to   1.0316                1.77    3.00    3.94                 0.74    0.63   (0.1537, 0.1528, 0), (0.1534, 0.1525, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 2.3%, 0.4%, 0.0%, 0.0% of the mesh; it turns by 25.6 degrees along an edge at most, at (-5.259e-07, 2.372e-06, 0)
+-- smoothed, e = 0.02 of the furthest, 0.0007115: a cell spans 0.87 e at most; 0 nodes lost; solved in 1.00 s
+furthest from the wall 0.03558
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.0% to   0.1%     10240     0.5987 to  11.5368                0.00    3.76   36.23                43.90   25.98   (-6.435e-06, 1.35e-05, 0), (-5.259e-07, 2.372e-06, 0)
+    0.1% to   1.0%     31484     0.6318 to   4.1848                0.00   27.30   36.16                30.00   13.37   (-1.644e-05, 3.525e-05, 0), (0.09183, 0.04287, 0)
+    1.0% to  10.0%    116960     0.7789 to   1.9631                7.07   22.95   29.73                30.00    6.12   (-0.0001516, 0.0003245, 0), (0.09194, 0.0434, 0)
+   10.0% to  30.0%     45177     0.9306 to   1.1322                0.00    7.44   15.05                30.00    1.91   (0.08676, 0.04928, 0), (0.08922, 0.04563, 0)
+   30.0% to  60.0%     21076     0.9665 to   1.0686                0.58    7.85   15.29                30.00    2.04   (0.0804, 0.05669, 0), (0.0804, 0.05669, 0)
+   60.0% to 100.0%      2187     1.0058 to   1.0441                1.74    5.45    6.60                 0.74    0.64   (0.1537, 0.1528, 0), (0.153, 0.1644, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 6.0%, 0.9%, 0.0%, 0.0% of the mesh; it turns by 26.0 degrees along an edge at most, at (-5.259e-07, 2.372e-06, 0)
+-- smoothed, e = 0.03 of the furthest, 0.001067: a cell spans 0.58 e at most; 0 nodes lost; solved in 0.96 s
+furthest from the wall 0.03558
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.0% to   0.1%     10240     0.5529 to  13.4769                0.00    3.95   36.49                43.90   26.13   (-1.294e-05, 2.727e-05, 0), (-5.259e-07, 2.372e-06, 0)
+    0.1% to   1.0%     31484     0.5873 to   4.8058                0.02   28.64   36.58                30.00   13.23   (-1.644e-05, 3.525e-05, 0), (0.09183, 0.04287, 0)
+    1.0% to  10.0%    116960     0.7416 to   2.1612                7.84   24.83   31.38                30.00    5.66   (-0.0001516, 0.0003245, 0), (0.09194, 0.0434, 0)
+   10.0% to  30.0%     45177     0.9112 to   1.1663                0.00    8.77   15.04                30.00    1.62   (0.08676, 0.04928, 0), (0.08999, 0.04624, 0)
+   30.0% to  60.0%     21076     0.9547 to   1.0877                1.10    9.23   15.70                30.00    1.75   (0.0804, 0.05669, 0), (0.0804, 0.05669, 0)
+   60.0% to 100.0%      2187     1.0034 to   1.0566                2.63    6.71    7.92                 0.74    0.76   (0.1537, 0.1528, 0), (0.153, 0.1644, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 8.9%, 1.4%, 0.0%, 0.0% of the mesh; it turns by 26.1 degrees along an edge at most, at (-5.259e-07, 2.372e-06, 0)
+-- smoothed, e = 0.05 of the furthest, 0.001779: a cell spans 0.35 e at most; 0 nodes lost; solved in 0.87 s
+furthest from the wall 0.03558
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.0% to   0.1%     10240     0.4997 to  16.0110                0.00    4.14   36.76                43.90   26.27   (-1.294e-05, 2.727e-05, 0), (-5.259e-07, 2.372e-06, 0)
+    0.1% to   1.0%     31484     0.5343 to   5.6090                0.06   29.86   36.91                30.00   13.10   (-1.644e-05, 3.525e-05, 0), (0.09183, 0.04287, 0)
+    1.0% to  10.0%    116960     0.6921 to   2.4040                8.63   26.66   32.90                30.00    5.23   (-0.0001516, 0.0003245, 0), (0.09194, 0.0434, 0)
+   10.0% to  30.0%     45177     0.8822 to   1.2201                0.00   10.42   15.57                30.00    1.34   (0.1537, 0.1345, 0), (0.08904, 0.04551, 0)
+   30.0% to  60.0%     21076     0.9364 to   1.1191                1.98   10.91   16.14                30.00    1.53   (0.0804, 0.05669, 0), (0.0804, 0.05669, 0)
+   60.0% to 100.0%      2187     1.0023 to   1.0779                3.84    8.31    9.61                 0.74    0.81   (0.1537, 0.1528, 0), (0.1532, 0.1648, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 12.6%, 2.7%, 0.0%, 0.0% of the mesh; it turns by 26.3 degrees along an edge at most, at (-5.259e-07, 2.372e-06, 0)
+-- smoothed, e = 0.1 of the furthest, 0.003558: a cell spans 0.17 e at most; 0 nodes lost; solved in 0.80 s
+furthest from the wall 0.03558
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.0% to   0.1%     10240     0.4352 to  19.0951                0.00    4.27   36.95                43.90   26.40   (-1.294e-05, 2.727e-05, 0), (-5.259e-07, 2.372e-06, 0)
+    0.1% to   1.0%     31484     0.4684 to   6.5702                0.15   30.84   37.16                30.00   12.99   (-1.644e-05, 3.525e-05, 0), (0.09183, 0.04287, 0)
+    1.0% to  10.0%    116960     0.6230 to   2.6755                9.37   28.27   34.18                30.00    4.87   (-0.0001516, 0.0003245, 0), (0.09182, 0.04326, 0)
+   10.0% to  30.0%     45177     0.8339 to   1.3165                0.00   12.36   17.41                30.00    1.08   (0.1537, 0.1345, 0), (0.09043, 0.04684, 0)
+   30.0% to  60.0%     21076     0.9041 to   1.1774                3.53   12.91   16.65                30.00    1.35   (0.0804, 0.05669, 0), (0.0804, 0.05669, 0)
+   60.0% to 100.0%      2187     1.0077 to   1.1176                5.43   10.36   11.94                 0.74    0.74   (0.1537, 0.1528, 0), (0.1532, 0.1648, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 17.7%, 6.0%, 0.0%, 0.0% of the mesh; it turns by 26.4 degrees along an edge at most, at (-5.259e-07, 2.372e-06, 0)
+-- smoothed, e = 0.2 of the furthest, 0.007115: a cell spans 0.09 e at most; 0 nodes lost; solved in 0.86 s
+furthest from the wall 0.03558
+  of the furthest     nodes   smoothed distance over the exact   angle between: half, 95%, most   turn along an edge: exact, smoothed   the most of the angle at, of smoothed turn at
+    0.0% to   0.1%     10240     0.3791 to  21.3401                0.00    4.35   37.04                43.90   26.48   (-1.294e-05, 2.727e-05, 0), (-5.259e-07, 2.372e-06, 0)
+    0.1% to   1.0%     31484     0.4096 to   7.2574                0.24   31.36   37.28                30.00   12.92   (-1.644e-05, 3.525e-05, 0), (0.09183, 0.04287, 0)
+    1.0% to  10.0%    116960     0.5550 to   2.8583                9.81   29.17   34.85                30.00    4.65   (-0.0001516, 0.0003245, 0), (0.09182, 0.04326, 0)
+   10.0% to  30.0%     45177     0.7765 to   1.4453                0.05   13.79   18.79                30.00    0.92   (0.1506, 0.1331, 0), (0.09043, 0.04684, 0)
+   30.0% to  60.0%     21076     0.8635 to   1.2580                5.21   14.53   17.04                30.00    1.25   (0.0804, 0.05669, 0), (0.0804, 0.05669, 0)
+   60.0% to 100.0%      2187     1.0292 to   1.1712                6.57   11.83   13.72                 0.74    0.64   (0.1537, 0.1528, 0), (0.1526, 0.1646, 0)
+  the smoothed direction is over 5, 10, 20, 45 degrees from the exact one on 22.6%, 9.5%, 0.0%, 0.0% of the mesh; it turns by 26.5 degrees along an edge at most, at (-5.259e-07, 2.372e-06, 0)
+  the most memory the program had: 0.48 GB

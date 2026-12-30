@@ -6,13 +6,27 @@
 #   bin/dev experiments/b4-wall-distance/compare_poisson.sh out/meshes out/poisson
 #   python experiments/b4-wall-distance/pictures.py out/poisson          # after source etc/config_env.sh
 #
-# compare_poisson.sh MESHES DIRECTORY: DIRECTORY must not be there. All the tables are printed.
+# compare_poisson.sh MESHES DIRECTORY [smoothed]: DIRECTORY must not be there. All the tables are printed. With "smoothed" each has the smoothed eikonal's too, for eight lengths e, and the windows have
+# it for two (docs/SPRINT-eikonal.md, step E3); pictures.py then draws the pictures of experiments/eikonal/figures instead.
+#
+#   bin/dev experiments/b4-wall-distance/compare_poisson.sh out/meshes out/smoothed smoothed > experiments/eikonal/data/compare.txt          # half a minute
 set -euo pipefail
-[ $# -eq 2 ] || { echo "usage: compare_poisson.sh MESHES DIRECTORY" >&2; exit 2; }
+[ $# -eq 2 ] || { [ $# -eq 3 ] && [ "$3" = smoothed ]; } || { echo "usage: compare_poisson.sh MESHES DIRECTORY [smoothed]" >&2; exit 2; }
 [ ! -e "$2" ] || { echo "compare_poisson.sh: $2 is there already" >&2; exit 2; }
 program="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/build/experiments/compare_poisson" from="$(cd "$1" && pwd)"
 mkdir -p "$2" && cd "$2"
 run() { local name=$1; shift; "$program" "$@" -pc_type cholesky -pc_factor_mat_solver_type cholmod 2>&1 | grep -v "This code is" > "$name.table"; }
+if [ $# -eq 3 ]; then
+  e=0.003,0.005,0.01,0.02,0.03,0.05,0.1,0.2 two=0.01,0.05
+  flare="$from/flare/flare"
+  run 6-flare-L2 "$flare.L2.exo" 1 smoothed 0.003,0.005,0.01,0.02 & run 7-cone-L1 "$from/cone-block/cone.L1.exo" 1 smoothed $e & run 6-flare-L1 "$flare.L1.exo" 1 smoothed $e &
+  run 5-box-a box 40 smoothed 0.01,0.02,0.03,0.05 & run 5-box-b box 40 smoothed 0.1,0.2 & run 5-box-c box 40 smoothed 0.05,0.1 window 0 1 0 1 0.5 box.txt &
+  (run 1-circle circle 512 smoothed $e; run 2-ellipse ellipse 512 smoothed $e; run 3-corner corner 192 smoothed $e) & run 4-sphere sphere 40 smoothed $e &
+  (run 6-flare-L0 "$flare.L0.exo" 1 smoothed $e; run 7-cone-L0 "$from/cone-block/cone.L0.exo" 1 smoothed $e; run whole "$flare.L0.exo" 1 smoothed $two window -1 1 -1 1 0 whole.txt) &
+  (run corner "$flare.L1.exo" 1 smoothed $two window 0.085 0.122 0.03 0.062 0 flare.txt; run nose "$flare.L1.exo" 1 smoothed $two window -0.0016 0.003 0.03 0.035 0 nose.txt) & wait
+  for name in 1-circle 2-ellipse 3-corner 4-sphere 5-box-a 5-box-b 6-flare-L0 6-flare-L1 6-flare-L2 7-cone-L0 7-cone-L1; do grep -q "most memory" $name.table || { echo "$name FAILED" >&2; exit 1; }; cat $name.table; done
+  exit
+fi
 run 1-circle circle 512 & run 2-ellipse ellipse 512 & run 3-corner-coarse corner 96 & run 3-corner-fine corner 192 & run 4-sphere sphere 40 & run 5-box-coarse box 20 & wait
 run 5-box-fine box 40 window 0 1 0 1 0.5 box.txt & run 7-cone "$from/cone-block/cone.L0.exo" 1 &
 run 6-flare-L0 "$from/flare/flare.L0.exo" 1 window -1 1 -1 1 0 whole.txt & run 6-flare-L1 "$from/flare/flare.L1.exo" 1 window 0.085 0.122 0.03 0.062 0 flare.txt & wait
