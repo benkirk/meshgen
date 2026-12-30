@@ -1,6 +1,6 @@
 # Sprint: multigrid for the field, several ranks, and a direction that turns smoothly
 
-Status: **agreed 2026-12-29 (decision 6); G1 is next. No code is written.** This is the detour that decision 10 of `docs/SPRINT-b4-wall-distance.md`
+Status: **agreed 2026-12-29 (decision 6). G1 is done (`experiments/eikonal/REPORT.md`); G2 is next, its settings proposed there and not yet agreed.** This is the detour that decision 10 of `docs/SPRINT-b4-wall-distance.md`
 names. The sprint's text, bars, decisions and amendments live here only.
 
 How to read the evidence:
@@ -294,3 +294,6 @@ By the planning session of 2026-12-29.
   and E2 tries four ways, not three; (2) near a corner's point the turn is a fan and not a band; (3) S3 asks the two forms for the same order and not the same numbers; (4) S4 asks no order of the p form over p = 2; (5) A1 is
   read only where a direct solve can reach, so the largest 3D sizes are judged by A2 alone.
 - 2026-12-29. Agreed by the user (decision 6), with one change: p stops at 8, where 16 was proposed. 67 of 67 C++ tests and 25 of 25 in Python passed with this document in place.
+- 2026-12-29. **G1 is done:** `experiments/eikonal/multigrid.py`, its data and `REPORT.md`. 116 solves, none failed, and the probe's table comes out again to the last iteration. What it changes in this plan: (1) "in the plane neither beats CHOLMOD" holds for
+  first cells of 1e-5 and thinner, not for 1e-3; (2) A1 can not be read on QUAD9 at the middle and largest sizes, where two direct solves differ by more than a thousandth of the mesh's own error, or near it: how to read it there is the user's to say; (3) ML's use of coordinates can not be tried by options
+  alone, since PETSc ignores it unless the program gives the coordinates; (4) A1 needs `time_poisson` to write its field, which is a few lines of C++ in G2. A dozen settings for G2 are proposed in the report.
