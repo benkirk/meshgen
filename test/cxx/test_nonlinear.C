@@ -202,6 +202,83 @@ void a_growing_reach(const Parallel::Communicator & comm)
       }
 }
 
+/// The p form's field between radii 1 (the wall) and 2, dim 2 or 3: the integral of ((2^n - t^n) / (n t^(n-1)))^(1/(p-1)) from 1 to r. With t = 2 - x^(p-1) nothing in it is singular; by Simpson's rule.
+double p_exact(double r, int n, double p)
+{
+  const double high = 1, low = std::pow(std::max(2 - r, 0.), 1 / (p - 1));
+  const auto f = [&](double x) {
+    const double t = 2 - std::pow(x, p - 1);
+    double sum = 0; // (2^n - t^n) / (2 - t), and its last factor x^(p-1) taken out
+    for (int k = 0; k < n; ++k)
+      sum += std::pow(2., k) * std::pow(t, n - 1 - k);
+    return std::pow(sum / (n * std::pow(t, n - 1)), 1 / (p - 1)) * x * (p - 1) * std::pow(x, p - 2);
+  };
+  const int pieces = 2000;
+  const double h = (high - low) / pieces;
+  double sum = f(low) + f(high);
+  for (int k = 1; k < pieces; ++k)
+    sum += (k % 2 ? 4 : 2) * f(low + k * h);
+  return sum * h / 3;
+}
+
+void the_p_form(const Parallel::Communicator & comm)
+{
+  for (const double r : {1., 1.3, 1.9, 2.}) // the integral itself, at p = 2 against B4's closed forms
+    {
+      CHECK(std::abs(p_exact(r, 2, 2) - ((1 - r * r) / 4 + 2 * std::log(r))) < 1e-10);
+      CHECK(std::abs(p_exact(r, 3, 2) - ((1 - r * r) / 6 + 8. / 3 * (1 - 1 / r))) < 1e-10);
+    }
+  for (const auto type : cell_types)
+    {
+      std::vector<double> before(3);
+      for (const int n : type == HEX8 ? std::vector<int>{8, 12, 16} : std::vector<int>{32, 64, 128})
+        {
+          ReplicatedMesh mesh(comm);
+          build_uneven(mesh, type, n, type == HEX8 ? n : n / 4);
+          const auto poisson = solve_poisson(mesh, {wall_side});
+          auto last = wall_distance(mesh, {wall_side}).distance; // not Poisson's field, which p = 2 is to find
+          int k = 0;
+          for (const double p : {2., 4., 8.})
+            {
+              const auto solved = solve_p_form(mesh, p, {wall_side}, last);
+              last = solved.field;
+              double mean = 0, apart = 0;
+              for (const auto * node : mesh.node_ptr_range())
+                mean += std::pow(last[node->id()] - p_exact(node->norm(), type == HEX8 ? 3 : 2, p), 2) / mesh.n_nodes(), apart = std::max(apart, std::abs(last[node->id()] - poisson[node->id()]));
+              mean = std::sqrt(mean);
+              std::printf("  %-6s p = %g, %3d: phi off by %9.3g, in %d steps", name(type), p, n, mean, solved.steps);
+              if (p == 2)
+                {
+                  std::printf(", from Poisson's by %.2g", apart);
+                  CHECK(apart < 1e-10 && solved.steps > 0);
+                }
+              if (before[k] > 0)
+                {
+                  std::printf("; %.2f of the last mesh's", mean / before[k]);
+                  CHECK(mean < before[k]);
+                }
+              std::printf("\n");
+              before[k++] = mean;
+            }
+        }
+    }
+}
+
+void nothing_to_do(const Parallel::Communicator & comm)
+{
+  // a guess that is the answer comes back as it is, by either solver: with multigrid hypre once brought the program down here
+  ReplicatedMesh mesh(comm);
+  build_uneven(mesh, HEX8, 12, 12);
+  const auto exact = wall_distance(mesh, {wall_side});
+  const auto outer = all_but(mesh, wall_side);
+  const auto first = solve_eikonal(mesh, {0.1, 0.5}, exact, {wall_side}, outer);
+  for (const auto how : {Solver::direct, Solver::multigrid})
+    {
+      const auto again = solve_eikonal(mesh, {0.1, 0.5}, exact, {wall_side}, outer, first.field, how);
+      CHECK(first.steps > 0 && again.steps == 0 && again.field == first.field);
+    }
+}
+
 void refusals(const Parallel::Communicator & comm)
 {
   ReplicatedMesh mesh(comm), unprepared(comm);
@@ -212,6 +289,9 @@ void refusals(const Parallel::Communicator & comm)
   CHECK(refuses([&] { solve_eikonal(mesh, {0.1, -1}, exact, {wall_side}, {}); }, "over 0"));
   CHECK(refuses([&] { solve_eikonal(mesh, {0.1, 0}, exact, {9}, {}); }, "side set"));
   CHECK(refuses([&] { solve_eikonal(mesh, {0.1, 0}, exact, {wall_side}, {9}); }, "no side set 9"));
+  CHECK(refuses([&] { solve_p_form(mesh, 1.5, {wall_side}, exact.distance); }, "2 or more"));
+  CHECK(refuses([&] { solve_p_form(mesh, 4, {wall_side}, std::vector<Real>(mesh.max_node_id(), 0)); }, "is nothing"));
+  CHECK(refuses([&] { p_form_distance({1.}, {}, 4); }, "do not match"));
   CHECK(refuses([&] { solve_nonlinear(mesh, law, {1, 2}, {wall_side}); }, "do not match"));
   CHECK(refuses([&] { solve_nonlinear(mesh, law, exact.distance, {wall_side}, {outer_side}); }, "go together"));
   CHECK(refuses([&] { solve_nonlinear(unprepared, law, {}, {wall_side}); }, "not prepared"));
@@ -228,5 +308,5 @@ void refusals(const Parallel::Communicator & comm)
 int main(int argc, char ** argv)
 {
   return run_tests(argc, argv,
-                   {{"the jacobian", the_jacobian}, {"a constant reach", a_constant_reach}, {"a flat wall", a_flat_wall}, {"a growing reach", a_growing_reach}, {"refusals", refusals}});
+                   {{"the jacobian", the_jacobian}, {"a constant reach", a_constant_reach}, {"a flat wall", a_flat_wall}, {"a growing reach", a_growing_reach}, {"the p form", the_p_form}, {"nothing to do", nothing_to_do}, {"refusals", refusals}});
 }

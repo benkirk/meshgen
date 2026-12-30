@@ -1,6 +1,6 @@
 # Sprint: multigrid for the field, several ranks, and a direction that turns smoothly
 
-Status: **agreed 2026-12-29 (decision 6). Part G is done (`experiments/eikonal/REPORT.md`): multigrid has its name in the code, and the default is as it was. Part E is under way: E1 to E4 are done, E5 is next. Part K concludes the sprint (decision 10).** This is the detour that decision 10 of `docs/SPRINT-b4-wall-distance.md`
+Status: **agreed 2026-12-29 (decision 6). Part G is done (`experiments/eikonal/REPORT.md`): multigrid has its name in the code, and the default is as it was. Part E is under way: E1 to E5 are done, E6 is next. Part K concludes the sprint (decision 10).** This is the detour that decision 10 of `docs/SPRINT-b4-wall-distance.md`
 names. The sprint's text, bars, decisions and amendments live here only.
 
 How to read the evidence:
@@ -332,3 +332,5 @@ By the planning session of 2026-12-29.
 - 2026-12-30. **E4 is done, and it converges:** `src/nonlinear.h`, S2 and S3 met, `data/compare-growing.txt`, three pictures and the report's eighth part. A constant e and every eps from 1 to 0.01 converge on every shape in 3 to 5 steps, so E5 stays in. Differences from the plan: (1) e is the square root of the
   sum of the squares, not the larger of the two, whose jump in slope stops Newton's method; (2) HEX8 starts from 16 cells in S3; (3) 3D is in reach too, by GMRES and multigrid with an incomplete factorisation as smoother: two million nodes in 64 s. **For E6:** a floor of 0.1% of the furthest distance, and eps of 0.05 and
   0.2. **Correction to E3's entry:** its two-million-node solve takes 55 s, not 98; the machine was busy the first time.
+- 2026-12-30. **E5 is done, and p = 2, 4 and 8 converge everywhere:** S4 met, `data/compare-power.txt` and the report's ninth part. At p = 8 the direction is over 5 degrees off on 10% of the made-up flare, for E4's 1.5% at eps = 0.05, and up to 46 degrees off along the outer side. It also mends a crash in E4's code, in hypre's
+  multigrid when there was nothing to solve or the command line chose another preconditioner.

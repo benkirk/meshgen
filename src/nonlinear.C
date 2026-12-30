@@ -199,6 +199,17 @@ Solved solve_nonlinear(libMesh::MeshBase & mesh, const std::function<Law(Real, R
   system.solution->close();
   system.update();
 
+  const Real nothing = equation.nothing(start);
+  Solved solved;
+  equation.residual_and_jacobian(*system.current_local_solution, system.rhs, nullptr, system);
+  if (system.rhs->l2_norm() < nothing) // the guess is the answer. Not left to PETSc: hypre can not take down a multigrid with a smoother that was never set up
+    {
+      solved.field.resize(mesh.max_node_id());
+      for (const auto * node : mesh.node_ptr_range())
+        solved.field[node->id()] = on_wall[node->id()] ? 0 : start[node->id()];
+      return solved;
+    }
+
   auto & solver = dynamic_cast<libMesh::PetscNonlinearSolver<libMesh::Number> &>(*system.nonlinear_solver);
   solver.residual_and_jacobian_object = &equation;
   solver.use_default_monitor(false);
@@ -206,7 +217,7 @@ Solved solve_nonlinear(libMesh::MeshBase & mesh, const std::function<Law(Real, R
   auto & parameters = systems.parameters;
   parameters.set<unsigned int>("nonlinear solver maximum iterations") = most;
   parameters.set<unsigned int>("nonlinear solver maximum function evaluations") = 100 * most;
-  parameters.set<Real>("nonlinear solver absolute residual tolerance") = equation.nothing(start);
+  parameters.set<Real>("nonlinear solver absolute residual tolerance") = nothing;
   parameters.set<Real>("nonlinear solver relative residual tolerance") = 1e-50; // the size of the first miss says how good the guess was, and nothing else
   parameters.set<Real>("nonlinear solver relative step tolerance") = 0;
   parameters.set<Real>("nonlinear solver absolute step tolerance") = 0;
@@ -218,8 +229,11 @@ Solved solve_nonlinear(libMesh::MeshBase & mesh, const std::function<Law(Real, R
   LibmeshPetscCall2(solver.comm(), SNESGetKSP(solver.snes(), &linear));
   LibmeshPetscCall2(solver.comm(), KSPGetPC(linear, &pc));
   if (how == Solver::multigrid)
+    LibmeshPetscCall2(solver.comm(), KSPSetType(linear, KSPGMRES));
+  if (libMesh::on_command_line("-nonlinear_pc_type"))
+    ; // PETSc takes it from there when it solves; changing from a multigrid that was never set up brings hypre down, as above
+  else if (how == Solver::multigrid)
     {
-      LibmeshPetscCall2(solver.comm(), KSPSetType(linear, KSPGMRES));
       LibmeshPetscCall2(solver.comm(), PCSetType(pc, PCHYPRE));
       LibmeshPetscCall2(solver.comm(), PCHYPRESetType(pc, "boomeramg"));
       set_up_multigrid(solver.comm(), pc, "nonlinear_", true);
@@ -227,12 +241,11 @@ Solved solve_nonlinear(libMesh::MeshBase & mesh, const std::function<Law(Real, R
   else
     LibmeshPetscCall2(solver.comm(), PCSetType(pc, PCLU));
 #ifdef PETSC_HAVE_SUITESPARSE
-  if (how == Solver::direct)
+  if (how == Solver::direct && !libMesh::on_command_line("-nonlinear_pc_type"))
     LibmeshPetscCall2(solver.comm(), PCFactorSetMatSolverType(pc, MATSOLVERUMFPACK));
 #endif
   system.solve();
   const int why = solver.get_converged_reason();
-  Solved solved;
   solved.steps = system.n_nonlinear_iterations();
   if (why <= 0)
     throw std::runtime_error("Newton's method did not converge: PETSc's reason " + std::to_string(why) + " after " + std::to_string(solved.steps) + " steps");
@@ -256,6 +269,63 @@ Solved solve_eikonal(libMesh::MeshBase & mesh, const Reach & reach, const FromWa
     return l;
   };
   return solve_nonlinear(mesh, law, start.empty() ? exact.distance : start, wall, outer, outer.empty() ? std::vector<Point>() : exact.direction, how);
+}
+
+Solved solve_p_form(libMesh::MeshBase & mesh, Real p, const std::vector<libMesh::boundary_id_type> & wall, const std::vector<Real> & start, Real soft, Solver how)
+{
+  if (!(p >= 2 && std::isfinite(p) && soft >= 0))
+    throw std::invalid_argument("p must be 2 or more, and the softening 0 or more");
+  if (start.size() != mesh.max_node_id())
+    throw std::invalid_argument("the first guess and the mesh do not match");
+  // c phi has the energy c^p A / p - c B, A the integral of |grad phi|^p and B that of phi: least at c^(p-1) = B / A
+  const auto * first = *mesh.elements_begin();
+  const libMesh::FEType type(first->default_order(), libMesh::LAGRANGE);
+  auto fe = libMesh::FEBase::build(mesh.mesh_dimension(), type);
+  libMesh::QGauss points(mesh.mesh_dimension(), type.default_quadrature_order());
+  fe->attach_quadrature_rule(&points);
+  const auto & weight = fe->get_JxW();
+  const auto & shape = fe->get_phi();
+  const auto & grad = fe->get_dphi();
+  Real A = 0, B = 0, steepest = 0;
+  for (const auto * cell : mesh.active_local_element_ptr_range())
+    {
+      fe->reinit(cell);
+      for (unsigned int q = 0; q < points.n_points(); ++q)
+        {
+          Real value = 0;
+          RealGradient g;
+          for (unsigned int a = 0; a < cell->n_nodes(); ++a)
+            value += start[cell->node_id(a)] * shape[a][q], g += grad[a][q] * start[cell->node_id(a)];
+          A += weight[q] * std::pow(g.norm(), p), B += weight[q] * value, steepest = std::max(steepest, g.norm());
+        }
+    }
+  if (!(A > 0 && B > 0))
+    throw std::invalid_argument("the first guess of the p form is nothing, or not over 0");
+  const Real c = std::pow(B / A, 1 / (p - 1)), least = std::pow(soft * c * steepest, 2);
+  auto guess = start;
+  for (auto & x : guess)
+    x *= c;
+  const auto law = [p, least](Real, Real s) {
+    Law l;
+    l.k = std::pow(s + least, (p - 2) / 2), l.k_s = p > 2 ? (p - 2) / 2 * std::pow(s + least, (p - 4) / 2) : 0, l.b = -1;
+    return l;
+  };
+  return solve_nonlinear(mesh, law, guess, wall, {}, {}, how);
+}
+
+FromWall p_form_distance(const std::vector<Real> & phi, const std::vector<RealGradient> & gradient, Real p)
+{
+  if (phi.size() != gradient.size())
+    throw std::invalid_argument("the field and its gradient do not match");
+  FromWall from{std::vector<Real>(phi.size()), std::vector<Point>(phi.size())};
+  for (std::size_t n = 0; n < phi.size(); ++n)
+    {
+      const Real g = gradient[n].norm();
+      from.distance[n] = std::pow(std::pow(g, p) + p / (p - 1) * std::max(phi[n], Real(0)), (p - 1) / p) - std::pow(g, p - 1);
+      if (g > 0)
+        from.direction[n] = Point(gradient[n] / g);
+    }
+  return from;
 }
 
 } // namespace meshgen

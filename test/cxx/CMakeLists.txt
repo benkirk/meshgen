@@ -16,7 +16,7 @@ endforeach()
 
 add_test(NAME "nonlinear: the jacobian" COMMAND test_nonlinear "the jacobian" -nonlinear_snes_test_jacobian)
 set_tests_properties("nonlinear: the jacobian" PROPERTIES FAIL_REGULAR_EXPRESSION "J\\|\\|_F = [0-9.]+(e-0[0-6]|e[+]|,);is not looked at;FAILED") # over 1e-6 of the Jacobian
-foreach(group "a constant reach" "a flat wall" "a growing reach" "refusals")
+foreach(group "a constant reach" "a flat wall" "a growing reach" "the p form" "nothing to do" "refusals")
   add_test(NAME "nonlinear: ${group}" COMMAND test_nonlinear "${group}")
 endforeach()
 

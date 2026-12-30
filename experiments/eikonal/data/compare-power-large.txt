@@ -1,0 +1,33 @@
+== sphere 127: 2097152 nodes
+furthest from the wall 1
+  of the furthest     nodes   Poisson's distance over the exact   angle between: half, 95%, most   turn along an edge: exact, Poisson   the most of the angle at, of Poisson's turn at
+    0.0% to   0.1%     16384     1.0007 to   1.0011                0.00    0.00    0.64                 0.71    0.71   (0.5778, 0.5778, -0.5778), (0.75, 0.6626, -0.004638)
+    0.1% to   1.0%    147456     1.0014 to   1.0100                0.00    0.00    0.61                 0.71    0.71   (0.5783, 0.5783, -0.5783), (0.7747, 0.004791, 0.6348)
+    1.0% to  10.0%    704512     1.0100 to   1.0934                0.00    0.00    0.55                 0.71    0.71   (0.5831, 0.5831, 0.5831), (0.8337, 0.005156, 0.5702)
+   10.0% to  30.0%    557056     1.0964 to   1.2520                0.00    0.00    0.54                 0.71    0.71   (0.6351, 0.6351, 0.6351), (1.3, 0.008038, 0.008038)
+   30.0% to  60.0%    360448     1.2576 to   1.3494                0.00    0.01    0.54                 0.71    0.71   (0.756, 0.756, 0.756), (1.586, 0.009811, -0.009811)
+   60.0% to 100.0%    294912     1.2764 to   1.3520                0.00    0.02    0.56                 0.71    0.71   (1.155, -1.155, -1.155), (2, 0.01237, -0.01237)
+  least squares against elements: the distance differs by at most 0.00082 of the furthest; the direction, in the lower half, by at most 0.71 degrees
+  Poisson's direction is over 5, 10, 20, 45 degrees from the exact one on 0.0%, 0.0%, 0.0%, 0.0% of the mesh; it turns by 0.7 degrees along an edge at most, at (2, 0.01237, -0.01237)
+  the exact search took 8.46 s, Poisson's solve 25.50 s; the exact slope is negative on 508 of 80645 sides that are not wall, -0.0074 at least
+-- the p form, p = 4: 8 steps in 194.02 s
+furthest from the wall 1
+  of the furthest     nodes   p form's distance over the exact   angle between: half, 95%, most   turn along an edge: exact, p form   the most of the angle at, of p form's turn at
+    0.0% to   0.1%     16384     1.0002 to   1.0004                0.00    0.00    0.65                 0.71    0.71   (0.5778, 0.5778, -0.5778), (0.7249, 0.004483, -0.6899)
+    0.1% to   1.0%    147456     1.0004 to   1.0036                0.00    0.00    0.63                 0.71    0.71   (0.5783, 0.5783, -0.5783), (0.7588, -0.004693, -0.6538)
+    1.0% to  10.0%    704512     1.0032 to   1.0304                0.00    0.00    0.56                 0.71    0.71   (0.5831, 0.5831, -0.5831), (0.812, -0.005021, 0.6007)
+   10.0% to  30.0%    557056     1.0312 to   1.0805                0.00    0.00    0.54                 0.71    0.71   (0.6351, -0.6351, -0.6351), (1.3, -0.008038, -0.008038)
+   30.0% to  60.0%    360448     1.0823 to   1.1186                0.00    0.00    0.54                 0.71    0.71   (0.756, 0.756, -0.756), (1.586, -0.009811, -0.009811)
+   60.0% to 100.0%    294912     1.0981 to   1.1237                0.00    0.01    0.54                 0.71    0.71   (0.9263, -0.9263, -0.9263), (2, -0.01237, -0.01237)
+  the p form's direction is over 5, 10, 20, 45 degrees from the exact one on 0.0%, 0.0%, 0.0%, 0.0% of the mesh; it turns by 0.7 degrees along an edge at most, at (2, -0.01237, -0.01237)
+-- the p form, p = 8: 8 steps in 166.16 s
+furthest from the wall 1
+  of the furthest     nodes   p form's distance over the exact   angle between: half, 95%, most   turn along an edge: exact, p form   the most of the angle at, of p form's turn at
+    0.0% to   0.1%     16384     1.0001 to   1.0001                0.00    0.00    0.65                 0.71    0.71   (0.5778, 0.5778, -0.5778), (0.7249, 0.004483, -0.6899)
+    0.1% to   1.0%    147456     1.0002 to   1.0016                0.00    0.00    0.64                 0.71    0.71   (0.5783, 0.5783, -0.5783), (0.7424, -0.6723, 0.004591)
+    1.0% to  10.0%    704512     1.0013 to   1.0130                0.00    0.00    0.58                 0.71    0.71   (0.5831, 0.5831, -0.5831), (0.8045, 0.004975, 0.6107)
+   10.0% to  30.0%    557056     1.0133 to   1.0340                0.00    0.00    0.54                 0.71    0.71   (0.6351, -0.6351, -0.6351), (1.266, 0.007829, -0.2948)
+   30.0% to  60.0%    360448     1.0347 to   1.0507                0.00    0.00    0.54                 0.71    0.71   (0.756, -0.756, -0.756), (1.586, 0.009811, -0.009811)
+   60.0% to 100.0%    294912     1.0416 to   1.0538                0.00    0.00    0.54                 0.71    0.71   (0.9946, -0.9946, -0.9946), (2, 0.01237, -0.01237)
+  the p form's direction is over 5, 10, 20, 45 degrees from the exact one on 0.0%, 0.0%, 0.0%, 0.0% of the mesh; it turns by 0.7 degrees along an edge at most, at (2, 0.01237, -0.01237)
+  the most memory the program had: 6.88 GB

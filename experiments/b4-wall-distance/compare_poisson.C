@@ -1,4 +1,4 @@
-// compare_poisson circle|ellipse|sphere|corner|box SIZE  [smoothed E[,E...]] [growing FLOOR:GROWTH[,...]] [window X0 X1 Y0 Y1 Z OUT] [--multigrid] [PETSc's options]
+// compare_poisson circle|ellipse|sphere|corner|box SIZE  [smoothed E[,E...]] [growing FLOOR:GROWTH[,...]] [power P[,P...]] [window X0 X1 Y0 Y1 Z OUT] [--multigrid] [PETSc's options]
 // compare_poisson FILE WALL                              [the same]
 //
 // Finding P4: the distance and direction that Poisson's field gives, beside the exact ones, at every node of a mesh made here or in a file. By how far off the
@@ -233,6 +233,14 @@ int main(int argc, char ** argv)
         }
       good = good && !reaches.empty(), k += 2;
     }
+  std::vector<double> powers;
+  if (good && k < argc && std::string(argv[k]) == "power")
+    {
+      std::istringstream in(k + 1 < argc ? argv[k + 1] : "");
+      for (std::string one; std::getline(in, one, ',');)
+        powers.push_back(std::atof(one.c_str())), good = good && powers.back() >= 2;
+      good = good && !powers.empty(), k += 2;
+    }
   const bool window = good && k < argc && std::string(argv[k]) == "window";
   if (window && k + 6 >= argc)
     good = false;
@@ -244,7 +252,7 @@ int main(int argc, char ** argv)
     }
   if (!good)
     {
-      std::fprintf(stderr, "usage: compare_poisson SHAPE SIZE | FILE WALL [smoothed E[,E...]] [growing FLOOR:GROWTH[,...]] [window X0 X1 Y0 Y1 Z OUT] [--multigrid] [PETSc's options]\n");
+      std::fprintf(stderr, "usage: compare_poisson SHAPE SIZE | FILE WALL [smoothed E[,E...]] [growing FLOOR:GROWTH[,...]] [power P[,P...]] [window X0 X1 Y0 Y1 Z OUT] [--multigrid] [PETSc's options]\n");
       return 2;
     }
   const std::string what = argv[1];
@@ -284,9 +292,9 @@ int main(int argc, char ** argv)
           }
       std::printf("  least squares against elements: the distance differs by at most %.2g of the furthest; the direction, in the lower half, by at most %.2g degrees\n", most, turned);
       std::vector<const FromWall *> ways{&exact, &poisson};
-      std::vector<FromWall> smoothed(lengths.size()), growing(reaches.size());
+      std::vector<FromWall> smoothed(lengths.size()), growing(reaches.size()), steep(powers.size());
       std::vector<std::string> names;
-      if (!lengths.empty() || !reaches.empty())
+      if (!lengths.empty() || !reaches.empty() || !powers.empty())
         {
           shares(mesh, exact, poisson, "Poisson's");
           std::set<libMesh::boundary_id_type> sets;
@@ -346,11 +354,34 @@ int main(int argc, char ** argv)
               compare(mesh, exact, growing[i], "growing", "growing");
               shares(mesh, exact, growing[i], "the growing");
             }
+          last = phi;
+          for (std::size_t i = 0; i < powers.size(); ++i)
+            {
+              std::printf("-- the p form, p = %g: ", powers[i]);
+              steep[i] = {std::vector<double>(mesh.max_node_id()), std::vector<Point>(mesh.max_node_id())};
+              lap();
+              try
+                {
+                  const auto solved = solve_p_form(mesh, powers[i], wall, last, 0.01, how);
+                  std::printf("%d steps in %.2f s\n", solved.steps, lap());
+                  last = solved.field;
+                }
+              catch (const std::exception & e)
+                {
+                  std::printf("%s, %.2f s\n", e.what(), lap());
+                  continue;
+                }
+              steep[i] = p_form_distance(last, gradient_by_elements(mesh, last), powers[i]);
+              compare(mesh, exact, steep[i], "p form's", "p form");
+              shares(mesh, exact, steep[i], "the p form's");
+            }
           char name[60];
           for (std::size_t i = 0; i < smoothed.size(); ++i)
             ways.push_back(&smoothed[i]), std::snprintf(name, sizeof name, "smoothed %g", lengths[i]), names.push_back(name);
           for (std::size_t i = 0; i < growing.size(); ++i)
             ways.push_back(&growing[i]), std::snprintf(name, sizeof name, "growing %g:%g", reaches[i].floor, reaches[i].growth), names.push_back(name);
+          for (std::size_t i = 0; i < steep.size(); ++i)
+            ways.push_back(&steep[i]), std::snprintf(name, sizeof name, "power %g", powers[i]), names.push_back(name);
           rusage used;
           getrusage(RUSAGE_SELF, &used);
           std::printf("  the most memory the program had: %.2f GB\n", used.ru_maxrss * 1024. / 1e9);

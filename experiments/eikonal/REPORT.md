@@ -1,6 +1,6 @@
 # Multigrid, ranks and the smooth direction
 
-The sprint of `docs/SPRINT-eikonal.md`. So far: part G, steps G1 to G4, and steps E1 to E4. **The recommendation at the end of G2 is replaced by the one at the end of G3.**
+The sprint of `docs/SPRINT-eikonal.md`. So far: part G, steps G1 to G4, and steps E1 to E5. **The recommendation at the end of G2 is replaced by the one at the end of G3.**
 
 ## G1: three multigrid packages on their defaults
 
@@ -703,3 +703,32 @@ GMRES needs 3 to 8 iterations a step from eps = 0.01 to 1. An incomplete factori
 The nonlinear form with a floor of 0.1% and eps between 0.05 and 0.2 is the one to beat. Which eps is a matter of how the grid lines are to look at the corner, which only the generator's product can say, so E6 should try both. The p form, E5, uses the same solve.
 
 A5 holds: 75 files here and 56 outside are the same, since `src/field.C` lost its side integrals and multigrid settings to two shared headers. All tests pass, 89 in C++ and 25 in Python.
+
+## E5: the p form
+
+**What it is for.** The other way to a smooth direction that we know from other codes: Poisson's equation with |grad phi|^(p-2) in front of the gradient. The larger p, the nearer its distance to the exact one. It uses E4's solve, with p = 2, 4 and 8.
+
+**In short.** It converges at every p on every shape, in 7 to 16 steps. At p = 8 it is far better than Poisson's direction and worse than E4's: over 5 degrees off on 10% of the flare, for 1.5%. It is wrong along the outer side, where it can not be given a slope. Its distance is the best of all the arms where the wall is sharpest, at the cone's tip.
+
+```sh
+bin/dev experiments/b4-wall-distance/compare_poisson.sh out/baseline out/power power > experiments/eikonal/data/compare-power.txt           # a minute and a half
+bin/dev build/experiments/compare_poisson sphere 127 power 4,8 --multigrid > experiments/eikonal/data/compare-power-large.txt                # alone, 7 minutes
+```
+
+- **How it is solved:** each p from the last one's field, scaled by the one factor that gives the new equation's energy its least. |grad phi|^2 has a hundredth of its largest gradient, squared, added to it, so that the equation does not vanish where the gradient does.
+- **S4 is met.** From the exact distance as the guess, p = 2 finds `solve_poisson`'s field to 1e-14. At p = 4 and 8 the error falls with every refinement towards the integral, at order 1.5 to 1.6 on QUAD4, 1.7 to 1.9 on QUAD9 and 1.8 to 1.9 on HEX8 between the two finest meshes. That is better than the p/(p-1) the plan
+  expected. QUAD9 gains little over QUAD4, since the field is not smooth at the outer side. [measured]
+
+| shape: parts over 5, 10 and 20 degrees | p = 2, Poisson's | p = 4 | p = 8 |
+|:--|:--|:--|:--|
+| made-up flare, 171,717 | 50%, 34%, 20% | 27%, 12%, 3.4% | 9.8%, 2.5%, 0.0% |
+| made-up double cone, 227,851 | 66%, 49%, 28% | 42%, 25%, 9.3% | 24%, 11%, 2.4% |
+| corner of 30 degrees, 74,305 | 47%, 25%, 5.2% | 28%, 12%, 0.6% | 16%, 5.6%, 0.0% |
+| three walls, 68,921 | 79%, 64%, 41% | 63%, 42%, 19% | 43%, 21%, 0.0% |
+
+- **The outer side:** up to 46 degrees off on the flare and 48 on the cone at p = 8, in a thin layer that p narrows and does not remove.
+- **The distance** at p = 8: 0.96 to 1.10 of the exact one on the flare, and 0.96 to 1.14 on the cone, where E4's is up to 3.4 times too long at the tip.
+- **The cost:** two million nodes take 194 s for p = 4 and 166 s more for p = 8, after Poisson's 26 s; 6.9 GB.
+
+**A crash found and mended, in E4's code too.** hypre can not take down a multigrid whose factorisation smoother was chosen and never set up. That happened when the first guess was already the answer, and when the command line asked for another preconditioner, as E4's report suggests with `-nonlinear_pc_type ilu`. The solve now
+returns such a guess as it is, and leaves the choice alone when the command line makes it. A test holds the first. The commit of E4 has the fault; none of its numbers were touched by it, since those runs ended normally.

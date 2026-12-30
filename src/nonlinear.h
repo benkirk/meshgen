@@ -1,5 +1,5 @@
 // Distances that a nonlinear equation gives: the smoothed eikonal in its own unknown, whose smoothing may grow with the distance (docs/SPRINT-eikonal.md, step E4). By Newton's method, PETSc's
-// SNES, each step by a direct solve or by GMRES with multigrid.
+// SNES, and the p form (step E5); each step by a direct solve or by GMRES with multigrid.
 
 #ifndef MESHGEN_NONLINEAR_H
 #define MESHGEN_NONLINEAR_H
@@ -45,6 +45,14 @@ struct Reach
 Solved solve_eikonal(libMesh::MeshBase & mesh, const Reach & reach, const FromWall & exact, const std::vector<libMesh::boundary_id_type> & wall,
                      const std::vector<libMesh::boundary_id_type> & outer, const std::vector<libMesh::Real> & start = {},
                      Solver how = Solver::direct);
+
+/// The p form: div(|grad phi|^(p-2) grad phi) = -1, phi 0 on `wall` and no flux elsewhere. p = 2 is solve_poisson's field. |grad phi|^2 has soft^2 of its largest size added to it, so that the
+/// equation does not vanish where the gradient does. `start`: the field of a smaller p, which is scaled to the least energy of this one; it must not be 0 everywhere.
+Solved solve_p_form(libMesh::MeshBase & mesh, libMesh::Real p, const std::vector<libMesh::boundary_id_type> & wall, const std::vector<libMesh::Real> & start, libMesh::Real soft = 0.01,
+                    Solver how = Solver::direct);
+
+/// The distance that the p form's field gives with its gradient, exact over a flat wall: -g^(p-1) + (g^p + p/(p-1) phi)^((p-1)/p), g = |grad phi|, and the direction of the gradient.
+FromWall p_form_distance(const std::vector<libMesh::Real> & phi, const std::vector<libMesh::RealGradient> & gradient, libMesh::Real p);
 
 } // namespace meshgen
 
