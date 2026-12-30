@@ -1,6 +1,6 @@
 # Multigrid, ranks and the smooth direction
 
-The sprint of `docs/SPRINT-eikonal.md`. So far: part G, steps G1 to G4, and step E1. **The recommendation at the end of G2 is replaced by the one at the end of G3.**
+The sprint of `docs/SPRINT-eikonal.md`. So far: part G, steps G1 to G4, and steps E1 and E2. **The recommendation at the end of G2 is replaced by the one at the end of G3.**
 
 ## G1: three multigrid packages on their defaults
 
@@ -421,3 +421,128 @@ Degrees off over a flat wall on waved cells, up to 0.7 of the gap: root mean squ
 - **It can not have one e that suits the whole mesh.** The outer cells, which are the largest, set the smallest e, and the wall then gets the same one. That is what the nonlinear form (E4) is for.
 
 **A5 is met:** every job's tables and meshes are the baseline's, 75 files here and 56 outside this repository. All tests pass, 67 in C++ and 25 in Python.
+
+## E2: what to ask of the outer side
+
+**What it is for.** The smoothed distance of E1 is wrong near the outer side, where the shock is, because nothing right is asked of it there. An equation of this kind needs one statement on every side of the mesh. This step tries four, first where the answer is known in closed form and then on meshes.
+
+**In short.** Give the exact slope: dd/dn = n . (exact direction), n being the side's normal out of the mesh. **E3 should use it.** It is the only one of the four that is right for a curved wall and for a tilted outer side alike. S2 is met. It costs no more to solve, and its matrix stayed positive definite in every run. Its one weak place is where a corner's bisector meets a tilted outer side.
+
+### The four ways
+
+| | asked of the outer side | what it does |
+|:--|:--|:--|
+| 1 | no flux: dd/dn = 0 | the direction runs along the side. Off by 90 degrees less the tilt; d short by e ln 2 at any tilt |
+| 2 | the exact distance | right over a flat wall. Over a curved one d must drop back to the exact value within a layer about e thick, and its slope there is wrong however small e is |
+| 3 | dd/dn = 1 | right where the side is parallel to the wall; off by more the more it is tilted |
+| 4 | **the exact slope** | right over a flat wall at any tilt, and over a curved one but for a part that goes with e |
+
+Tilt is the angle between the side's normal and the exact direction.
+
+### What is in the code
+
+- `solve_laplace` takes a last argument, `leaving`: side sets where dphi/dn = -rate (n . along) phi. It is a term in the matrix, which stays symmetric. Not given, the bits are the old ones (A5, below).
+- `solve_smoothed` takes the outer side sets and the exact direction by node number. With no direction it is way 3.
+- `coming_in` counts the sides where the exact slope is negative.
+- Way 2 needs no code in the library: the probe asks `solve_laplace` for it.
+
+### From closed forms
+
+```sh
+conda-env-c9294c14e294/bin/python experiments/eikonal/closed_forms.py > experiments/eikonal/data/closed_forms.txt
+```
+
+**The plan's table comes out again:** d's slope at the outer side by way 2, as e goes to 0, where 1 is right. A negative slope points back at the body. [measured, from the formula; e = 0.001 agrees to 0.001]
+
+| outer side at | circle | sphere |
+|:--|--:|--:|
+| 2 | 0.41 | 0 |
+| 4 | 0 | -0.50 |
+| 6 | -0.18 | -0.67 |
+
+**Degrees the direction is off at a tilted side, for small e,** and in brackets at a depth of e. Way 4 is 0 throughout. [measured, from the formula]
+
+| tilt | 1, no flux | 3, dd/dn = 1 | 2, circle of radius 1, side at 2 | 2, sphere, side at 2 |
+|:--|--:|--:|--:|--:|
+| 15 | 75 (4.7) | 0.5 (0.1) | 18 (1.8) | 75 (4.7) |
+| 30 | 60 (9.5) | 3.4 (0.6) | 24 (3.8) | 60 (9.5) |
+| 45 | 45 (14) | 9.7 (2.4) | 23 (5.8) | 45 (14) |
+| 60 | 30 (15) | 19 (6.5) | 17 (7.0) | 30 (15) |
+
+**The corner,** 30 degrees of compression with nothing beyond. The plan's numbers came from a solve by differences; here they come from an exact integral, which is checked against the wall's value (to 3e-8) and against its equation (to 4e-5).
+
+| distance from the point | nine tenths of the turn takes | d on the bisector is short by |
+|:--|--:|--:|
+| e | 114 degrees | 17.1% |
+| 3 e | 81 | 9.9% |
+| 10 e | 42 | 4.7% |
+| 30 e | 19 | 2.1% |
+| 100 e | 6.4, a band 11 e wide | 0.7% |
+
+The plan had 114, 80, 41 and 19. Its fan near the point, and its band further out, both stand.
+
+### S2: a flat wall, a tilted outer side
+
+```sh
+bin/dev build/test/cxx/test_field "the slope outside"
+```
+
+d = y is the answer. The top is level, or tilted by 30 and by 60 degrees (45 for HEX8, whose top also tilts by 0.3 across); the ends are upright, or lean over by 26.6 degrees so that the right end's slope is -0.45. Askew cells, three meshes each, root mean square. [measured]
+
+| cells | e | orders of w | of d |
+|:--|:--|:--|:--|
+| QUAD4 | 0.25 | 1.99 to 2.00 | 2.00 to 2.07 |
+| QUAD9 | 0.25 | 3.58 to 3.90 | 3.61 to 4.01 |
+| HEX8 | 0.5 | 1.98 to 2.00 | 2.02 to 2.14 |
+
+**S2 is met for the linear form.** The test's meshes were chosen after a first run with coarser ones missed d's bar in seven checks, all with the top at 60 degrees. There a cell spanned about e or more: w had order 2, and d's order came down towards 2 from above, or w was lost.
+HEX8 at 60 degrees with e = 0.5 gave orders of d of 2.20 and 2.12 with upright ends, and 2.32 and 2.18 with leaning ones. So for that case the bar is met on the finer pair only.
+
+### On meshes
+
+```sh
+bin/dev experiments/eikonal/outer_side.sh > experiments/eikonal/data/outer_side.txt       # a minute and a half: 32 runs
+```
+
+Each way is held against d with nothing beyond: the same mesh carried on for as far again. So the mesh's own error is in both. Degrees between the two directions at the outer side's nodes, root mean square and largest, at e = 0.1. [measured]
+
+| shape | tilt, at most | 1, no flux | 2, distance | 3, dd/dn = 1 | 4, exact slope |
+|:--|--:|:--|:--|:--|:--|
+| ring, side at 6 | 0 | d has no slope | **180**, 180 | 0, 0 | 0, 0 |
+| shell, side at 4 | 0 | d has no slope | **180**, 180 | 0, 0 | 0, 0 |
+| flat, 30 degrees, QUAD9 | 30 | 61, 170 | 0.1, 0.6 | 3.2, 3.3 | 0.1, 0.6 |
+| flat, 60 degrees, QUAD9, finest | 60 | 30, 125 | 0.0, 0.4 | 18, 19 | 0.1, 0.9 |
+| ellipse in a circle, QUAD9 | 19.5 | 74, 85 | 17, 28 | 0.3, 0.6 | 0.3, 0.5 |
+| corner, side square to the bisector | 15 | 76, 87 | 1.5, 6.2 | 0.4, 0.5 | 0.1, 0.6 |
+| corner, side tilted, finest | 30 | 63, 88 | 2.9, 15 | 2.3, 3.4 | 0.6, 7.4 |
+
+- **Way 4 is best or level with the best in the root mean square,** to a tenth of a degree. In these cases its d is off by 0.0001 to 0.015 e, and way 1's by about 0.7 e.
+- **Its largest error is at a corner's bisector on a tilted side: 7 degrees.** The exact direction jumps there, so the slope that is given jumps too. Refining does not remove it (5.9 degrees on the coarser mesh, 7.4 on the finer). It is a finding of the method and not of the mesh, and it is over 1 degree only within 0.4 e of
+  the side. The exact direction itself turns by 30 degrees there.
+- **Way 3 is a fair second** where the tilt is small: up to 19.5 degrees it is as good. It needs no exact direction. At 30 degrees it is 2 to 3 degrees off along the whole side.
+- **Way 2 brings the corner's jump back** at the outer side, besides its trouble over curved walls. On linear cells it also fights the mesh's own error: over a flat wall, where it should be exact, it is 2.2 degrees off on 64 spacings and 0.6 on 128.
+- **At 60 degrees way 4 needs cells that are small against e.** Its largest error is 36, 4.7 and 0.9 degrees on 64, 128 and 256 spacings of QUAD9.
+- **The slopes on the ring are the formula's to 0.002** for e of 0.3 and 0.1 (0.449 for 0.447, 0.022 for 0.021, -0.168 for -0.167), and to 0.02 for e = 0.03, where cells are larger against e. **On the shell they are off by more:** at e = 0.1, about -0.37 for -0.475 with the side at 4, and 0.13 for 0.050 at 2. Two causes were looked at. The slope is
+  taken from one side, and halving the layers brings it 0.026 closer; and the wall is made of flat facets, 12 across: with 6, 12 and 24 of them d is short of the formula by 0.137, 0.031 and 0.003 e, with the side at 2. With 24 the slope is 0.11 for 0.050. The shell's signs and order of size are the table's; its digits are not reached.
+- **The corner on a mesh is the integral's:** 17.1%, 9.9% and 4.75% short on the bisector at e, 3 e and 10 e.
+- **Multigrid gives the direct solve's d** to 1e-8 e or better in every run where w is not lost.
+
+### Negative slopes, and the matrix
+
+The plan feared that a negative slope would cost the matrix its positive definiteness, and conjugate gradients with it.
+
+- **No outer side of any shape here has one.** At the ends of a piece there are a few, all from nodes on the wall itself, where the direction is an average of the piece's own facets: -0.075 at most, on the shell's 12 facets. It halves with the cells, and w is given at those nodes anyway. [measured]
+- **Nor should there be many elsewhere.** The exact direction at a point runs along the straight line from the nearest wall point. If that line stays inside the mesh, it can only go out through the side where it ends. So a negative slope needs a line that leaves the mesh and comes back, as with a hollow outer side. [inferred; E3 counts them on our shapes]
+- **Negative slopes do no harm over a convex body.** With u = exp(-d/e), d the exact distance, and w = 0 on the wall, the matrix's quadratic form is the integral of u^2 |grad(w/u)|^2 plus that of w^2 lap(d) / e. Over a convex body lap(d) is not negative, so the form is positive, whatever the slope's sign. [worked out by hand] At a compression corner lap(d)
+  is negative along the bisector and the argument does not hold; there Cholesky's answer is what we have.
+- **Measured:** CHOLMOD's Cholesky, which stops at a matrix that is not positive definite, solved every case. That includes ends leaning by 30, 60 and 75 degrees with d = y asked for, so slopes of -0.5, -0.87 and -0.97. As a check that it can say no, four times those slopes were given, and it stopped.
+- **An arm that failed:** with the ends leaning by 75 degrees ways 1, 2 and 3 lose w at 1295 to 1719 nodes. They have no flux through the ends, which is wrong there, and the cells are long. Way 4 loses none.
+
+### For E3
+
+- Use way 4 on every side that is not wall. A plane of symmetry then gets no flux without being named.
+- It needs the exact direction first, which `mesh_distance` has.
+- Where the wall itself ends at an exit plane, the exact direction beyond the end runs along that plane, whatever the body would have done next. Way 4 takes that over, and is no better there than the exact direction. [inferred]
+- Look at the outer side where a corner's bisector meets it.
+
+**A5 is met:** every job's tables and meshes are the baseline's, 75 files here and 56 outside this repository. All tests pass: 84 in C++ and 25 in Python. The C++ number rose from 67 because the field's 18 groups, one of them new, are now run as tests of their own, side by side.

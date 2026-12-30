@@ -5,10 +5,15 @@ foreach(name mesh_file case faults field front grid panels spacing lines competi
   target_link_libraries(test_${name} PRIVATE meshgen)
   target_compile_definitions(test_${name} PRIVATE NCDUMP="${NCDUMP}" TEST_DATA="${PROJECT_SOURCE_DIR}/test/data")
 endforeach()
-foreach(name mesh_file case faults field front grid panels recover spacing lines competitors)
+foreach(name mesh_file case faults front grid panels recover spacing lines competitors)
   add_test(NAME ${name} COMMAND test_${name})
 endforeach()
-# The generator's and the wall distance's tests one group at a time, so that they run side by side
+# The field's, the generator's and the wall distance's tests one group at a time, so that they run side by side
+foreach(group "off-centre circles: errors at 24, 48, 96, 192 columns, and orders" "confocal ellipses: the same" "the circles' biquadratic drift, on more meshes" "straight edges" "corners: the direction's error in degrees at 48, 96, 192 columns" "linear and quadratic fields" "ends of two kinds" "a mirrored mesh"
+              "a whole ring" "between spheres" "a source that varies" "a source and values" "Poisson's field over a wall" "the smoothed eikonal" "the slope outside" "multigrid and the direct solve" "side sets by name" "refusals")
+  add_test(NAME "field: ${group}" COMMAND test_field "${group}")
+endforeach()
+
 foreach(group "concentric circles" "smooth shapes" "a fine nose" "a fillet" "wall sizes" "facing the stream" "a shock over a corner" "the axis rule" "the exit column" "corners" "the corner's own line"
               "a pointed tip" "a mirrored outline" "sliding" "targets" "easing" "rounding" "side numbers" "an inflow plane" "the cylinder" "refusals")
   add_test(NAME "generator: ${group}" COMMAND test_generator "${group}")

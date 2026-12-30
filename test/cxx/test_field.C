@@ -684,6 +684,70 @@ void the_smoothed_eikonal(const Parallel::Communicator & comm)
       }
 }
 
+// Bar S2 of docs/SPRINT-eikonal.md: over a flat wall with a tilted outer side, given the slope of the exact distance there, the smoothed distance is the height itself, at S1's orders. The
+// ends lean over, and the right one's slope is negative. Then the slope of 1, which is right under a level top.
+void the_slope_outside(const Parallel::Communicator & comm)
+{
+  for (const auto type : {QUAD4, QUAD9, HEX8})
+    for (const double degrees : {0., 30., type == HEX8 ? 45. : 60.})
+      for (const double lean : {0., 0.5})
+        {
+          const double e = type == HEX8 ? 0.5 : 0.25; // the top rises to 3 and over: a coarse cell there must not span more than e, or d's order is not yet to be seen
+          double w_before = 0, d_before = 0;
+          const std::vector<int> numbers = type == HEX8 ? std::vector<int>{12, 16, 24} : type == QUAD9 ? std::vector<int>{32, 64, 128} : std::vector<int>{32, 64, 128};
+          for (std::size_t k = 0; k < numbers.size(); ++k)
+            {
+              const int n = numbers[k], high = type == HEX8 ? 2 : 1;
+              ReplicatedMesh mesh(comm);
+              build_tilted(mesh, type, n, n, std::tan(degrees * pi / 180), lean);
+              std::vector<boundary_id_type> outer;
+              for (boundary_id_type side = 1; side < 2 * (high + 1); ++side)
+                outer.push_back(side);
+              // past the wall's right end the nearest point is that end, and the height is not the exact distance: where the ends lean, the height's own direction
+              const auto up = lean ? std::vector<Point>(mesh.max_node_id(), Point(0, high == 1, high == 2)) : wall_distance(mesh, {0}).direction;
+              const auto w = solve_smoothed(mesh, e, {0}, Solver::direct, outer, up);
+              const auto slopes = coming_in(mesh, outer, up);
+              const std::size_t face = type == HEX8 ? n * n : type == QUAD9 ? n / 2 : n;
+              CHECK(slopes.sides == face * outer.size() && slopes.inward == (lean ? face : 0));
+              CHECK(std::abs(slopes.least + std::sin(std::atan(lean))) < 1e-12);
+              const auto found = smoothed_distance(w, gradient_by_elements(mesh, w), e);
+              CHECK(found.lost == 0);
+              double w_mean = 0, d_mean = 0, d_off = 0;
+              for (const auto * node : mesh.node_ptr_range())
+                {
+                  const double y = (*node)(high), off = found.distance[node->id()] - y;
+                  w_mean += std::pow(w[node->id()] - std::exp(-y / e), 2) / mesh.n_nodes(), d_mean += off * off / mesh.n_nodes(), d_off = std::max(d_off, std::abs(off));
+                }
+              w_mean = std::sqrt(w_mean), d_mean = std::sqrt(d_mean);
+              std::printf("  %-6s top at %2.0f degrees, ends at %4.1f, %3d: root mean square of w %9.3g, of d %9.3g, d at most %9.3g", type == HEX8 ? "HEX8" : type == QUAD9 ? "QUAD9" : "QUAD4", degrees,
+                          std::atan(lean) * 180 / pi, n, w_mean, d_mean, d_off);
+              if (k)
+                {
+                  const double finer = std::log(double(n) / numbers[k - 1]), w_order = std::log(w_before / w_mean) / finer, d_order = std::log(d_before / d_mean) / finer;
+                  std::printf("; orders %.2f, %.2f", w_order, d_order);
+                  CHECK(type == QUAD9 ? w_order >= 3 && d_order >= 3 : std::abs(w_order - 2) <= 0.2 && std::abs(d_order - 2) <= 0.2);
+                }
+              std::printf("\n");
+              w_before = w_mean, d_before = d_mean;
+              if (k == 0)
+                {
+                  // conjugate gradients with multigrid need a positive definite matrix, and it is one, negative slopes and all; and under a level top a slope of 1 is the exact one
+                  const auto other = smoothed_distance(solve_smoothed(mesh, e, {0}, Solver::multigrid, outer, up), std::vector<RealGradient>(w.size()), e);
+                  const auto one = degrees || lean || high == 2 ? w : solve_smoothed(mesh, e, {0}, Solver::direct, {2});
+                  const auto none = smoothed_distance(solve_smoothed(mesh, e, {0}), std::vector<RealGradient>(w.size()), e);
+                  double apart = 0, apart_one = 0, shortest = 0;
+                  for (const auto * node : mesh.node_ptr_range())
+                    {
+                      const auto i = node->id();
+                      apart = std::max(apart, std::abs(other.distance[i] - found.distance[i])), apart_one = std::max(apart_one, std::abs(one[i] / w[i] - 1));
+                      shortest = std::min(shortest, none.distance[i] - (*node)(high));
+                    }
+                  CHECK(apart < 1e-3 * d_off && apart_one < 1e-10 && shortest < -0.5 * e);
+                }
+            }
+        }
+}
+
 // Bar A1 of docs/SPRINT-eikonal.md: multigrid's field is the direct solve's to a thousandth of the mesh's own error, on cells down to 1e-5 tall. PETSc's
 // multigrid is to be had by its option in place of hypre's; and nothing that multigrid was asked for is left for the solves that come after.
 void multigrid_and_the_direct_solve(const Parallel::Communicator & comm)
@@ -794,6 +858,13 @@ void refusals(const Parallel::Communicator & comm)
   CHECK(refuses([&] { solve_laplace(mesh, {{wall_side, one}}, {}, Solver::direct, NAN); }, "0 or more"));
   CHECK(refuses([&] { solve_smoothed(mesh, 0); }, "over 0"));
   CHECK(refuses([&] { solve_smoothed(mesh, 1, {}); }, "at least one side set"));
+  const std::vector<Point> way(mesh.max_node_id(), Point(0, 1));
+  CHECK(refuses([&] { solve_laplace(mesh, {{wall_side, one}}, {}, Solver::direct, 1, {{outer_side, 9}, {}, 1}); }, "no side set 9"));
+  CHECK(refuses([&] { solve_laplace(mesh, {{wall_side, one}}, {}, Solver::direct, 1, {{outer_side}, {}, NAN}); }, "is a number"));
+  CHECK(refuses([&] { solve_smoothed(mesh, 1, {wall_side}, Solver::direct, {wall_side}); }, "a value and a slope"));
+  CHECK(refuses([&] { solve_smoothed(mesh, 1, {wall_side}, Solver::direct, {}, way); }, "no outer side"));
+  CHECK(refuses([&] { solve_smoothed(mesh, 1, {wall_side}, Solver::direct, {outer_side}, {Point(0, 1)}); }, "do not match"));
+  CHECK(refuses([&] { coming_in(mesh, {outer_side}, {}); }, "no direction"));
   CHECK(refuses([&] { solve_laplace(unprepared, {{wall_side, zero}}); }, "not prepared"));
   skewed(turned, QUAD4);
   std::swap(turned.node_ref(20)(1), turned.node_ref(33)(1));
@@ -854,6 +925,7 @@ int main(int argc, char ** argv)
                     {"a source and values", a_source_and_values},
                     {"Poisson's field over a wall", poisson_over_a_wall},
                     {"the smoothed eikonal", the_smoothed_eikonal},
+                    {"the slope outside", the_slope_outside},
                     {"multigrid and the direct solve", multigrid_and_the_direct_solve},
                     {"side sets by name", side_sets_by_name},
                     {"refusals", refusals}});

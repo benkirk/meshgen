@@ -29,3 +29,88 @@ no flux through a side at height 1
   sphere  y = 0.1      e 0.1:  +9.531%   e 0.03:  +2.859%   e 0.01:  +0.953%   e 0.003:  +0.286%
   sphere  y = 0.5      e 0.1:  +8.108%   e 0.03:  +2.433%   e 0.01:  +0.811%   e 0.003:  +0.243%
   sphere  y = 1        e 0.1:  -0.513%   e 0.03:  -0.045%   e 0.01:  -0.005%   e 0.003:  -0.000%
+
+the outer side round the wall, at R: d's slope there, where 1 is right; and d there less d with nothing beyond, in lengths e. dd/dn = 1 and the exact slope are the same here
+  circle R = 2  no flux      e 0.3: +0.000, -0.7703   e 0.1: -0.000, -0.7185   e 0.03: -0.000, -0.7007   e 0.01: -0.000, -0.6957   e 0.001: +0.000, -0.6934
+  circle R = 2  distance     e 0.3: +0.510, -0.3310   e 0.1: +0.447, -0.3407   e 0.03: +0.424, -0.3447   e 0.01: +0.418, -0.3460   e 0.001: +0.415, -0.3465   as e goes to 0: +0.414
+  circle R = 2  dd/dn = 1    e 0.3: +1.000, -0.0370   e 0.1: +1.000, -0.0124   e 0.03: +1.000, -0.0037   e 0.01: +1.000, -0.0012   e 0.001: +1.000, -0.0001
+  circle R = 4  no flux      e 0.3: +0.000, -0.7315   e 0.1: -0.000, -0.7057   e 0.03: -0.000, -0.6969   e 0.01: -0.000, -0.6944   e 0.001: -0.000, -0.6933
+  circle R = 4  distance     e 0.3: +0.062, -0.6691   e 0.1: +0.021, -0.6843   e 0.03: +0.007, -0.6904   e 0.01: +0.002, -0.6922   e 0.001: +0.000, -0.6931   as e goes to 0: +0.000
+  circle R = 4  dd/dn = 1    e 0.3: +1.000, -0.0186   e 0.1: +1.000, -0.0062   e 0.03: +1.000, -0.0019   e 0.01: +1.000, -0.0006   e 0.001: +1.000, -0.0001
+  circle R = 6  no flux      e 0.3: +0.000, -0.7185   e 0.1: +0.000, -0.7015   e 0.03: -0.000, -0.6957   e 0.01: -0.000, -0.6940   e 0.001: +0.000, -0.6932
+  circle R = 6  distance     e 0.3: -0.136, -0.8689   e 0.1: -0.167, -0.8860   e 0.03: -0.178, -0.8928   e 0.01: -0.182, -0.8948   e 0.001: -0.183, -0.8958   as e goes to 0: -0.184
+  circle R = 6  dd/dn = 1    e 0.3: +1.000, -0.0124   e 0.1: +1.000, -0.0042   e 0.03: +1.000, -0.0012   e 0.01: +1.000, -0.0004   e 0.001: +1.000, -0.0000
+  sphere R = 2  no flux      e 0.3: -0.000, -0.8539   e 0.1: -0.000, -0.7444   e 0.03: -0.000, -0.7083   e 0.01: -0.000, -0.6982   e 0.001: -0.000, -0.6936
+  sphere R = 2  distance     e 0.3: +0.149, -0.6931   e 0.1: +0.050, -0.6931   e 0.03: +0.015, -0.6931   e 0.01: +0.005, -0.6931   e 0.001: +0.000, -0.6931   as e goes to 0: +0.000
+  sphere R = 2  dd/dn = 1    e 0.3: +1.000, -0.0779   e 0.1: +1.000, -0.0253   e 0.03: +1.000, -0.0075   e 0.01: +1.000, -0.0025   e 0.001: +1.000, -0.0003
+  sphere R = 4  no flux      e 0.3: -0.000, -0.7711   e 0.1: -0.000, -0.7185   e 0.03: -0.000, -0.7007   e 0.01: -0.000, -0.6957   e 0.001: -0.000, -0.6934
+  sphere R = 4  distance     e 0.3: -0.425, -1.3863   e 0.1: -0.475, -1.3863   e 0.03: -0.492, -1.3863   e 0.01: -0.498, -1.3863   e 0.001: -0.500, -1.3863   as e goes to 0: -0.500
+  sphere R = 4  dd/dn = 1    e 0.3: +1.000, -0.0382   e 0.1: +1.000, -0.0126   e 0.03: +1.000, -0.0038   e 0.01: +1.000, -0.0013   e 0.001: +1.000, -0.0001
+  sphere R = 6  no flux      e 0.3: -0.000, -0.7444   e 0.1: -0.000, -0.7100   e 0.03: -0.000, -0.6982   e 0.01: -0.000, -0.6948   e 0.001: +0.000, -0.6933
+  sphere R = 6  distance     e 0.3: -0.617, -1.7918   e 0.1: -0.650, -1.7918   e 0.03: -0.662, -1.7918   e 0.01: -0.665, -1.7918   e 0.001: -0.666, -1.7918   as e goes to 0: -0.667
+  sphere R = 6  dd/dn = 1    e 0.3: +1.000, -0.0253   e 0.1: +1.000, -0.0084   e 0.03: +1.000, -0.0025   e 0.01: +1.000, -0.0008   e 0.001: +1.000, -0.0001
+
+a straight outer side tilted to the wall: d there less the right one, in lengths e; the slope along its normal; degrees the direction is off, there and at depths of 1 and 2 e
+  a flat wall      no flux    tilt  0: d -0.693   slope +0.000, right 1.000   off   +0.00,   +0.00,  +0.00
+  a flat wall      no flux    tilt 15: d -0.693   slope +0.000, right 0.966   off  +75.00,   +4.74,  +0.61
+  a flat wall      no flux    tilt 30: d -0.693   slope +0.000, right 0.866   off  +60.00,   +9.54,  +1.58
+  a flat wall      no flux    tilt 45: d -0.693   slope +0.000, right 0.707   off  +45.00,  +13.66,  +3.38
+  a flat wall      no flux    tilt 60: d -0.693   slope +0.000, right 0.500   off  +30.00,  +15.06,  +6.26
+  a flat wall      no flux    tilt 75: d -0.693   slope +0.000, right 0.259   off  +15.00,  +11.12,  +7.73
+  a flat wall      distance   tilt  0: d +0.000   slope +1.000, right 1.000   off   +0.00,   +0.00,  +0.00
+  a flat wall      distance   tilt 15: d +0.000   slope +0.966, right 0.966   off   +0.00,   +0.00,  +0.00
+  a flat wall      distance   tilt 30: d +0.000   slope +0.866, right 0.866   off   +0.00,   +0.00,  +0.00
+  a flat wall      distance   tilt 45: d +0.000   slope +0.707, right 0.707   off   +0.00,   +0.00,  +0.00
+  a flat wall      distance   tilt 60: d +0.000   slope +0.500, right 0.500   off   +0.00,   +0.00,  +0.00
+  a flat wall      distance   tilt 75: d +0.000   slope +0.259, right 0.259   off   +0.00,   +0.00,  +0.00
+  a flat wall      dd/dn = 1  tilt  0: d +0.000   slope +1.000, right 1.000   off   +0.00,   +0.00,  +0.00
+  a flat wall      dd/dn = 1  tilt 15: d +0.017   slope +1.000, right 0.966   off   -0.49,   -0.07,  -0.01
+  a flat wall      dd/dn = 1  tilt 30: d +0.075   slope +1.000, right 0.866   off   -3.44,   -0.63,  -0.11
+  a flat wall      dd/dn = 1  tilt 45: d +0.188   slope +1.000, right 0.707   off   -9.74,   -2.39,  -0.58
+  a flat wall      dd/dn = 1  tilt 60: d +0.405   slope +1.000, right 0.500   off  -19.11,   -6.46,  -2.29
+  a flat wall      dd/dn = 1  tilt 75: d +0.889   slope +1.000, right 0.259   off  -30.99,  -14.14,  -7.28
+  a flat wall      slope      tilt  0: d +0.000   slope +1.000, right 1.000   off   +0.00,   +0.00,  +0.00
+  a flat wall      slope      tilt 15: d +0.000   slope +0.966, right 0.966   off   +0.00,   +0.00,  +0.00
+  a flat wall      slope      tilt 30: d +0.000   slope +0.866, right 0.866   off   +0.00,   +0.00,  +0.00
+  a flat wall      slope      tilt 45: d +0.000   slope +0.707, right 0.707   off   +0.00,   +0.00,  +0.00
+  a flat wall      slope      tilt 60: d +0.000   slope +0.500, right 0.500   off   +0.00,   +0.00,  +0.00
+  a flat wall      slope      tilt 75: d +0.000   slope +0.259, right 0.259   off   +0.00,   +0.00,  +0.00
+  a circle, R = 2  distance   tilt  0: d -0.347   slope +0.414, right 1.000   off   +0.00,   +0.00,  +0.00
+  a circle, R = 2  distance   tilt 15: d -0.347   slope +0.400, right 0.966   off  +17.90,   +1.81,  +0.25
+  a circle, R = 2  distance   tilt 30: d -0.347   slope +0.359, right 0.866   off  +24.34,   +3.77,  +0.65
+  a circle, R = 2  distance   tilt 45: d -0.347   slope +0.293, right 0.707   off  +22.50,   +5.75,  +1.40
+  a circle, R = 2  distance   tilt 60: d -0.347   slope +0.207, right 0.500   off  +16.55,   +6.99,  +2.70
+  a circle, R = 2  distance   tilt 75: d -0.347   slope +0.107, right 0.259   off   +8.67,   +5.81,  +3.73
+  a circle, R = 4  distance   tilt  0: d -0.693   slope +0.000, right 1.000   off   +0.00,   +0.00,  +0.00
+  a circle, R = 4  distance   tilt 15: d -0.693   slope +0.000, right 0.966   off  +75.00,   +4.74,  +0.61
+  a circle, R = 4  distance   tilt 30: d -0.693   slope +0.000, right 0.866   off  +60.00,   +9.54,  +1.58
+  a circle, R = 4  distance   tilt 45: d -0.693   slope +0.000, right 0.707   off  +45.00,  +13.66,  +3.38
+  a circle, R = 4  distance   tilt 60: d -0.693   slope +0.000, right 0.500   off  +30.00,  +15.06,  +6.26
+  a circle, R = 4  distance   tilt 75: d -0.693   slope +0.000, right 0.259   off  +15.00,  +11.12,  +7.73
+  a sphere, R = 2  distance   tilt  0: d -0.693   slope +0.000, right 1.000   off   +0.00,   +0.00,  +0.00
+  a sphere, R = 2  distance   tilt 15: d -0.693   slope +0.000, right 0.966   off  +75.00,   +4.74,  +0.61
+  a sphere, R = 2  distance   tilt 30: d -0.693   slope +0.000, right 0.866   off  +60.00,   +9.54,  +1.58
+  a sphere, R = 2  distance   tilt 45: d -0.693   slope +0.000, right 0.707   off  +45.00,  +13.66,  +3.38
+  a sphere, R = 2  distance   tilt 60: d -0.693   slope +0.000, right 0.500   off  +30.00,  +15.06,  +6.26
+  a sphere, R = 2  distance   tilt 75: d -0.693   slope +0.000, right 0.259   off  +15.00,  +11.12,  +7.73
+
+a compression corner of 30 degrees, nothing beyond. The formula: 1 on the wall, and its equation's miss over w, by differences
+  r = 0.3 e: at the wall 1 -2.6e-10; inside +2.0e-08
+  r = 3 e: at the wall 1 -3.0e-09; inside -7.9e-09
+  r = 30 e: at the wall 1 -3.0e-08; inside -3.5e-05
+nine tenths of the turn: the direction goes from 88.5 to 61.5 degrees from the first wall; and d on the bisector
+  r = 0.1   e: the turn takes  132.7 degrees,   0.23 e; d    0.059 e, short by 0.037 e, 38.6%
+  r = 0.3   e: the turn takes  128.7 degrees,   0.67 e; d    0.209 e, short by 0.080 e, 27.7%
+  r = 1     e: the turn takes  114.0 degrees,   1.99 e; d    0.800 e, short by 0.165 e, 17.1%
+  r = 3     e: the turn takes   80.6 degrees,   4.22 e; d    2.612 e, short by 0.286 e, 9.9%
+  r = 10    e: the turn takes   41.5 degrees,   7.24 e; d    9.201 e, short by 0.459 e, 4.7%
+  r = 30    e: the turn takes   18.8 degrees,   9.85 e; d   28.366 e, short by 0.612 e, 2.1%
+  r = 100   e: the turn takes    6.4 degrees,  11.15 e; d   95.904 e, short by 0.689 e, 0.7%
+the soft minimum of the two walls' distances, far from the point: degrees turned from the bisector's direction, and the gradient's length, at so many e to the side of it
+  0    e:   0.0, 0.966
+  1    e:   3.9, 0.968
+  2    e:   7.3, 0.974
+  4    e:  11.7, 0.987
+  5.7  e:  13.6, 0.994
+  8    e:  14.6, 0.998
+  12   e:  14.9, 1.000

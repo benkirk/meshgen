@@ -1,0 +1,335 @@
+## outer_side shell:6 hex8 240 0.1
+shell:6 hex8 240: 40729 nodes, 169 on the outer side, tilted to the exact direction by 3.9 degrees at most. The exact slope is negative on 0 of 144 outer sides, 0.995 at least; on 48 of 11520 at the ends, -7.5e-02 at least, and -3.3e-16 at nodes off the wall
+  e 0.1   nothing beyond slope +1.014 to +1.020; d off 0.0000, 0.0000 e; turned   0.00,   0.00; from the exact one   2.13,   5.62; depth  0.0 e
+  e 0.1   1 no flux      slope +0.102 to +0.104; d off 0.7101, 0.7186 e; turned   1.48,   8.56; from the exact one   2.08,   4.09; depth  0.4 e; Cholesky yes; multigrid 1e-09
+  e 0.1   2 distance     slope -0.576 to -0.536; d off 1.6954, 1.7781 e; turned 179.92, 180.00; from the exact one 178.83, 180.00; depth  1.0 e; Cholesky yes; multigrid 4e-10
+  e 0.1   3 dd/dn = 1    slope +0.999 to +1.004; d off 0.0092, 0.0094 e; turned   0.00,   0.02; from the exact one   2.13,   5.60; depth  0.0 e; Cholesky yes; multigrid 7e-10
+  e 0.1   4 slope        slope +0.995 to +1.000; d off 0.0112, 0.0121 e; turned   0.00,   0.01; from the exact one   2.13,   5.61; depth  0.0 e; Cholesky yes; multigrid 7e-10
+
+## outer_side shell:6 hex8 240 0.3
+shell:6 hex8 240: 40729 nodes, 169 on the outer side, tilted to the exact direction by 3.9 degrees at most. The exact slope is negative on 0 of 144 outer sides, 0.995 at least; on 48 of 11520 at the ends, -7.5e-02 at least, and -3.3e-16 at nodes off the wall
+  e 0.3   nothing beyond slope +1.046 to +1.052; d off 0.0000, 0.0000 e; turned   0.00,   0.00; from the exact one   2.12,   5.45; depth  0.0 e
+  e 0.3   1 no flux      slope +0.034 to +0.035; d off 0.7448, 0.7576 e; turned   3.69,  18.74; from the exact one   3.59,  13.28; depth  0.3 e; Cholesky yes; multigrid 5e-13
+  e 0.3   2 distance     slope -0.580 to -0.570; d off 1.7331, 1.7696 e; turned 179.91, 180.00; from the exact one 178.83, 180.00; depth  0.9 e; Cholesky yes; multigrid 4e-13
+  e 0.3   3 dd/dn = 1    slope +0.999 to +1.004; d off 0.0255, 0.0262 e; turned   0.01,   0.04; from the exact one   2.12,   5.42; depth  0.0 e; Cholesky yes; multigrid 5e-13
+  e 0.3   4 slope        slope +0.995 to +1.000; d off 0.0275, 0.0287 e; turned   0.00,   0.02; from the exact one   2.12,   5.43; depth  0.0 e; Cholesky yes; multigrid 5e-13
+
+## outer_side shell:2x24 hex8 80 0.1
+shell:2x24 hex8 80: 50625 nodes, 625 on the outer side, tilted to the exact direction by 1.9 degrees at most. The exact slope is negative on 0 of 576 outer sides, 0.999 at least; on 96 of 7680 at the ends, -3.8e-02 at least, and -3.3e-16 at nodes off the wall
+  e 0.1   nothing beyond slope +1.050 to +1.051; d off 0.0000, 0.0000 e; turned   0.00,   0.00; from the exact one   0.77,   2.78; depth  0.0 e
+  e 0.1   1 no flux      slope +0.062 to +0.063; d off 0.7446, 0.7499 e; turned   0.37,   2.91; from the exact one   0.79,   2.05; depth  0.1 e; Cholesky yes; multigrid 4e-13
+  e 0.1   2 distance     slope +0.105 to +0.117; d off 0.6902, 0.7011 e; turned   0.06,   0.67; from the exact one   0.79,   3.46; depth  0.0 e; Cholesky yes; multigrid 3e-13
+  e 0.1   3 dd/dn = 1    slope +1.005 to +1.006; d off 0.0257, 0.0260 e; turned   0.00,   0.01; from the exact one   0.77,   2.77; depth  0.0 e; Cholesky yes; multigrid 3e-13
+  e 0.1   4 slope        slope +1.004 to +1.005; d off 0.0262, 0.0266 e; turned   0.00,   0.01; from the exact one   0.77,   2.78; depth  0.0 e; Cholesky yes; multigrid 3e-13
+
+## outer_side flat:60 quad9 256 0.1
+flat:60 quad9 256: 131841 nodes, 513 on the outer side, tilted to the exact direction by 60.0 degrees at most. The exact slope is negative on 0 of 256 outer sides, 0.500 at least; on 0 of 256 at the ends, 0.0e+00 at least, and 0.0e+00 at nodes off the wall
+  e 0.1   nothing beyond slope +0.497 to +0.502; d off 0.0000, 0.0000 e; turned   0.00,   0.00; from the exact one   0.02,   0.18; depth  0.0 e
+  e 0.1   1 no flux      slope -0.035 to +0.047; d off 0.6984, 1.7905 e; turned  30.44, 124.63; from the exact one  30.46, 124.69; depth  3.9 e; Cholesky yes; multigrid 7e-13
+  e 0.1   2 distance     slope +0.493 to +0.500; d off 0.0003, 0.0010 e; turned   0.02,   0.40; from the exact one   0.02,   0.34; depth  0.0 e; Cholesky yes; multigrid 5e-13
+  e 0.1   3 dd/dn = 1    slope +0.927 to +1.046; d off 0.4178, 1.0946 e; turned  18.48,  19.07; from the exact one  18.46,  19.07; depth  2.8 e; Cholesky yes; multigrid 5e-13
+  e 0.1   4 slope        slope +0.494 to +0.508; d off 0.0001, 0.0014 e; turned   0.05,   0.85; from the exact one   0.06,   0.92; depth  0.0 e; Cholesky yes; multigrid 5e-13
+
+## outer_side corner:tilted quad9 160 0.1
+corner:tilted quad9 160: 103201 nodes, 641 on the outer side, tilted to the exact direction by 30.0 degrees at most. The exact slope is negative on 0 of 320 outer sides, 0.857 at least; on 0 of 160 at the ends, -4.9e-14 at least, and -1.7e-14 at nodes off the wall
+  e 0.1   nothing beyond slope +0.866 to +1.000; d off 0.0000, 0.0000 e; turned   0.00,   0.00; from the exact one   3.81,  14.75; depth  0.0 e
+  e 0.1   1 no flux      slope -0.005 to +0.020; d off 0.6843, 0.6931 e; turned  63.30,  87.86; from the exact one  63.77,  89.92; depth  2.3 e; Cholesky yes; multigrid 7e-14
+  e 0.1   2 distance     slope +0.866 to +2.625; d off 0.1195, 0.5182 e; turned   2.89,  14.75; from the exact one   3.20,  18.15; depth  1.2 e; Cholesky yes; multigrid 6e-14
+  e 0.1   3 dd/dn = 1    slope +0.995 to +1.001; d off 0.0505, 0.0745 e; turned   2.30,   3.42; from the exact one   4.68,  16.50; depth  0.7 e; Cholesky yes; multigrid 6e-14
+  e 0.1   4 slope        slope +0.866 to +1.000; d off 0.0071, 0.0241 e; turned   0.55,   7.42; from the exact one   3.60,  18.71; depth  0.4 e; Cholesky yes; multigrid 6e-14
+  e 0.1   on the bisector, nothing beyond:  at 1.02 e short by 16.98%; at 2.97 e short by 9.92%; at 10 e short by 4.74%;
+
+## outer_side shell:4 hex8 160 0.3,0.1
+shell:4 hex8 160: 27209 nodes, 169 on the outer side, tilted to the exact direction by 3.9 degrees at most. The exact slope is negative on 0 of 144 outer sides, 0.995 at least; on 48 of 7680 at the ends, -7.5e-02 at least, and -3.3e-16 at nodes off the wall
+  e 0.3   nothing beyond slope +1.071 to +1.078; d off 0.0000, 0.0000 e; turned   0.00,   0.00; from the exact one   2.12,   5.42; depth  0.0 e
+  e 0.3   1 no flux      slope +0.030 to +0.031; d off 0.7716, 0.7838 e; turned   3.45,  16.05; from the exact one   3.44,  10.63; depth  0.2 e; Cholesky yes; multigrid 3e-13
+  e 0.3   2 distance     slope -0.386 to -0.378; d off 1.3507, 1.3771 e; turned 179.90, 180.00; from the exact one 178.83, 180.00; depth  0.6 e; Cholesky yes; multigrid 2e-13
+  e 0.3   3 dd/dn = 1    slope +1.000 to +1.005; d off 0.0384, 0.0394 e; turned   0.01,   0.04; from the exact one   2.11,   5.37; depth  0.0 e; Cholesky yes; multigrid 3e-13
+  e 0.3   4 slope        slope +0.996 to +1.001; d off 0.0404, 0.0418 e; turned   0.01,   0.02; from the exact one   2.12,   5.40; depth  0.0 e; Cholesky yes; multigrid 3e-13
+  e 0.1   nothing beyond slope +1.022 to +1.028; d off 0.0000, 0.0000 e; turned   0.00,   0.00; from the exact one   2.12,   5.55; depth  0.0 e
+  e 0.1   1 no flux      slope +0.092 to +0.093; d off 0.7187, 0.7296 e; turned   1.57,   8.89; from the exact one   2.13,   4.17; depth  0.4 e; Cholesky yes; multigrid 6e-13
+  e 0.1   2 distance     slope -0.391 to -0.352; d off 1.3183, 1.3791 e; turned 179.92, 180.00; from the exact one 178.83, 180.00; depth  0.7 e; Cholesky yes; multigrid 2e-13
+  e 0.1   3 dd/dn = 1    slope +1.000 to +1.005; d off 0.0133, 0.0137 e; turned   0.00,   0.02; from the exact one   2.12,   5.53; depth  0.0 e; Cholesky yes; multigrid 6e-13
+  e 0.1   4 slope        slope +0.996 to +1.001; d off 0.0153, 0.0163 e; turned   0.00,   0.01; from the exact one   2.12,   5.53; depth  0.0 e; Cholesky yes; multigrid 3e-13
+
+## outer_side corner:even quad9 80 0.2,0.1
+corner:even quad9 80: 26001 nodes, 321 on the outer side, tilted to the exact direction by 15.0 degrees at most. The exact slope is negative on 0 of 160 outer sides, 0.963 at least; on 0 of 80 at the ends, -5.4e-14 at least, and -1.0e-14 at nodes off the wall
+  e 0.2   nothing beyond slope +0.937 to +0.966; d off 0.0000, 0.0000 e; turned   0.00,   0.00; from the exact one   4.22,  14.57; depth  0.0 e
+  e 0.2   1 no flux      slope -0.000 to +0.006; d off 0.6761, 0.6928 e; turned  76.98,  88.84; from the exact one  74.76,  75.51; depth  1.7 e; Cholesky yes; multigrid 2e-14
+  e 0.2   2 distance     slope +0.966 to +2.270; d off 0.0923, 0.3553 e; turned   2.31,   7.01; from the exact one   1.92,   7.63; depth  0.7 e; Cholesky yes; multigrid 1e-14
+  e 0.2   3 dd/dn = 1    slope +1.000 to +1.000; d off 0.0214, 0.0317 e; turned   0.39,   0.48; from the exact one   4.33,  14.58; depth  0.0 e; Cholesky yes; multigrid 2e-14
+  e 0.2   4 slope        slope +0.965 to +0.985; d off 0.0059, 0.0157 e; turned   0.07,   0.59; from the exact one   4.17,  13.97; depth  0.0 e; Cholesky yes; multigrid 2e-14
+  e 0.2   on the bisector, nothing beyond:  at 1 e short by 17.13%; at 3 e short by 9.86%; at 5 e short by 7.36%;
+  e 0.1   nothing beyond slope +0.951 to +0.966; d off 0.0000, 0.0000 e; turned   0.00,   0.00; from the exact one   3.38,  14.34; depth  0.0 e
+  e 0.1   1 no flux      slope -0.001 to +0.011; d off 0.6851, 0.6931 e; turned  76.06,  86.74; from the exact one  74.63,  75.46; depth  1.8 e; Cholesky yes; multigrid 2e-14
+  e 0.1   2 distance     slope +0.966 to +2.415; d off 0.0957, 0.4588 e; turned   1.54,   6.23; from the exact one   1.84,   8.10; depth  0.6 e; Cholesky yes; multigrid 2e-14
+  e 0.1   3 dd/dn = 1    slope +0.999 to +1.000; d off 0.0188, 0.0252 e; turned   0.44,   0.49; from the exact one   3.50,  14.36; depth  0.0 e; Cholesky yes; multigrid 2e-14
+  e 0.1   4 slope        slope +0.965 to +0.984; d off 0.0027, 0.0104 e; turned   0.05,   0.56; from the exact one   3.35,  13.78; depth  0.0 e; Cholesky yes; multigrid 2e-14
+  e 0.1   on the bisector, nothing beyond:  at 1 e short by 17.13%; at 3 e short by 9.86%; at 10 e short by 4.75%;
+
+## outer_side corner:even quad9 80 0.05,0.025
+corner:even quad9 80: 26001 nodes, 321 on the outer side, tilted to the exact direction by 15.0 degrees at most. The exact slope is negative on 0 of 160 outer sides, 0.963 at least; on 0 of 80 at the ends, -5.4e-14 at least, and -1.0e-14 at nodes off the wall
+  e 0.05  nothing beyond slope +0.959 to +0.966; d off 0.0000, 0.0000 e; turned   0.00,   0.00; from the exact one   2.60,  13.92; depth  0.0 e
+  e 0.05  1 no flux      slope -0.000 to +0.020; d off 0.6889, 0.6931 e; turned  74.71,  81.18; from the exact one  73.88,  75.03; depth  1.8 e; Cholesky yes; multigrid 2e-14
+  e 0.05  2 distance     slope +0.966 to +2.459; d off 0.0920, 0.5616 e; turned   1.02,   5.71; from the exact one   1.58,   8.21; depth  0.5 e; Cholesky yes; multigrid 2e-14
+  e 0.05  3 dd/dn = 1    slope +0.997 to +0.999; d off 0.0178, 0.0210 e; turned   0.45,   0.48; from the exact one   2.70,  13.95; depth  0.0 e; Cholesky yes; multigrid 2e-14
+  e 0.05  4 slope        slope +0.965 to +0.983; d off 0.0011, 0.0079 e; turned   0.04,   0.51; from the exact one   2.58,  13.41; depth  0.0 e; Cholesky yes; multigrid 2e-14
+  e 0.05  on the bisector, nothing beyond:  at 1 e short by 17.11%; at 3 e short by 9.86%; at 10 e short by 4.75%;
+  e 0.025 nothing beyond slope +0.961 to +0.968; d off 0.0000, 0.0000 e; turned   0.00,   0.00; from the exact one   1.89,  13.11; depth  0.0 e
+  e 0.025 1 no flux      slope +0.006 to +0.043; d off 0.6908, 0.6932 e; turned  70.32,  73.61; from the exact one  69.96,  73.62; depth  1.8 e; Cholesky yes; multigrid 1e-14
+  e 0.025 2 distance     slope +0.967 to +2.310; d off 0.0850, 0.6620 e; turned   0.71,   5.44; from the exact one   1.22,   7.67; depth  0.5 e; Cholesky yes; multigrid 2e-14
+  e 0.025 3 dd/dn = 1    slope +0.991 to +0.998; d off 0.0174, 0.0183 e; turned   0.42,   0.46; from the exact one   1.98,  13.17; depth  0.0 e; Cholesky yes; multigrid 2e-14
+  e 0.025 4 slope        slope +0.962 to +0.979; d off 0.0005, 0.0076 e; turned   0.03,   0.43; from the exact one   1.87,  12.68; depth  0.0 e; Cholesky yes; multigrid 2e-14
+  e 0.025 on the bisector, nothing beyond:  at 1 e short by 16.60%; at 3 e short by 9.85%; at 10 e short by 4.79%;
+
+## outer_side corner:tilted quad9 80 0.2,0.1
+corner:tilted quad9 80: 26001 nodes, 321 on the outer side, tilted to the exact direction by 30.0 degrees at most. The exact slope is negative on 0 of 160 outer sides, 0.857 at least; on 0 of 80 at the ends, -2.3e-14 at least, and -5.1e-15 at nodes off the wall
+  e 0.2   nothing beyond slope +0.866 to +0.999; d off 0.0000, 0.0000 e; turned   0.00,   0.00; from the exact one   4.77,  14.68; depth  0.0 e
+  e 0.2   1 no flux      slope -0.005 to +0.020; d off 0.6751, 0.6931 e; turned  71.93,  87.86; from the exact one  72.63,  89.92; depth  2.2 e; Cholesky yes; multigrid 2e-14
+  e 0.2   2 distance     slope +0.866 to +2.307; d off 0.1203, 0.4134 e; turned   3.57,  14.68; from the exact one   3.43,  16.40; depth  1.1 e; Cholesky yes; multigrid 2e-14
+  e 0.2   3 dd/dn = 1    slope +0.995 to +1.001; d off 0.0503, 0.0742 e; turned   2.27,   3.40; from the exact one   5.56,  16.74; depth  0.7 e; Cholesky yes; multigrid 2e-14
+  e 0.2   4 slope        slope +0.866 to +1.000; d off 0.0095, 0.0271 e; turned   0.73,   7.15; from the exact one   4.51,  18.38; depth  0.3 e; Cholesky yes; multigrid 2e-14
+  e 0.2   on the bisector, nothing beyond:  at 1.02 e short by 16.98%; at 2.97 e short by 9.92%; at 7.42 e short by 5.77%;
+  e 0.1   nothing beyond slope +0.866 to +1.000; d off 0.0000, 0.0000 e; turned   0.00,   0.00; from the exact one   3.76,  14.49; depth  0.0 e
+  e 0.1   1 no flux      slope -0.007 to +0.029; d off 0.6841, 0.6931 e; turned  57.66,  84.13; from the exact one  58.15,  89.46; depth  2.2 e; Cholesky yes; multigrid 2e-14
+  e 0.1   2 distance     slope +0.866 to +2.415; d off 0.1195, 0.5184 e; turned   2.86,  14.49; from the exact one   3.09,  17.01; depth  1.1 e; Cholesky yes; multigrid 2e-14
+  e 0.1   3 dd/dn = 1    slope +0.992 to +1.001; d off 0.0505, 0.0745 e; turned   2.28,   3.40; from the exact one   4.62,  16.22; depth  0.7 e; Cholesky yes; multigrid 1e-14
+  e 0.1   4 slope        slope +0.866 to +1.000; d off 0.0072, 0.0242 e; turned   0.53,   5.94; from the exact one   3.56,  17.17; depth  0.4 e; Cholesky yes; multigrid 2e-14
+  e 0.1   on the bisector, nothing beyond:  at 0.927 e short by 17.73%; at 2.97 e short by 9.92%; at 10 e short by 4.75%;
+
+## outer_side corner:tilted quad9 80 0.05,0.025
+corner:tilted quad9 80: 26001 nodes, 321 on the outer side, tilted to the exact direction by 30.0 degrees at most. The exact slope is negative on 0 of 160 outer sides, 0.857 at least; on 0 of 80 at the ends, -2.3e-14 at least, and -5.1e-15 at nodes off the wall
+  e 0.05  nothing beyond slope +0.865 to +0.999; d off 0.0000, 0.0000 e; turned   0.00,   0.00; from the exact one   2.83,  14.14; depth  0.0 e
+  e 0.05  1 no flux      slope -0.009 to +0.047; d off 0.6885, 0.6932 e; turned  47.63,  74.97; from the exact one  47.87,  86.33; depth  2.3 e; Cholesky yes; multigrid 2e-14
+  e 0.05  2 distance     slope +0.866 to +2.360; d off 0.1101, 0.6156 e; turned   2.21,  14.14; from the exact one   2.48,  16.60; depth  1.1 e; Cholesky yes; multigrid 2e-14
+  e 0.05  3 dd/dn = 1    slope +0.987 to +1.000; d off 0.0511, 0.0745 e; turned   2.25,   3.37; from the exact one   3.78,  15.62; depth  0.7 e; Cholesky yes; multigrid 2e-14
+  e 0.05  4 slope        slope +0.865 to +0.999; d off 0.0055, 0.0224 e; turned   0.38,   4.65; from the exact one   2.69,  15.83; depth  0.4 e; Cholesky yes; multigrid 2e-14
+  e 0.05  on the bisector, nothing beyond:  at 1.11 e short by 16.34%; at 2.97 e short by 9.91%; at 10 e short by 4.76%;
+  e 0.025 nothing beyond slope +0.855 to +0.986; d off 0.0000, 0.0000 e; turned   0.00,   0.00; from the exact one   2.02,  13.50; depth  0.0 e
+  e 0.025 1 no flux      slope -0.010 to +0.096; d off 0.6906, 0.6934 e; turned  41.58,  61.70; from the exact one  41.61,  70.19; depth  2.3 e; Cholesky yes; multigrid 2e-14
+  e 0.025 2 distance     slope +0.867 to +2.300; d off 0.1845, 0.8336 e; turned   2.00,  13.13; from the exact one   2.35,  16.07; depth  1.4 e; Cholesky yes; multigrid 2e-14
+  e 0.025 3 dd/dn = 1    slope +0.954 to +0.997; d off 0.0511, 0.0746 e; turned   2.08,   3.29; from the exact one   2.97,  14.90; depth  0.7 e; Cholesky yes; multigrid 2e-14
+  e 0.025 4 slope        slope +0.851 to +0.985; d off 0.0043, 0.0265 e; turned   0.26,   3.43; from the exact one   1.93,  14.06; depth  0.0 e; Cholesky yes; multigrid 2e-14
+  e 0.025 on the bisector, nothing beyond:  at 0.742 e short by 20.88%; at 2.97 e short by 9.75%; at 9.64 e short by 5.14%;
+
+## outer_side corner:tilted quad4 120 0.1,0.05
+corner:tilted quad4 120: 58201 nodes, 481 on the outer side, tilted to the exact direction by 30.0 degrees at most. The exact slope is negative on 0 of 480 outer sides, 0.866 at least; on 0 of 240 at the ends, -1.1e-14 at least, and -1.1e-14 at nodes off the wall
+  e 0.1   nothing beyond slope +0.866 to +1.001; d off 0.0000, 0.0000 e; turned   0.00,   0.00; from the exact one   3.79,  14.68; depth  0.0 e
+  e 0.1   1 no flux      slope +0.018 to +0.063; d off 0.6842, 0.6932 e; turned  44.96,  63.33; from the exact one  45.19,  77.96; depth  2.3 e; Cholesky yes; multigrid 4e-14
+  e 0.1   2 distance     slope +0.862 to +2.259; d off 0.1164, 0.5106 e; turned   2.84,  14.68; from the exact one   2.88,  16.40; depth  1.1 e; Cholesky yes; multigrid 4e-14
+  e 0.1   3 dd/dn = 1    slope +0.980 to +1.000; d off 0.0505, 0.0745 e; turned   2.17,   3.26; from the exact one   4.57,  16.29; depth  0.7 e; Cholesky yes; multigrid 4e-14
+  e 0.1   4 slope        slope +0.862 to +1.000; d off 0.0071, 0.0240 e; turned   0.51,   5.55; from the exact one   3.61,  18.25; depth  0.4 e; Cholesky yes; multigrid 4e-14
+  e 0.1   on the bisector, nothing beyond:  at 0.989 e short by 17.20%; at 2.97 e short by 9.88%; at 10 e short by 4.69%;
+  e 0.05  nothing beyond slope +0.866 to +1.002; d off 0.0000, 0.0000 e; turned   0.00,   0.00; from the exact one   2.87,  14.55; depth  0.0 e
+  e 0.05  1 no flux      slope +0.033 to +0.119; d off 0.6886, 0.6932 e; turned  39.18,  56.01; from the exact one  39.24,  66.67; depth  2.3 e; Cholesky yes; multigrid 4e-14
+  e 0.05  2 distance     slope +0.817 to +2.080; d off 0.1007, 0.5484 e; turned   2.26,  14.55; from the exact one   2.09,  15.13; depth  1.2 e; Cholesky yes; multigrid 4e-14
+  e 0.05  3 dd/dn = 1    slope +0.967 to +1.001; d off 0.0511, 0.0745 e; turned   2.08,   3.17; from the exact one   3.67,  15.66; depth  0.7 e; Cholesky yes; multigrid 4e-14
+  e 0.05  4 slope        slope +0.857 to +1.001; d off 0.0054, 0.0219 e; turned   0.35,   4.19; from the exact one   2.74,  17.01; depth  0.2 e; Cholesky yes; multigrid 4e-14
+  e 0.05  on the bisector, nothing beyond:  at 0.989 e short by 17.13%; at 2.97 e short by 9.74%; at 9.89 e short by 4.57%;
+
+## outer_side ellipse quad9 64 0.2,0.1,0.05
+ellipse quad9 64: 12545 nodes, 193 on the outer side, tilted to the exact direction by 19.5 degrees at most. The exact slope is negative on 0 of 96 outer sides, 0.943 at least; on 2 of 64 at the ends, -1.9e-07 at least, and -6.8e-32 at nodes off the wall
+  e 0.2   nothing beyond slope +0.984 to +1.060; d off 0.0000, 0.0000 e; turned   0.00,   0.00; from the exact one   1.26,   1.97; depth  0.0 e
+  e 0.2   1 no flux      slope +0.000 to +0.001; d off 0.7299, 0.7329 e; turned  78.00,  88.85; from the exact one  76.94,  88.79; depth  1.9 e; Cholesky yes; multigrid 1e-14
+  e 0.2   2 distance     slope +0.264 to +0.655; d off 0.3389, 0.4887 e; turned  15.65,  25.39; from the exact one  14.41,  23.63; depth  1.5 e; Cholesky yes; multigrid 1e-14
+  e 0.2   3 dd/dn = 1    slope +1.000 to +1.000; d off 0.0119, 0.0294 e; turned   0.30,   0.66; from the exact one   1.22,   1.96; depth  0.0 e; Cholesky yes; multigrid 1e-14
+  e 0.2   4 slope        slope +0.943 to +1.000; d off 0.0212, 0.0298 e; turned   0.57,   0.90; from the exact one   0.70,   1.07; depth  0.0 e; Cholesky yes; multigrid 1e-14
+  e 0.1   nothing beyond slope +0.964 to +1.031; d off 0.0000, 0.0000 e; turned   0.00,   0.00; from the exact one   0.69,   1.11; depth  0.0 e
+  e 0.1   1 no flux      slope +0.002 to +0.012; d off 0.7114, 0.7130 e; turned  74.33,  85.45; from the exact one  73.74,  85.27; depth  1.9 e; Cholesky yes; multigrid 2e-14
+  e 0.1   2 distance     slope +0.219 to +0.664; d off 0.3446, 0.5144 e; turned  16.59,  27.94; from the exact one  15.91,  26.98; depth  1.5 e; Cholesky yes; multigrid 1e-14
+  e 0.1   3 dd/dn = 1    slope +0.998 to +1.001; d off 0.0112, 0.0185 e; turned   0.32,   0.59; from the exact one   0.93,   1.55; depth  0.0 e; Cholesky yes; multigrid 1e-14
+  e 0.1   4 slope        slope +0.943 to +1.001; d off 0.0109, 0.0157 e; turned   0.28,   0.46; from the exact one   0.41,   0.65; depth  0.0 e; Cholesky yes; multigrid 1e-14
+  e 0.05  nothing beyond slope +0.951 to +1.016; d off 0.0000, 0.0000 e; turned   0.00,   0.00; from the exact one   0.36,   0.59; depth  0.0 e
+  e 0.05  1 no flux      slope +0.013 to +0.071; d off 0.7023, 0.7032 e; turned  63.65,  77.02; from the exact one  63.32,  76.73; depth  1.9 e; Cholesky yes; multigrid 2e-14
+  e 0.05  2 distance     slope +0.210 to +0.799; d off 0.3291, 0.5281 e; turned  15.36,  27.48; from the exact one  15.01,  26.97; depth  1.4 e; Cholesky yes; multigrid 2e-14
+  e 0.05  3 dd/dn = 1    slope +0.988 to +1.001; d off 0.0137, 0.0238 e; turned   0.38,   0.71; from the exact one   0.70,   1.21; depth  0.0 e; Cholesky yes; multigrid 2e-14
+  e 0.05  4 slope        slope +0.940 to +1.001; d off 0.0058, 0.0082 e; turned   0.14,   0.23; from the exact one   0.22,   0.37; depth  0.0 e; Cholesky yes; multigrid 2e-14
+
+## outer_side ellipse quad4 128 0.1
+ellipse quad4 128: 49665 nodes, 385 on the outer side, tilted to the exact direction by 19.5 degrees at most. The exact slope is negative on 0 of 384 outer sides, 0.942 at least; on 2 of 256 at the ends, -3.2e-03 at least, and -7.4e-32 at nodes off the wall
+  e 0.1   nothing beyond slope +0.965 to +1.032; d off 0.0000, 0.0000 e; turned   0.00,   0.00; from the exact one   0.68,   1.09; depth  0.0 e
+  e 0.1   1 no flux      slope +0.040 to +0.077; d off 0.7115, 0.7130 e; turned  58.13,  67.32; from the exact one  57.51,  66.49; depth  1.9 e; Cholesky yes; multigrid 6e-14
+  e 0.1   2 distance     slope +0.250 to +0.656; d off 0.3537, 0.5169 e; turned  15.32,  25.33; from the exact one  14.64,  24.35; depth  1.5 e; Cholesky yes; multigrid 6e-14
+  e 0.1   3 dd/dn = 1    slope +0.997 to +1.002; d off 0.0111, 0.0183 e; turned   0.30,   0.55; from the exact one   0.90,   1.49; depth  0.0 e; Cholesky yes; multigrid 6e-14
+  e 0.1   4 slope        slope +0.945 to +1.002; d off 0.0111, 0.0158 e; turned   0.27,   0.44; from the exact one   0.41,   0.65; depth  0.0 e; Cholesky yes; multigrid 6e-14
+
+## outer_side shell:2 hex8 160 0.1
+shell:2 hex8 160: 27209 nodes, 169 on the outer side, tilted to the exact direction by 3.9 degrees at most. The exact slope is negative on 0 of 144 outer sides, 0.995 at least; on 48 of 7680 at the ends, -7.5e-02 at least, and -3.6e-16 at nodes off the wall
+  e 0.1   nothing beyond slope +1.046 to +1.052; d off 0.0000, 0.0000 e; turned   0.00,   0.00; from the exact one   2.12,   5.47; depth  0.0 e
+  e 0.1   1 no flux      slope +0.030 to +0.031; d off 0.7448, 0.7576 e; turned   3.84,  20.41; from the exact one   3.70,  14.94; depth  0.3 e; Cholesky yes; multigrid 4e-13
+  e 0.1   2 distance     slope +0.084 to +0.123; d off 0.6579, 0.6915 e; turned   0.22,   1.29; from the exact one   2.21,   6.76; depth  0.0 e; Cholesky yes; multigrid 3e-13
+  e 0.1   3 dd/dn = 1    slope +0.999 to +1.004; d off 0.0255, 0.0263 e; turned   0.01,   0.04; from the exact one   2.12,   5.43; depth  0.0 e; Cholesky yes; multigrid 4e-13
+  e 0.1   4 slope        slope +0.995 to +0.999; d off 0.0274, 0.0287 e; turned   0.00,   0.02; from the exact one   2.12,   5.45; depth  0.0 e; Cholesky yes; multigrid 4e-13
+
+## outer_side shell:2 hex8 80 0.3,0.1
+shell:2 hex8 80: 13689 nodes, 169 on the outer side, tilted to the exact direction by 3.9 degrees at most. The exact slope is negative on 0 of 144 outer sides, 0.995 at least; on 48 of 3840 at the ends, -7.5e-02 at least, and -4.7e-16 at nodes off the wall
+  e 0.3   nothing beyond slope +1.146 to +1.153; d off 0.0000, 0.0000 e; turned   0.00,   0.00; from the exact one   2.12,   5.38; depth  0.0 e
+  e 0.3   1 no flux      slope +0.020 to +0.021; d off 0.8547, 0.8646 e; turned   3.38,  13.74; from the exact one   3.45,   8.37; depth  0.1 e; Cholesky yes; multigrid 3e-13
+  e 0.3   2 distance     slope +0.165 to +0.184; d off 0.6811, 0.6958 e; turned   0.24,   1.38; from the exact one   2.21,   6.76; depth  0.0 e; Cholesky yes; multigrid 2e-13
+  e 0.3   3 dd/dn = 1    slope +1.002 to +1.007; d off 0.0782, 0.0795 e; turned   0.01,   0.05; from the exact one   2.11,   5.33; depth  0.0 e; Cholesky yes; multigrid 2e-13
+  e 0.3   4 slope        slope +0.998 to +1.002; d off 0.0802, 0.0818 e; turned   0.01,   0.02; from the exact one   2.11,   5.35; depth  0.0 e; Cholesky yes; multigrid 2e-13
+  e 0.1   nothing beyond slope +1.047 to +1.053; d off 0.0000, 0.0000 e; turned   0.00,   0.00; from the exact one   2.12,   5.47; depth  0.0 e
+  e 0.1   1 no flux      slope +0.061 to +0.062; d off 0.7448, 0.7576 e; turned   1.85,   9.87; from the exact one   2.29,   4.54; depth  0.2 e; Cholesky yes; multigrid 1e-13
+  e 0.1   2 distance     slope +0.110 to +0.149; d off 0.6626, 0.6963 e; turned   0.22,   1.29; from the exact one   2.21,   6.76; depth  0.0 e; Cholesky yes; multigrid 1e-13
+  e 0.1   3 dd/dn = 1    slope +1.001 to +1.007; d off 0.0258, 0.0265 e; turned   0.01,   0.03; from the exact one   2.12,   5.43; depth  0.0 e; Cholesky yes; multigrid 1e-13
+  e 0.1   4 slope        slope +0.998 to +1.002; d off 0.0277, 0.0290 e; turned   0.00,   0.02; from the exact one   2.12,   5.45; depth  0.0 e; Cholesky yes; multigrid 1e-13
+
+## outer_side shell:2x6 hex8 80 0.1
+shell:2x6 hex8 80: 3969 nodes, 49 on the outer side, tilted to the exact direction by 8.0 degrees at most. The exact slope is negative on 0 of 36 outer sides, 0.982 at least; on 24 of 1920 at the ends, -1.4e-01 at least, and -3.1e-16 at nodes off the wall
+  e 0.1   nothing beyond slope +1.034 to +1.057; d off 0.0000, 0.0000 e; turned   0.00,   0.00; from the exact one   5.68,  10.68; depth  0.0 e
+  e 0.1   1 no flux      slope +0.060 to +0.061; d off 0.7462, 0.7680 e; turned   7.82,  24.71; from the exact one   6.84,  14.03; depth  0.6 e; Cholesky yes; multigrid 4e-14
+  e 0.1   2 distance     slope +0.162 to +0.284; d off 0.5565, 0.6476 e; turned   0.68,   2.21; from the exact one   6.05,  12.89; depth  0.0 e; Cholesky yes; multigrid 4e-14
+  e 0.1   3 dd/dn = 1    slope +0.989 to +1.009; d off 0.0260, 0.0275 e; turned   0.02,   0.07; from the exact one   5.67,  10.61; depth  0.0 e; Cholesky yes; multigrid 5e-14
+  e 0.1   4 slope        slope +0.974 to +0.992; d off 0.0338, 0.0374 e; turned   0.02,   0.05; from the exact one   5.67,  10.63; depth  0.0 e; Cholesky yes; multigrid 4e-14
+
+## outer_side shell:4x6 hex8 160 0.1
+shell:4x6 hex8 160: 7889 nodes, 49 on the outer side, tilted to the exact direction by 8.0 degrees at most. The exact slope is negative on 0 of 36 outer sides, 0.982 at least; on 24 of 3840 at the ends, -1.4e-01 at least, and -3.0e-16 at nodes off the wall
+  e 0.1   nothing beyond slope +1.010 to +1.032; d off 0.0000, 0.0000 e; turned   0.00,   0.00; from the exact one   5.71,  11.03; depth  0.0 e
+  e 0.1   1 no flux      slope +0.090 to +0.092; d off 0.7193, 0.7319 e; turned   5.32,  16.90; from the exact one   5.16,   8.13; depth  0.5 e; Cholesky yes; multigrid 9e-11
+  e 0.1   2 distance     slope -0.250 to -0.086; d off 0.9934, 1.1482 e; turned 179.68, 180.00; from the exact one 175.88, 180.00; depth  0.5 e; Cholesky yes; multigrid 1e-08
+  e 0.1   3 dd/dn = 1    slope +0.987 to +1.008; d off 0.0133, 0.0140 e; turned   0.01,   0.04; from the exact one   5.70,  10.99; depth  0.0 e; Cholesky yes; multigrid 5e-11
+  e 0.1   4 slope        slope +0.973 to +0.992; d off 0.0212, 0.0241 e; turned   0.01,   0.03; from the exact one   5.70,  10.99; depth  0.0 e; Cholesky yes; multigrid 7e-11
+
+## outer_side ring:2 quad9 128 0.3,0.1,0.03
+ring:2 quad9 128: 8385 nodes, 65 on the outer side, tilted to the exact direction by 1.4 degrees at most. The exact slope is negative on 0 of 32 outer sides, 1.000 at least; on 2 of 128 at the ends, -2.5e-06 at least, and -8.8e-31 at nodes off the wall
+  e 0.3   nothing beyond slope +1.072 to +1.072; d off 0.0000, 0.0000 e; turned   0.00,   0.00; from the exact one   0.00,   0.00; depth  0.0 e
+  e 0.3   1 no flux      slope -0.000 to -0.000; d off 0.7703, 0.7703 e; turned 180.00, 180.00; from the exact one 180.00, 180.00; depth  0.0 e; Cholesky yes; multigrid 6e-14
+  e 0.3   2 distance     slope +0.510 to +0.510; d off 0.3310, 0.3310 e; turned   0.00,   0.00; from the exact one   0.00,   0.00; depth  0.0 e; Cholesky yes; multigrid 5e-14
+  e 0.3   3 dd/dn = 1    slope +1.000 to +1.000; d off 0.0370, 0.0370 e; turned   0.00,   0.00; from the exact one   0.00,   0.00; depth  0.0 e; Cholesky yes; multigrid 6e-14
+  e 0.3   4 slope        slope +1.000 to +1.000; d off 0.0370, 0.0370 e; turned   0.00,   0.00; from the exact one   0.00,   0.00; depth  0.0 e; Cholesky yes; multigrid 6e-14
+  e 0.1   nothing beyond slope +1.024 to +1.025; d off 0.0000, 0.0000 e; turned   0.00,   0.00; from the exact one   0.00,   0.00; depth  0.0 e
+  e 0.1   1 no flux      slope +0.000 to +0.000; d off 0.7185, 0.7185 e; turned   0.01,   0.04; from the exact one   0.01,   0.04; depth  0.0 e; Cholesky yes; multigrid 5e-14
+  e 0.1   2 distance     slope +0.449 to +0.449; d off 0.3407, 0.3407 e; turned   0.00,   0.00; from the exact one   0.00,   0.00; depth  0.0 e; Cholesky yes; multigrid 6e-14
+  e 0.1   3 dd/dn = 1    slope +1.000 to +1.000; d off 0.0124, 0.0124 e; turned   0.00,   0.00; from the exact one   0.00,   0.00; depth  0.0 e; Cholesky yes; multigrid 6e-14
+  e 0.1   4 slope        slope +1.000 to +1.000; d off 0.0124, 0.0124 e; turned   0.00,   0.00; from the exact one   0.00,   0.00; depth  0.0 e; Cholesky yes; multigrid 6e-14
+  e 0.03  nothing beyond slope +1.007 to +1.007; d off 0.0000, 0.0000 e; turned   0.00,   0.00; from the exact one   0.00,   0.00; depth  0.0 e
+  e 0.03  1 no flux      slope +0.007 to +0.007; d off 0.7007, 0.7007 e; turned   0.00,   0.00; from the exact one   0.00,   0.00; depth  0.0 e; Cholesky yes; multigrid 2e-14
+  e 0.03  2 distance     slope +0.443 to +0.443; d off 0.3430, 0.3430 e; turned   0.00,   0.00; from the exact one   0.00,   0.00; depth  0.0 e; Cholesky yes; multigrid 2e-14
+  e 0.03  3 dd/dn = 1    slope +1.000 to +1.000; d off 0.0038, 0.0038 e; turned   0.00,   0.00; from the exact one   0.00,   0.00; depth  0.0 e; Cholesky yes; multigrid 3e-14
+  e 0.03  4 slope        slope +1.000 to +1.000; d off 0.0038, 0.0038 e; turned   0.00,   0.00; from the exact one   0.00,   0.00; depth  0.0 e; Cholesky yes; multigrid 2e-14
+
+## outer_side ring:4 quad9 256 0.3,0.1
+ring:4 quad9 256: 16705 nodes, 65 on the outer side, tilted to the exact direction by 1.4 degrees at most. The exact slope is negative on 0 of 32 outer sides, 1.000 at least; on 2 of 256 at the ends, -2.5e-06 at least, and -1.4e-31 at nodes off the wall
+  e 0.3   nothing beyond slope +1.037 to +1.037; d off 0.0000, 0.0000 e; turned   0.00,   0.00; from the exact one   0.00,   0.00; depth  0.0 e
+  e 0.3   1 no flux      slope -0.000 to -0.000; d off 0.7315, 0.7315 e; turned 179.99, 180.00; from the exact one 179.99, 180.00; depth  0.0 e; Cholesky yes; multigrid 1e-13
+  e 0.3   2 distance     slope +0.062 to +0.062; d off 0.6691, 0.6691 e; turned   0.00,   0.00; from the exact one   0.00,   0.00; depth  0.0 e; Cholesky yes; multigrid 1e-13
+  e 0.3   3 dd/dn = 1    slope +1.000 to +1.000; d off 0.0186, 0.0186 e; turned   0.00,   0.00; from the exact one   0.00,   0.00; depth  0.0 e; Cholesky yes; multigrid 1e-13
+  e 0.3   4 slope        slope +1.000 to +1.000; d off 0.0186, 0.0186 e; turned   0.00,   0.00; from the exact one   0.00,   0.00; depth  0.0 e; Cholesky yes; multigrid 1e-13
+  e 0.1   nothing beyond slope +1.012 to +1.012; d off 0.0000, 0.0000 e; turned   0.00,   0.00; from the exact one   0.00,   0.00; depth  0.0 e
+  e 0.1   1 no flux      slope +0.001 to +0.001; d off 0.7057, 0.7057 e; turned   0.00,   0.02; from the exact one   0.00,   0.02; depth  0.0 e; Cholesky yes; multigrid 8e-14
+  e 0.1   2 distance     slope +0.022 to +0.022; d off 0.6842, 0.6842 e; turned   0.00,   0.00; from the exact one   0.00,   0.00; depth  0.0 e; Cholesky yes; multigrid 7e-14
+  e 0.1   3 dd/dn = 1    slope +1.000 to +1.000; d off 0.0062, 0.0062 e; turned   0.00,   0.00; from the exact one   0.00,   0.00; depth  0.0 e; Cholesky yes; multigrid 6e-14
+  e 0.1   4 slope        slope +1.000 to +1.000; d off 0.0062, 0.0062 e; turned   0.00,   0.00; from the exact one   0.00,   0.00; depth  0.0 e; Cholesky yes; multigrid 6e-14
+
+## outer_side ring:6 quad9 384 0.3,0.1
+ring:6 quad9 384: 25025 nodes, 65 on the outer side, tilted to the exact direction by 1.4 degrees at most. The exact slope is negative on 0 of 32 outer sides, 1.000 at least; on 2 of 384 at the ends, -2.5e-06 at least, and -7.8e-31 at nodes off the wall
+  e 0.3   nothing beyond slope +1.024 to +1.025; d off 0.0000, 0.0000 e; turned   0.00,   0.00; from the exact one   0.00,   0.00; depth  0.0 e
+  e 0.3   1 no flux      slope +0.000 to +0.000; d off 0.7185, 0.7185 e; turned   0.11,   0.64; from the exact one   0.11,   0.64; depth  0.0 e; Cholesky yes; multigrid 1e-13
+  e 0.3   2 distance     slope -0.136 to -0.136; d off 0.8689, 0.8689 e; turned 180.00, 180.00; from the exact one 180.00, 180.00; depth  0.1 e; Cholesky yes; multigrid 2e-13
+  e 0.3   3 dd/dn = 1    slope +1.000 to +1.000; d off 0.0124, 0.0124 e; turned   0.00,   0.00; from the exact one   0.00,   0.00; depth  0.0 e; Cholesky yes; multigrid 2e-13
+  e 0.3   4 slope        slope +1.000 to +1.000; d off 0.0124, 0.0124 e; turned   0.00,   0.00; from the exact one   0.00,   0.00; depth  0.0 e; Cholesky yes; multigrid 1e-13
+  e 0.1   nothing beyond slope +1.008 to +1.008; d off 0.0000, 0.0000 e; turned   0.00,   0.00; from the exact one   0.00,   0.00; depth  0.0 e
+  e 0.1   1 no flux      slope +0.001 to +0.001; d off 0.7015, 0.7015 e; turned   0.00,   0.02; from the exact one   0.00,   0.01; depth  0.0 e; Cholesky yes; multigrid 1e-13
+  e 0.1   2 distance     slope -0.168 to -0.168; d off 0.8859, 0.8859 e; turned 180.00, 180.00; from the exact one 180.00, 180.00; depth  0.1 e; Cholesky yes; multigrid 1e-13
+  e 0.1   3 dd/dn = 1    slope +1.000 to +1.000; d off 0.0042, 0.0042 e; turned   0.00,   0.00; from the exact one   0.00,   0.00; depth  0.0 e; Cholesky yes; multigrid 9e-14
+  e 0.1   4 slope        slope +1.000 to +1.000; d off 0.0042, 0.0042 e; turned   0.00,   0.00; from the exact one   0.00,   0.00; depth  0.0 e; Cholesky yes; multigrid 1e-13
+
+## outer_side flat:15 quad9 64 0.1
+flat:15 quad9 64: 8385 nodes, 129 on the outer side, tilted to the exact direction by 15.0 degrees at most. The exact slope is negative on 0 of 64 outer sides, 0.966 at least; on 0 of 64 at the ends, 0.0e+00 at least, and 0.0e+00 at nodes off the wall
+  e 0.1   nothing beyond slope +0.963 to +0.967; d off 0.0000, 0.0000 e; turned   0.00,   0.00; from the exact one   0.01,   0.10; depth  0.0 e
+  e 0.1   1 no flux      slope -0.011 to +0.031; d off 0.6937, 0.8754 e; turned  74.96, 144.32; from the exact one  74.96, 144.22; depth  1.8 e; Cholesky yes; multigrid 9e-15
+  e 0.1   2 distance     slope +0.964 to +0.967; d off 0.0003, 0.0008 e; turned   0.01,   0.12; from the exact one   0.01,   0.02; depth  0.0 e; Cholesky yes; multigrid 1e-14
+  e 0.1   3 dd/dn = 1    slope +0.996 to +0.999; d off 0.0175, 0.0217 e; turned   0.45,   0.47; from the exact one   0.45,   0.47; depth  0.0 e; Cholesky yes; multigrid 1e-14
+  e 0.1   4 slope        slope +0.962 to +0.967; d off 0.0000, 0.0001 e; turned   0.01,   0.06; from the exact one   0.02,   0.16; depth  0.0 e; Cholesky yes; multigrid 1e-14
+
+## outer_side flat:30 quad9 64 0.1
+flat:30 quad9 64: 8385 nodes, 129 on the outer side, tilted to the exact direction by 30.0 degrees at most. The exact slope is negative on 0 of 64 outer sides, 0.866 at least; on 0 of 64 at the ends, 0.0e+00 at least, and 0.0e+00 at nodes off the wall
+  e 0.1   nothing beyond slope +0.856 to +0.869; d off 0.0000, 0.0000 e; turned   0.00,   0.00; from the exact one   0.05,   0.38; depth  0.0 e
+  e 0.1   1 no flux      slope -0.012 to +0.075; d off 0.6953, 1.0979 e; turned  61.24, 169.58; from the exact one  61.25, 169.20; depth  2.3 e; Cholesky yes; multigrid 9e-15
+  e 0.1   2 distance     slope +0.859 to +0.869; d off 0.0014, 0.0045 e; turned   0.08,   0.59; from the exact one   0.04,   0.21; depth  0.0 e; Cholesky yes; multigrid 1e-14
+  e 0.1   3 dd/dn = 1    slope +0.982 to +0.998; d off 0.0748, 0.1148 e; turned   3.19,   3.34; from the exact one   3.17,   3.34; depth  0.7 e; Cholesky yes; multigrid 1e-14
+  e 0.1   4 slope        slope +0.855 to +0.869; d off 0.0001, 0.0014 e; turned   0.06,   0.62; from the exact one   0.11,   1.00; depth  0.0 e; Cholesky yes; multigrid 1e-14
+
+## outer_side flat:45 quad9 64 0.1
+flat:45 quad9 64: 8385 nodes, 129 on the outer side, tilted to the exact direction by 45.0 degrees at most. The exact slope is negative on 0 of 64 outer sides, 0.707 at least; on 0 of 64 at the ends, 0.0e+00 at least, and 0.0e+00 at nodes off the wall
+  e 0.1   nothing beyond slope +0.683 to +0.713; d off 0.0000, 0.0000 e; turned   0.00,   0.00; from the exact one   0.24,   1.32; depth  0.0 e
+  e 0.1   1 no flux      slope -0.031 to +0.107; d off 0.6983, 1.3829 e; turned  46.19, 134.84; from the exact one  46.34, 136.10; depth  2.9 e; Cholesky yes; multigrid 1e-14
+  e 0.1   2 distance     slope +0.678 to +0.718; d off 0.0075, 0.0233 e; turned   0.44,   2.48; from the exact one   0.23,   1.22; depth  0.0 e; Cholesky yes; multigrid 9e-15
+  e 0.1   3 dd/dn = 1    slope +0.924 to +1.012; d off 0.1901, 0.3569 e; turned   9.10,   9.55; from the exact one   8.99,   9.52; depth  1.6 e; Cholesky yes; multigrid 1e-14
+  e 0.1   4 slope        slope +0.668 to +0.732; d off 0.0012, 0.0127 e; turned   0.42,   4.23; from the exact one   0.61,   5.48; depth  0.0 e; Cholesky yes; multigrid 1e-14
+
+## outer_side flat:45 quad9 128 0.1
+flat:45 quad9 128: 33153 nodes, 257 on the outer side, tilted to the exact direction by 45.0 degrees at most. The exact slope is negative on 0 of 128 outer sides, 0.707 at least; on 0 of 128 at the ends, 0.0e+00 at least, and 0.0e+00 at nodes off the wall
+  e 0.1   nothing beyond slope +0.702 to +0.708; d off 0.0000, 0.0000 e; turned   0.00,   0.00; from the exact one   0.03,   0.19; depth  0.0 e
+  e 0.1   1 no flux      slope -0.024 to +0.073; d off 0.6968, 1.3857 e; turned  45.66, 136.87; from the exact one  45.68, 137.06; depth  2.9 e; Cholesky yes; multigrid 4e-14
+  e 0.1   2 distance     slope +0.700 to +0.708; d off 0.0005, 0.0018 e; turned   0.04,   0.48; from the exact one   0.02,   0.30; depth  0.0 e; Cholesky yes; multigrid 4e-14
+  e 0.1   3 dd/dn = 1    slope +0.955 to +1.011; d off 0.1904, 0.3745 e; turned   9.32,   9.67; from the exact one   9.31,   9.66; depth  1.6 e; Cholesky yes; multigrid 4e-14
+  e 0.1   4 slope        slope +0.701 to +0.712; d off 0.0001, 0.0012 e; turned   0.05,   0.71; from the exact one   0.07,   0.90; depth  0.0 e; Cholesky yes; multigrid 5e-14
+
+## outer_side flat:60 quad9 64 0.1
+flat:60 quad9 64: 8385 nodes, 129 on the outer side, tilted to the exact direction by 60.0 degrees at most. The exact slope is negative on 0 of 64 outer sides, 0.500 at least; on 0 of 64 at the ends, 0.0e+00 at least, and 0.0e+00 at nodes off the wall
+  e 0.1   nothing beyond slope +0.309 to +0.528; d off 0.0000, 0.0000 e; turned   0.00,   0.00; from the exact one   1.77,  10.94; depth  0.0 e
+  e 0.1   1 no flux      slope -0.060 to +0.097; d off 0.7038, 1.7878 e; turned  31.68, 121.34; from the exact one  32.83, 127.96; depth  3.8 e; Cholesky yes; multigrid 4e-14
+  e 0.1   2 distance     slope +0.312 to +0.593; d off 0.0735, 0.2079 e; turned   3.69,  16.78; from the exact one   2.18,  10.17; depth  1.4 e; Cholesky yes; multigrid 2e-14
+  e 0.1   3 dd/dn = 1    slope +0.284 to +1.570; d off 0.4055, 0.8231 e; turned  18.52,  46.89; from the exact one  17.92,  53.51; depth  2.8 e; Cholesky yes; multigrid 2e-14
+  e 0.1   4 slope        slope +0.201 to +0.749; d off 0.0158, 0.1423 e; turned   3.55,  36.25; from the exact one   4.72,  42.86; depth  0.7 e; Cholesky yes; multigrid 3e-14
+
+## outer_side flat:60 quad9 128 0.1
+flat:60 quad9 128: 33153 nodes, 257 on the outer side, tilted to the exact direction by 60.0 degrees at most. The exact slope is negative on 0 of 128 outer sides, 0.500 at least; on 0 of 128 at the ends, 0.0e+00 at least, and 0.0e+00 at nodes off the wall
+  e 0.1   nothing beyond slope +0.479 to +0.508; d off 0.0000, 0.0000 e; turned   0.00,   0.00; from the exact one   0.19,   1.21; depth  0.0 e
+  e 0.1   1 no flux      slope -0.045 to +0.065; d off 0.7001, 1.7896 e; turned  30.84, 125.01; from the exact one  30.97, 125.53; depth  3.9 e; Cholesky yes; multigrid 1e-13
+  e 0.1   2 distance     slope +0.468 to +0.502; d off 0.0043, 0.0137 e; turned   0.25,   2.12; from the exact one   0.12,   1.60; depth  0.0 e; Cholesky yes; multigrid 1e-13
+  e 0.1   3 dd/dn = 1    slope +0.857 to +1.064; d off 0.4179, 1.0627 e; turned  18.35,  19.04; from the exact one  18.24,  19.01; depth  2.8 e; Cholesky yes; multigrid 1e-13
+  e 0.1   4 slope        slope +0.464 to +0.541; d off 0.0010, 0.0134 e; turned   0.36,   4.71; from the exact one   0.47,   5.23; depth  0.2 e; Cholesky yes; multigrid 1e-13
+
+## outer_side flat:30 quad4 64 0.1
+flat:30 quad4 64: 8385 nodes, 129 on the outer side, tilted to the exact direction by 30.0 degrees at most. The exact slope is negative on 0 of 128 outer sides, 0.866 at least; on 0 of 128 at the ends, 0.0e+00 at least, and 0.0e+00 at nodes off the wall
+  e 0.1   nothing beyond slope +0.867 to +0.870; d off 0.0000, 0.0000 e; turned   0.00,   0.00; from the exact one   0.15,   0.21; depth  0.0 e
+  e 0.1   1 no flux      slope +0.061 to +0.166; d off 0.6952, 1.0899 e; turned  49.38,  52.72; from the exact one  49.52,  52.80; depth  2.3 e; Cholesky yes; multigrid 9e-15
+  e 0.1   2 distance     slope +0.743 to +0.844; d off 0.0572, 0.1032 e; turned   2.20,   3.80; from the exact one   2.34,   3.93; depth  0.8 e; Cholesky yes; multigrid 9e-15
+  e 0.1   3 dd/dn = 1    slope +0.946 to +0.994; d off 0.0757, 0.1319 e; turned   2.80,   2.99; from the exact one   2.66,   2.91; depth  0.8 e; Cholesky yes; multigrid 9e-15
+  e 0.1   4 slope        slope +0.851 to +0.884; d off 0.0015, 0.0142 e; turned   0.23,   1.80; from the exact one   0.28,   1.87; depth  0.0 e; Cholesky yes; multigrid 1e-14
+
+## outer_side flat:30 quad4 128 0.1
+flat:30 quad4 128: 33153 nodes, 257 on the outer side, tilted to the exact direction by 30.0 degrees at most. The exact slope is negative on 0 of 256 outer sides, 0.866 at least; on 0 of 256 at the ends, 0.0e+00 at least, and 0.0e+00 at nodes off the wall
+  e 0.1   nothing beyond slope +0.866 to +0.867; d off 0.0000, 0.0000 e; turned   0.00,   0.00; from the exact one   0.04,   0.05; depth  0.0 e
+  e 0.1   1 no flux      slope +0.030 to +0.108; d off 0.6947, 1.0959 e; turned  54.48,  56.37; from the exact one  54.52,  56.39; depth  2.3 e; Cholesky yes; multigrid 3e-14
+  e 0.1   2 distance     slope +0.831 to +0.860; d off 0.0142, 0.0256 e; turned   0.58,   1.00; from the exact one   0.62,   1.04; depth  0.0 e; Cholesky yes; multigrid 2e-14
+  e 0.1   3 dd/dn = 1    slope +0.967 to +0.997; d off 0.0750, 0.1212 e; turned   3.04,   3.20; from the exact one   3.00,   3.17; depth  0.7 e; Cholesky yes; multigrid 3e-14
+  e 0.1   4 slope        slope +0.858 to +0.875; d off 0.0004, 0.0044 e; turned   0.09,   0.93; from the exact one   0.10,   0.94; depth  0.0 e; Cholesky yes; multigrid 3e-14
+
+## outer_side ellipse quad4 64 0.1
+ellipse quad4 64: 12545 nodes, 193 on the outer side, tilted to the exact direction by 19.5 degrees at most. The exact slope is negative on 0 of 192 outer sides, 0.942 at least; on 2 of 128 at the ends, -6.5e-03 at least, and -7.4e-32 at nodes off the wall
+  e 0.1   nothing beyond slope +0.967 to +1.033; d off 0.0000, 0.0000 e; turned   0.00,   0.00; from the exact one   0.64,   1.05; depth  0.0 e
+  e 0.1   1 no flux      slope +0.080 to +0.153; d off 0.7115, 0.7132 e; turned  46.81,  57.71; from the exact one  46.20,  56.73; depth  1.9 e; Cholesky yes; multigrid 1e-14
+  e 0.1   2 distance     slope +0.279 to +0.620; d off 0.3814, 0.5244 e; turned  14.53,  23.34; from the exact one  13.90,  22.36; depth  1.5 e; Cholesky yes; multigrid 1e-14
+  e 0.1   3 dd/dn = 1    slope +0.995 to +1.005; d off 0.0110, 0.0179 e; turned   0.27,   0.49; from the exact one   0.82,   1.38; depth  0.0 e; Cholesky yes; multigrid 1e-14
+  e 0.1   4 slope        slope +0.948 to +1.005; d off 0.0117, 0.0163 e; turned   0.26,   0.42; from the exact one   0.38,   0.63; depth  0.0 e; Cholesky yes; multigrid 1e-14
+
+## outer_side lean:30 quad4 64 0.1
+lean:30 quad4 64: 4225 nodes, 65 on the outer side, tilted to the exact direction by 0.0 degrees at most. The exact slope is negative on 0 of 64 outer sides, 1.000 at least; on 64 of 128 at the ends, -5.0e-01 at least, and -5.0e-01 at nodes off the wall
+  e 0.1   nothing beyond slope +1.000 to +1.000; d off 0.0000, 0.0000 e; turned   0.00,   0.00; from the exact one   0.00,   0.00; depth  0.0 e
+  e 0.1   1 no flux      slope +0.041 to +0.158; d off 0.7556, 1.4533 e; turned  71.34,  79.75; from the exact one  71.34,  79.75; depth 11.4 e; Cholesky yes; multigrid 1e-14
+  e 0.1   2 distance     slope -0.646 to +3.104; d off 0.0000, 0.0000 e; turned 120.23, 180.00; from the exact one 120.23, 180.00; depth 11.4 e; Cholesky yes; multigrid 1e-14
+  e 0.1   3 dd/dn = 1    slope +0.911 to +1.002; d off 1.1744, 2.6296 e; turned  18.67,  30.47; from the exact one  18.67,  30.47; depth 11.4 e; Cholesky yes; multigrid 1e-14
+  e 0.1   4 slope        slope +0.989 to +1.007; d off 0.0113, 0.0168 e; turned   0.13,   0.77; from the exact one   0.13,   0.77; depth  0.0 e; Cholesky yes; multigrid 1e-14
+  e 0.1   four times the slope: Cholesky NO
+
+## outer_side lean:60 quad4 64 0.1
+lean:60 quad4 64: 4225 nodes, 65 on the outer side, tilted to the exact direction by 0.0 degrees at most. The exact slope is negative on 0 of 64 outer sides, 1.000 at least; on 64 of 128 at the ends, -8.7e-01 at least, and -8.7e-01 at nodes off the wall
+  e 0.1   nothing beyond slope +1.000 to +1.000; d off 0.0000, 0.0000 e; turned   0.00,   0.00; from the exact one   0.00,   0.00; depth  0.0 e
+  e 0.1   1 no flux      slope +0.038 to +0.286; d off 7.2441, 10.2398 e; turned  83.60,  87.36; from the exact one  83.60,  87.36; depth 19.7 e; Cholesky yes; multigrid 6e-14
+  e 0.1   2 distance     slope -3.412 to -0.135; d off 0.0000, 0.0000 e; turned 180.00, 180.00; from the exact one 180.00, 180.00; depth 19.7 e; Cholesky yes; multigrid 4e-14
+  e 0.1   3 dd/dn = 1    slope +0.336 to +0.995; d off 8.3972, 13.1981 e; turned  46.89,  80.67; from the exact one  46.89,  80.67; depth 19.7 e; Cholesky yes; multigrid 6e-14
+  e 0.1   4 slope        slope +0.974 to +1.000; d off 0.0339, 0.0591 e; turned   0.48,   2.56; from the exact one   0.48,   2.56; depth  0.0 e; Cholesky yes; multigrid 1e-13
+  e 0.1   four times the slope: Cholesky NO
+
+## outer_side lean:75 quad4 64 0.1
+lean:75 quad4 64: 4225 nodes, 65 on the outer side, tilted to the exact direction by 0.0 degrees at most. The exact slope is negative on 0 of 64 outer sides, 1.000 at least; on 64 of 128 at the ends, -9.7e-01 at least, and -9.7e-01 at nodes off the wall
+  e 0.1   nothing beyond slope +1.000 to +1.000; d off 0.0000, 0.0000 e; turned   0.00,   0.00; from the exact one   0.00,   0.00; depth  0.0 e
+  e 0.1   1 no flux      w is lost at 1700 nodes; Cholesky yes
+  e 0.1   2 distance     w is lost at 1295 nodes; Cholesky yes
+  e 0.1   3 dd/dn = 1    w is lost at 1719 nodes; Cholesky yes
+  e 0.1   4 slope        slope +0.934 to +1.001; d off 0.1469, 0.2270 e; turned   1.16,   4.67; from the exact one   1.16,   4.67; depth  0.3 e; Cholesky yes; multigrid 4e-13
+  e 0.1   four times the slope: Cholesky NO
+

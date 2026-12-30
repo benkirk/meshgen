@@ -65,4 +65,18 @@ inline void build_waved(libMesh::UnstructuredMesh & mesh, libMesh::ElemType type
     }
 }
 
+/// The same over a wall at height 0, its top tilted and its ends leaning over: the top rises by `rise` along the wall and, in 3D, by 0.3 across it, and both ends go over to the right by `lean` for each
+/// unit of height. All its sides stay straight or flat, so that d = y is a distance that leaves by some of them and comes in by the right end.
+inline void build_tilted(libMesh::UnstructuredMesh & mesh, libMesh::ElemType type, int n, int up, double rise, double lean)
+{
+  build_waved(mesh, type, n, up);
+  const int high = type == libMesh::HEX8 ? 2 : 1;
+  for (auto * node : mesh.node_ptr_range())
+    {
+      auto & p = *node;
+      p(high) = (p(high) - 1) * (1 + rise * p(0) + (high == 2 ? 0.3 * p(1) : 0));
+      p(0) += lean * p(high);
+    }
+}
+
 #endif

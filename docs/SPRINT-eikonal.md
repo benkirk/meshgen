@@ -1,6 +1,6 @@
 # Sprint: multigrid for the field, several ranks, and a direction that turns smoothly
 
-Status: **agreed 2026-12-29 (decision 6). Part G is done (`experiments/eikonal/REPORT.md`): multigrid has its name in the code, and the default is as it was. Part E is under way: E1 is done, E2 is next. Part K concludes the sprint (decision 10).** This is the detour that decision 10 of `docs/SPRINT-b4-wall-distance.md`
+Status: **agreed 2026-12-29 (decision 6). Part G is done (`experiments/eikonal/REPORT.md`): multigrid has its name in the code, and the default is as it was. Part E is under way: E1 and E2 are done, E3 is next. Part K concludes the sprint (decision 10).** This is the detour that decision 10 of `docs/SPRINT-b4-wall-distance.md`
 names. The sprint's text, bars, decisions and amendments live here only.
 
 How to read the evidence:
@@ -90,6 +90,7 @@ All are the user's, 2026-12-29. Quotation marks hold the user's words. The rest 
    and G3's commit. Read here: GAMG is to be had by PETSc's option `-pc_type gamg`, on its defaults, with no code of its own.
 10. **Part E comes before part K.** "Commit, then handoff for part E please. I'd like to then conclude with K". So the order is E1 to E7, then K, which closes the sprint. E needs part G only. Where E4 speaks of a test on 2 ranks "if part K is done", that test moves to K.
 11. **S1 is judged by the root mean square** (2026-12-30). "Yes I am", to: "Are you happy to judge S1 on the typical error". The test goes on watching the largest error too, with a lower bar in the two places that E1's report names.
+12. **The outer side gets the exact slope** (2026-12-30). "Yes to both", to: "Do you agree that E3 uses the exact slope on every side that is not wall?" and to E2's commit. Read here: E4 and E6 use it too, as E2 was to decide for E3 to E6; the p form can not take it.
 
 ## What is known at the start
 
@@ -314,3 +315,6 @@ By the planning session of 2026-12-29.
 - 2026-12-29. **E1 is done:** `solve_smoothed` in `src/field.h`, `smoothed_distance` in `src/recover.h`, `experiments/eikonal/linear_form.C`, `linear_form.sh` and `closed_forms.py`, their data and the report's fifth part. S1 is met in the root mean square. S1 did not say which error it means, and the largest one falls short in two places: w's on the shell with the wall
   inside (order 1.5, at the corner where three cells meet) and d's on QUAD9 over a flat wall (2.95). What it changes in this plan: (1) "How small e can be, by digits" is wrong: the direct solve keeps w right in proportion at 333 e, and multigrid to about 67 e on thin cells with its tolerance at 1e-40; (2) so the cells alone limit e: a linear cell may span about 2.2 e and a QUAD9 about 4 e before w is lost, and at half that d is off by
   1 to 6% of the gap on linear cells and 1% on QUAD9; (3) the direction is to be taken from d and not from w, 2.6 to 11 times closer on waved cells: E3 should do so; (4) E1 repeated the closed forms for the circle, and E2 has the corner's and the outer side's still to repeat.
+- 2026-12-30. **E2 is done:** a side term in `solve_laplace`, the outer side in `solve_smoothed`, `experiments/eikonal/outer_side.C` and `outer_side.sh`, the closed forms, their data and the report's sixth part. **The exact slope is recommended for E3 to E6.** S2 is met for the linear form, on meshes whose cells span less than e; HEX8 with the top at 60 degrees and leaning ends meets it on the finer pair only,
+  and the test holds HEX8 at 45. The table of slopes comes out again from the formula and on the ring; on the shell its signs do, and not its digits. What it changes in this plan: (1) the fear that a negative slope spoils the matrix is lifted over a convex body by a short argument, and by Cholesky in every case tried; no outer side here has such a slope; (2) the exact slope jumps where a
+  corner's bisector meets a tilted outer side, and the smoothed direction is up to 7 degrees off there, within 0.4 e of the side, on any mesh; (3) dd/dn = 1 is as good up to a tilt of about 20 degrees; (4) the corner's numbers now come from an exact integral, and those of the plan stand to a degree.

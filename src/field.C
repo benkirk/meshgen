@@ -24,6 +24,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <memory>
 #include <stdexcept>
 #include <string>
 
@@ -66,6 +67,64 @@ std::map<dof_id_type, Real> given_nodes(const libMesh::MeshBase & mesh,
     throw std::invalid_argument("a field needs its value on at least one side set");
   return given;
 }
+
+/// The parts of a cell's edge that lie in some side sets, with n . along at their quadrature points; `along` is by node number, and n itself if it is empty.
+class Sides
+{
+public:
+  Sides(const libMesh::MeshBase & mesh, const std::vector<libMesh::boundary_id_type> & sets, const std::vector<Point> & along, const libMesh::FEType & type)
+      : along(along), fe(libMesh::FEBase::build(mesh.mesh_dimension(), type)), points(mesh.mesh_dimension() - 1, type.default_quadrature_order())
+  {
+    if (!along.empty() && along.size() != mesh.max_node_id())
+      throw std::invalid_argument("the direction and the mesh do not match");
+    fe->attach_quadrature_rule(&points);
+    fe->get_JxW(), fe->get_phi(), fe->get_normals();
+    std::map<libMesh::boundary_id_type, bool> seen;
+    for (const auto & [cell, side, set] : mesh.get_boundary_info().build_side_list())
+      if (std::find(sets.begin(), sets.end(), set) != sets.end())
+        {
+          seen[set] = true;
+          auto & its = of[cell];
+          if (std::find(its.begin(), its.end(), side) == its.end()) // a side in two of the sets counts once
+            its.push_back(side);
+        }
+    for (const auto set : sets)
+      if (!seen[set])
+        throw std::invalid_argument("the mesh has no side set " + std::to_string(set));
+  }
+
+  /// f(weight, n . along, the values there of the cell's functions, by function) for each point of each side of `cell`, and next() after each side
+  template <class F, class Next>
+  void each(const libMesh::Elem & cell, const F & f, const Next & next)
+  {
+    const auto at = of.find(cell.id());
+    if (at == of.end())
+      return;
+    std::vector<Real> values(cell.n_nodes());
+    for (const auto side : at->second)
+      {
+        fe->reinit(&cell, side);
+        for (unsigned int q = 0; q < points.n_points(); ++q)
+          {
+            Point there;
+            for (unsigned int a = 0; a < cell.n_nodes(); ++a)
+              {
+                values[a] = fe->get_phi()[a][q];
+                if (!along.empty())
+                  there += along[cell.node_id(a)] * values[a];
+              }
+            f(fe->get_JxW()[q], along.empty() ? Real(1) : fe->get_normals()[q] * there, values);
+          }
+        next();
+      }
+  }
+
+private:
+  const std::vector<Point> & along;
+  std::unique_ptr<libMesh::FEBase> fe;
+  libMesh::QGauss points;
+  std::map<dof_id_type, std::vector<unsigned int>> of;
+};
 
 /// The slope at place `at` of the polynomial through values at 0, 1, 2 ... n - 1, for n = 3 or 5: its weights.
 std::array<Real, 5> slope_weights(unsigned int n, unsigned int at)
@@ -124,10 +183,15 @@ void ask_for_multigrid(libMesh::LinearSolver<libMesh::Number> & solver)
 } // namespace
 
 std::vector<Real> solve_laplace(libMesh::MeshBase & mesh, const std::map<libMesh::boundary_id_type, SideValue> & values,
-                                const Source & source, Solver how, Real decay)
+                                const Source & source, Solver how, Real decay, const Leaving & leaving)
 {
   if (!(decay >= 0 && std::isfinite(decay)))
     throw std::invalid_argument("a field's decay is a number, 0 or more");
+  if (!std::isfinite(leaving.rate))
+    throw std::invalid_argument("the rate at which a field leaves is a number");
+  for (const auto set : leaving.sides)
+    if (values.count(set))
+      throw std::invalid_argument("side set " + std::to_string(set) + " is given a value and a slope");
   if (mesh.n_processors() != 1)
     throw std::runtime_error("the field is solved on one rank");
   if (!mesh.is_prepared())
@@ -156,6 +220,9 @@ std::vector<Real> solve_laplace(libMesh::MeshBase & mesh, const std::map<libMesh
   const auto & grad = fe->get_dphi();
   const auto * shape = source || decay > 0 ? &fe->get_phi() : nullptr; // asked for only if used
   const auto * place = source ? &fe->get_xyz() : nullptr;
+  std::unique_ptr<Sides> sides;
+  if (!leaving.sides.empty())
+    sides = std::make_unique<Sides>(mesh, leaving.sides, leaving.along, type);
   libMesh::DenseMatrix<Real> K;
   libMesh::DenseVector<Real> F;
   for (const auto * cell : mesh.active_local_element_ptr_range())
@@ -176,6 +243,12 @@ std::vector<Real> solve_laplace(libMesh::MeshBase & mesh, const std::map<libMesh
           for (unsigned int a = 0; a < n; ++a)
             for (unsigned int b = 0; b < n; ++b)
               K(a, b) += weight[q] * decay * ((*shape)[a][q] * (*shape)[b][q]);
+      if (sides)
+        sides->each(*cell, [&](Real part, Real out, const std::vector<Real> & at) {
+          for (unsigned int a = 0; a < n; ++a)
+            for (unsigned int b = 0; b < n; ++b)
+              K(a, b) += part * leaving.rate * out * (at[a] * at[b]);
+        }, [] {});
       if (source)
         for (unsigned int q = 0; q < points.n_points(); ++q)
           {
@@ -252,14 +325,39 @@ std::vector<Real> solve_poisson(libMesh::MeshBase & mesh, const std::vector<libM
   return solve_laplace(mesh, values, [](const Point &) { return 1; }, solver);
 }
 
-std::vector<Real> solve_smoothed(libMesh::MeshBase & mesh, Real e, const std::vector<libMesh::boundary_id_type> & wall, Solver solver)
+std::vector<Real> solve_smoothed(libMesh::MeshBase & mesh, Real e, const std::vector<libMesh::boundary_id_type> & wall, Solver solver,
+                                 const std::vector<libMesh::boundary_id_type> & outer, const std::vector<Point> & direction)
 {
   if (!(e > 0))
     throw std::invalid_argument("the smoothing's length must be over 0");
+  if (outer.empty() && !direction.empty())
+    throw std::invalid_argument("a direction is given and no outer side to use it on");
   std::map<libMesh::boundary_id_type, SideValue> values;
   for (const auto set : wall)
     values[set] = [](const Point &) { return 1; };
-  return solve_laplace(mesh, values, {}, solver, 1 / (e * e));
+  // w = exp(-d/e), so dw/dn = -(dd/dn) w / e
+  return solve_laplace(mesh, values, {}, solver, 1 / (e * e), {outer, direction, 1 / e});
+}
+
+ComingIn coming_in(const libMesh::MeshBase & mesh, const std::vector<libMesh::boundary_id_type> & outer, const std::vector<Point> & direction)
+{
+  if (direction.empty())
+    throw std::invalid_argument("no direction to look at");
+  const bool quadratic = (*mesh.elements_begin())->default_order() == libMesh::SECOND;
+  Sides sides(mesh, outer, direction, libMesh::FEType(quadratic ? libMesh::SECOND : libMesh::FIRST, libMesh::LAGRANGE));
+  ComingIn found;
+  for (const auto * cell : mesh.active_local_element_ptr_range())
+    {
+      Real least = 1;
+      sides.each(*cell, [&](Real, Real out, const std::vector<Real> &) { least = std::min(least, out); },
+                 [&] {
+                   ++found.sides;
+                   found.inward += least < -1e-12;
+                   found.least = std::min(found.least, least);
+                   least = 1;
+                 });
+    }
+  return found;
 }
 
 std::vector<RealGradient> nodal_gradient(const libMesh::MeshBase & mesh, const Columns & columns,
