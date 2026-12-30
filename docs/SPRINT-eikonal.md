@@ -1,6 +1,6 @@
 # Sprint: multigrid for the field, several ranks, and a direction that turns smoothly
 
-Status: **agreed 2026-12-29 (decision 6). G1 to G3 are done (`experiments/eikonal/REPORT.md`); G4 is next, with hypre (decision 9).** This is the detour that decision 10 of `docs/SPRINT-b4-wall-distance.md`
+Status: **agreed 2026-12-29 (decision 6). Part G is done (`experiments/eikonal/REPORT.md`): multigrid has its name in the code, and the default is as it was. Part E is next, and part K concludes the sprint (decision 10).** This is the detour that decision 10 of `docs/SPRINT-b4-wall-distance.md`
 names. The sprint's text, bars, decisions and amendments live here only.
 
 How to read the evidence:
@@ -88,6 +88,7 @@ All are the user's, 2026-12-29. Quotation marks hold the user's words. The rest 
 8. **What goes into G3.** "Yes I agree with the g3 plan and commit". Asked, and so agreed: ML on its defaults and hypre by setting 11 of the report both go through G3; the tolerance is 1e-10 on QUAD4 and HEX8 and 1e-13 on QUAD9. Which of the two is named in the code is not decided yet.
 9. **The package is hypre,** by setting 11 of the report. "Yes on all 3 questions. I'd like to be able to fall back to gamg but we don't need to worry about anything special right now". The three: hypre is named in the code; G4 also moves the lookup of the first cell in `solve_laplace` before its loop, which changes no result;
    and G3's commit. Read here: GAMG is to be had by PETSc's option `-pc_type gamg`, on its defaults, with no code of its own.
+10. **Part E comes before part K.** "Commit, then handoff for part E please. I'd like to then conclude with K". So the order is E1 to E7, then K, which closes the sprint. E needs part G only. Where E4 speaks of a test on 2 ranks "if part K is done", that test moves to K.
 
 ## What is known at the start
 
@@ -308,3 +309,4 @@ By the planning session of 2026-12-29.
 - 2026-12-29. **G3 is done:** `experiments/eikonal/shape_solve.C` and `shapes.py`, their data and the report's third part. A1 is met on the made-up flare, the double cone, the box and a shell by both packages, and A2 at 2,048,383 nodes: N^1.12 for ML, N^1.16 for hypre. The mesh's own error on a shape is had by cutting its
   cells and solving again. The generator's own field can not be set on the box, whose outer sides touch its walls; the shell took its place. **The recommendation has turned from ML to hypre,** because ML was archived by its makers by the end of 2025, which this plan's risk "ML is old code" did not know. For G4: the lookup of the
   first cell in `solve_laplace` belongs before its loop.
+- 2026-12-29. **G4 is done, and part G with it.** `Solver::multigrid` is a last argument of the three solves in `src/field.h`; GAMG is had by `-pc_type gamg`. A test of A1 on the three cell types; A5 on 75 files here and 56 outside. The first cell is looked up once. The first point of the done-state is reached.

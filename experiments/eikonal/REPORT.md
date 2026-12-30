@@ -1,6 +1,6 @@
 # Multigrid, ranks and the smooth direction
 
-The sprint of `docs/SPRINT-eikonal.md`. So far: steps G1 to G3. **The recommendation at the end of G2 is replaced by the one at the end of G3.**
+The sprint of `docs/SPRINT-eikonal.md`. So far: part G, steps G1 to G4. **The recommendation at the end of G2 is replaced by the one at the end of G3.**
 
 ## G1: three multigrid packages on their defaults
 
@@ -295,3 +295,24 @@ The lookup belongs before the loop; it is left for G4, which changes that functi
 - **hypre is steadier:** fewer iterations on the shapes that are ours.
 
 **What it costs:** in 3D about 30% more time and two thirds more memory than ML, at two million nodes 39 s for 30 s and 4.6 GB for 2.8. ML can still be had by PETSc's options while the image has it. The user chose hypre, with GAMG to fall back on (decision 9).
+
+## G4: multigrid by name in the code
+
+**What it is for.** So far multigrid was had by PETSc's options, for a whole program. Now a caller can ask for it for one solve, and whoever does not ask gets what they had.
+
+`solve_laplace`, `solve_field` and `solve_poisson` take a last argument, `Solver::direct` unless given (`src/field.h`). `Solver::multigrid` is hypre by setting 11, with conjugate gradients, a tolerance of 1e-10 on linear cells and 1e-13 on QUAD9, and at most 1000 iterations; past that it throws, as the direct solve does.
+
+- **Options on the command line come after it.** `-pc_type gamg` takes GAMG, on its defaults, in hypre's place: 119 iterations for hypre's 33 on QUAD4, 131,841 nodes, 1e-5. That is the fallback; it has no code of its own.
+- **hypre's settings reach no other solve.** PETSc takes them as options only, so they go into a list of their own that is read once and dropped.
+- `time_poisson` asks for it with `--multigrid`. [measured, 2026-12-29: on HEX8, 117,649 nodes, 1e-5, the field is that of setting 11 by options, bit for bit, and PETSc's description of the solver is the same]
+
+```sh
+bin/dev build/test/cxx/test_field "multigrid and the direct solve"
+bin/dev build/experiments/time_poisson quad4 256 1e-5 --multigrid -pc_type gamg -ksp_converged_reason
+```
+
+**The test** solves both fields on the three cell types with first cells even, of 1e-3 and of 1e-5, by hypre, GAMG and directly. A1's number is at most 1.2e-5, where the bar is 1e-3. It also checks that a direct solve after multigrid gives the bits it gave before.
+
+**The slow lookup of G3 is gone:** the first cell is looked up once. The flare with its cells cut takes 0.83 s with no gaps closed, for 27.3 s before, and `shape_solve` no longer closes them.
+
+**A5 is met.** Every job's tables and meshes are the baseline's: 75 files here and 56 outside this repository, the meshes bit for bit. All tests pass, 67 in C++ and 25 in Python.

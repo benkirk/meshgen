@@ -77,13 +77,6 @@ int main(int argc, char ** argv)
             was.push_back(mesh.point(n));
           libMesh::MeshRefinement(mesh).uniformly_refine(1);
           libMesh::MeshTools::Modification::flatten(mesh);
-          // the cells that were cut have left their numbers empty, and solve_laplace, which asks for the first cell again and again, would step over them all each time
-          std::vector<libMesh::dof_id_type> numbers;
-          for (const auto * cell : mesh.element_ptr_range())
-            numbers.push_back(cell->id());
-          for (std::size_t k = 0; k < numbers.size(); ++k)
-            if (numbers[k] != k)
-              mesh.renumber_elem(numbers[k], k);
           for (libMesh::dof_id_type n = 0; n < first; ++n)
             if (!(mesh.point(n) == was[n]))
               throw std::runtime_error("cutting the cells has moved or renumbered node " + std::to_string(n));

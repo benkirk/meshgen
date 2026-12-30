@@ -25,21 +25,32 @@ using SideValue = std::function<libMesh::Real(const libMesh::Point &)>;
 /// The source at a point inside the mesh.
 using Source = std::function<libMesh::Real(const libMesh::Point &)>;
 
+/// How the linear system is solved.
+enum class Solver
+{
+  direct,    ///< a factorisation: exact but for round-off, and in 3D the limit is about a million nodes
+  multigrid, ///< conjugate gradients with hypre's algebraic multigrid: 3D meshes of two million nodes in 5 GB (experiments/eikonal/REPORT.md). It stops at
+             ///< a tolerance, 1e-10 on linear cells and 1e-13 on QUAD9, where its field is the direct one to a thousandth of the mesh's own error
+};
+
 /// Solve lap(phi) = -source on `mesh`, prepared for use; with no source given, Laplace's equation. The values given on the side
 /// sets named in `values`, no flux through the others. Linear elements for QUAD4 and HEX8, quadratic for QUAD9. Returns the
-/// field by node number. By a direct solver, on one rank. Throws for a flat or turned-over cell.
+/// field by node number. On one rank. Throws for a flat or turned-over cell, and if the solver does not converge. PETSc's options on the
+/// command line come after what `solver` asks for: with Solver::multigrid, -pc_type gamg takes PETSc's own multigrid in place of hypre's.
 std::vector<libMesh::Real> solve_laplace(libMesh::MeshBase & mesh,
                                          const std::map<libMesh::boundary_id_type, SideValue> & values,
-                                         const Source & source = {});
+                                         const Source & source = {}, Solver solver = Solver::direct);
 
 /// The field between a body, where it is 0, and the surface around it, where it is 1: each is one side set or several.
 std::vector<libMesh::Real> solve_field(libMesh::MeshBase & mesh,
                                        const std::vector<libMesh::boundary_id_type> & wall = {wall_side},
-                                       const std::vector<libMesh::boundary_id_type> & outer = {outer_side});
+                                       const std::vector<libMesh::boundary_id_type> & outer = {outer_side},
+                                       Solver solver = Solver::direct);
 
 /// Poisson's field over a wall: lap(phi) = -1, with phi 0 on the side sets `wall` and no flux through the others. A distance can be made of it and
 /// its gradient, exact over a flat wall only (docs/SPRINT-b4-wall-distance.md); the exact distance is in wall_distance.h.
-std::vector<libMesh::Real> solve_poisson(libMesh::MeshBase & mesh, const std::vector<libMesh::boundary_id_type> & wall = {wall_side});
+std::vector<libMesh::Real> solve_poisson(libMesh::MeshBase & mesh, const std::vector<libMesh::boundary_id_type> & wall = {wall_side},
+                                         Solver solver = Solver::direct);
 
 /// What is known of a field beyond the first or last column of a mesh that is not closed.
 enum class Beyond

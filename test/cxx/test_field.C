@@ -13,6 +13,7 @@
 #include "libmesh/elem.h"
 #include "libmesh/mesh_generation.h"
 #include "libmesh/node.h"
+#include "libmesh/petsc_macro.h"
 
 #include <cstdio>
 
@@ -624,6 +625,53 @@ void poisson_over_a_wall(const Parallel::Communicator & comm)
     }
 }
 
+// Bar A1 of docs/SPRINT-eikonal.md: multigrid's field is the direct solve's to a thousandth of the mesh's own error, on cells down to 1e-5 tall. PETSc's
+// multigrid is to be had by its option in place of hypre's; and nothing that multigrid was asked for is left for the solves that come after.
+void multigrid_and_the_direct_solve(const Parallel::Communicator & comm)
+{
+  const auto option = [](const char * name, const char * value) { CHECK(!(value ? PetscOptionsSetValue(nullptr, name, value) : PetscOptionsClearValue(nullptr, name))); };
+  for (const auto type : {QUAD4, QUAD9, HEX8})
+    for (const double first : {0., 1e-3, 1e-5})
+      {
+        ReplicatedMesh mesh(comm);
+        if (type == HEX8)
+          build_shell(mesh, {1, 2, 16, first}, 16);
+        else
+          build_annulus(mesh, {1, 2, type == QUAD9 ? 16u : 32u, first}, type == QUAD9 ? 32 : 64, type);
+        const std::string name = type == HEX8 ? "HEX8" : type == QUAD9 ? "QUAD9" : "QUAD4";
+        for (const bool source : {false, true})
+          {
+            const auto solve = [&](Solver how) { return source ? solve_poisson(mesh, {wall_side}, how) : solve_field(mesh, {wall_side}, {outer_side}, how); };
+            const auto exact = [&](double r) {
+              return source ? (type == HEX8 ? shell_exact(r, 2) : ring_exact(r, 2)) : type == HEX8 ? 2 * (1 - 1 / r) : std::log(r) / std::log(2.);
+            };
+            const auto apart = [&](const std::vector<Real> & a, const std::vector<Real> & b) {
+              double most = 0;
+              for (std::size_t n = 0; n < a.size(); ++n)
+                most = std::max(most, std::abs(a[n] - b[n]));
+              return most;
+            };
+            const auto direct = solve(Solver::direct), hypre = solve(Solver::multigrid);
+            option("-pc_type", "gamg");
+            const auto gamg = solve(Solver::multigrid);
+            option("-pc_type", nullptr);
+            double own = 0;
+            for (const auto * node : mesh.node_ptr_range())
+              own = std::max(own, std::abs(direct[node->id()] - exact(node->norm())));
+            std::printf("  %-5s first cell %-5g %-18s off by %8.2e; from the direct solve, over that: hypre %8.1e, GAMG %8.1e\n", name.c_str(), first, source ? "Poisson's field" : "between two sides",
+                        own, apart(hypre, direct) / own, apart(gamg, direct) / own);
+            CHECK(apart(hypre, direct) < 1e-3 * own && apart(gamg, direct) < 1e-3 * own);
+            CHECK(hypre != direct && gamg != direct && gamg != hypre); // three solvers indeed
+            CHECK(solve(Solver::direct) == direct && solve(Solver::multigrid) == hypre);
+          }
+      }
+  ReplicatedMesh mesh(comm);
+  build_annulus(mesh, {1, 2, 16, 1e-3}, 32, QUAD4);
+  option("-ksp_max_it", "2");
+  CHECK(refuses([&] { solve_poisson(mesh, {wall_side}, Solver::multigrid); }, "was not solved"));
+  option("-ksp_max_it", nullptr);
+}
+
 void side_sets_by_name(const Parallel::Communicator & comm)
 {
   for (const auto type : cell_types)
@@ -718,6 +766,7 @@ int main(int argc, char ** argv)
                     {"a source that varies", a_source_that_varies},
                     {"a source and values", a_source_and_values},
                     {"Poisson's field over a wall", poisson_over_a_wall},
+                    {"multigrid and the direct solve", multigrid_and_the_direct_solve},
                     {"side sets by name", side_sets_by_name},
                     {"refusals", refusals}});
 }

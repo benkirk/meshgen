@@ -16,6 +16,8 @@
 #include "libmesh/mesh_base.h"
 #include "libmesh/node.h"
 #include "libmesh/numeric_vector.h"
+#include "libmesh/petsc_linear_solver.h"
+#include "libmesh/petsc_solver_exception.h"
 #include "libmesh/quadrature_gauss.h"
 #include "libmesh/sparse_matrix.h"
 
@@ -95,17 +97,42 @@ auto slope(const F & f, int i, int low, int high, int n)
   return sum;
 }
 
+/// Ask `solver` for conjugate gradients with hypre's multigrid, as chosen in experiments/eikonal/REPORT.md. PETSc takes hypre's settings as options only: they
+/// go into a list of their own, read here and dropped, so that no later solve sees them. The command line is read when the system is solved, after this.
+void ask_for_multigrid(libMesh::LinearSolver<libMesh::Number> & solver)
+{
+  using libMesh::libmesh_ignore; // LibmeshPetscCall2 needs it
+  solver.set_solver_type(libMesh::CG);
+  solver.set_preconditioner_type(libMesh::AMG_PRECOND);
+  auto * petsc = dynamic_cast<libMesh::PetscLinearSolver<libMesh::Number> *>(&solver);
+  if (!petsc)
+    throw std::runtime_error("multigrid is asked of PETSc, and libMesh's solver here is another");
+  const auto & comm = solver.comm();
+  PC pc;
+  PetscOptions own;
+  LibmeshPetscCall2(comm, KSPGetPC(petsc->ksp(), &pc));
+  LibmeshPetscCall2(comm, PetscOptionsCreate(&own));
+  for (const auto & [name, value] : {std::pair{"-pc_hypre_boomeramg_coarsen_type", "HMIS"}, {"-pc_hypre_boomeramg_interp_type", "ext+i"},
+                                     {"-pc_hypre_boomeramg_P_max", "4"}, {"-pc_hypre_boomeramg_strong_threshold", "0.5"}})
+    LibmeshPetscCall2(comm, PetscOptionsSetValue(own, name, value));
+  LibmeshPetscCall2(comm, PetscOptionsPush(own));
+  LibmeshPetscCall2(comm, PCSetFromOptions(pc));
+  LibmeshPetscCall2(comm, PetscOptionsPop());
+  LibmeshPetscCall2(comm, PetscOptionsDestroy(&own));
+}
+
 } // namespace
 
 std::vector<Real> solve_laplace(libMesh::MeshBase & mesh, const std::map<libMesh::boundary_id_type, SideValue> & values,
-                                const Source & source)
+                                const Source & source, Solver how)
 {
   if (mesh.n_processors() != 1)
     throw std::runtime_error("the field is solved on one rank");
   if (!mesh.is_prepared())
     throw std::invalid_argument("the mesh to solve on is not prepared for use");
+  const libMesh::Elem * first = nullptr; // looked up once: where cells were deleted, elements_begin() steps over every empty place, each time
   for (const auto * cell : mesh.element_ptr_range())
-    if (cell->type() != (*mesh.elements_begin())->type())
+    if (first = first ? first : cell; cell->type() != first->type())
       throw std::invalid_argument("the mesh to solve on has cells of more than one type");
     else if (!(scaled_jacobian(*cell) > 0))
       throw std::invalid_argument("cell " + std::to_string(cell->id()) + " is flat or turned over");
@@ -168,11 +195,19 @@ std::vector<Real> solve_laplace(libMesh::MeshBase & mesh, const std::map<libMesh
   system.matrix->close();
   system.rhs->close();
 
-  // a factorisation, and a step or two of GMRES that takes out its round-off
   auto & solver = *system.get_linear_solver();
-  solver.set_solver_type(libMesh::GMRES);
-  solver.set_preconditioner_type(libMesh::LU_PRECOND);
-  solver.solve(*system.matrix, *system.solution, *system.rhs, 1e-13, 50);
+  if (how == Solver::multigrid)
+    {
+      ask_for_multigrid(solver);
+      solver.solve(*system.matrix, *system.solution, *system.rhs, quadratic ? 1e-13 : 1e-10, 1000);
+    }
+  else
+    {
+      // a factorisation, and a step or two of GMRES that takes out its round-off
+      solver.set_solver_type(libMesh::GMRES);
+      solver.set_preconditioner_type(libMesh::LU_PRECOND);
+      solver.solve(*system.matrix, *system.solution, *system.rhs, 1e-13, 50);
+    }
   if (solver.get_converged_reason() < 0)
     throw std::runtime_error("the field's linear system was not solved");
   system.solution->close();
@@ -186,7 +221,7 @@ std::vector<Real> solve_laplace(libMesh::MeshBase & mesh, const std::map<libMesh
 }
 
 std::vector<Real> solve_field(libMesh::MeshBase & mesh, const std::vector<libMesh::boundary_id_type> & wall,
-                              const std::vector<libMesh::boundary_id_type> & outer)
+                              const std::vector<libMesh::boundary_id_type> & outer, Solver solver)
 {
   if (wall.empty() || outer.empty())
     throw std::invalid_argument("a field needs a side set for the wall and one for the outer side");
@@ -198,15 +233,15 @@ std::vector<Real> solve_field(libMesh::MeshBase & mesh, const std::vector<libMes
       throw std::invalid_argument("side set " + std::to_string(set) + " is named as the wall and as the outer side");
     else
       values[set] = [](const Point &) { return 1; };
-  return solve_laplace(mesh, values);
+  return solve_laplace(mesh, values, {}, solver);
 }
 
-std::vector<Real> solve_poisson(libMesh::MeshBase & mesh, const std::vector<libMesh::boundary_id_type> & wall)
+std::vector<Real> solve_poisson(libMesh::MeshBase & mesh, const std::vector<libMesh::boundary_id_type> & wall, Solver solver)
 {
   std::map<libMesh::boundary_id_type, SideValue> values;
   for (const auto set : wall)
     values[set] = [](const Point &) { return 0; };
-  return solve_laplace(mesh, values, [](const Point &) { return 1; });
+  return solve_laplace(mesh, values, [](const Point &) { return 1; }, solver);
 }
 
 std::vector<RealGradient> nodal_gradient(const libMesh::MeshBase & mesh, const Columns & columns,
