@@ -1,6 +1,6 @@
 # Multigrid, ranks and the smooth direction
 
-The sprint of `docs/SPRINT-eikonal.md`. So far: steps G1 and G2.
+The sprint of `docs/SPRINT-eikonal.md`. So far: steps G1 to G3. **The recommendation at the end of G2 is replaced by the one at the end of G3.**
 
 ## G1: three multigrid packages on their defaults
 
@@ -211,3 +211,87 @@ HEX8, 912,673 nodes, first cell 1e-5. [measured, `data/tolerance-alone.txt`]
 
 **ML on its defaults, with a tolerance of 1e-10 for linear cells and 1e-13 for QUAD9; hypre by setting 11 as the reserve; both to go through G3.** Multigrid is wanted for 3D, and there ML is the faster by a quarter at 1e-10, on two thirds of the memory. In the plane setting 11 is the better, but CHOLMOD beats both there.
 Two things could turn it round, and G3 and part K will show them: hypre's iterations grow less on thin cells, and ML is old code that has not been tried on several ranks. The choice is the user's.
+
+## G3: two million nodes, and real shapes
+
+**What it is for.** G1 and G2 used rings and shells of up to 912,673 nodes in 3D. Do the two packages hold at two million, and on the shapes we make meshes for?
+
+**In short.** Yes, both, everywhere. Bars A1, A2 and A3 are met. ML is a quarter faster in 3D; hypre takes a half to a quarter of ML's iterations on the flare and the cone. **ML's makers have retired it, so hypre is now the one recommended.**
+
+### Two million nodes in 3D
+
+HEX8, a tolerance of 1e-10. "hypre" is setting 11 of G2 from here on. [measured, 2026-12-29]
+
+```sh
+run="bin/dev python3 experiments/eikonal/tuning.py --reach --setting ml --setting hypre-hmis-0.5 --rtol 1e-10"           # under bash
+$run --jobs 1 --mesh "hex8 48 1e-5" --mesh "hex8 96 1e-5" --mesh "hex8 126 1e-5"                 # data/reach-alone.txt: one at a time, 2 minutes
+$run --jobs 3 --mesh "hex8 48 1e-3" --mesh "hex8 96 1e-3" --mesh "hex8 126 1e-3" --mesh "hex8 48 1e-7" --mesh "hex8 96 1e-7" --mesh "hex8 126 1e-7"      # data/reach.txt: 2 minutes
+```
+
+| first cell | nodes | ML: iterations, time, memory | hypre: iterations, time, memory |
+|:--|--:|:--|:--|
+| 1e-5, alone | 117,649 | 31, 1.2 s, 0.21 GB | 27, 1.4 s, 0.31 GB |
+| | 912,673 | 43, 11.8 s, 1.30 GB | 42, 15.6 s, 2.07 GB |
+| | 2,048,383 | 50, 30.3 s, 2.77 GB | 49, 39.4 s, 4.59 GB |
+| 1e-3, three at once | 2,048,383 | 18, 19 s, 2.77 GB | 17, 25 s, 4.63 GB |
+| 1e-7, three at once | 2,048,383 | 58, 33 s, 2.77 GB | 51, 40 s, 4.56 GB |
+
+- **A2 is met.** Over the three sizes at 1e-5 the time grows as N^1.12 for ML and N^1.16 for hypre, where the bar is N^1.3; between the last two as N^1.16 and N^1.14. Memory grows as N^0.9. A direct solve would want some 35 GB there [inferred, B4].
+- A direct solve does not reach this size, so A1 is not read. The error against the exact field goes on falling at order 2.
+
+### Real shapes
+
+The made-up flare and the double cone behind a block, each on the three meshes that its job makes, and in space the box of three walls and a shell. Poisson's field, and the field that the generator follows (0 on the wall, 1 outside).
+
+```sh
+bin/dev python3 experiments/eikonal/shapes.py out/baseline            # data/shapes.txt: up to five at once, 3 minutes; the meshes are those of experiments/baseline.sh
+```
+
+**The mesh's own error, where there is no exact field.** `shape_solve` cuts every cell into 4, or 8 in space, and CHOLMOD solves on that. What the field changes by at the first mesh's nodes is taken for the mesh's error. On the shell, which has an exact field, this gives 0.48 of the true error
+(4.98e-4 for 1.04e-3 at 68,921 nodes), since the outline is not made rounder. So A1 is asked about twice as strictly there. On the cone the change falls only as the cell to the power 0.6 to 0.8, so there it is under half of the true error [inferred].
+
+Times are loose. [measured, 2026-12-29]
+
+| shape, nodes | field | own error | CHOLMOD | ML: iterations, time, A1 | hypre: iterations, time, A1 |
+|:--|:--|--:|--:|:--|:--|
+| flare, 43,179 | Poisson | 8.9e-8 | 0.14 s | 48, 0.35 s, 5.0e-6 | 19, 0.23 s, 1.6e-6 |
+| | generator's | 3.1e-4 | 0.13 s | 40, 0.30 s, 3.8e-6 | 20, 0.22 s, 1.3e-6 |
+| flare, 684,873 | Poisson | 1.6e-8 | 2.8 s | 82, 7.9 s, 2.2e-5 | 41, 5.5 s, 6.6e-6 |
+| | generator's | 2.3e-5 | 2.8 s | 81, 7.8 s, 5.9e-5 | 43, 5.5 s, 8.2e-5 |
+| double cone, 57,276 | Poisson | 9.7e-8 | 0.19 s | 61, 0.59 s, 2.4e-6 | 15, 0.29 s, 9.3e-8 |
+| | generator's | 1.9e-3 | 0.22 s | 49, 0.47 s, 8.4e-7 | 15, 0.27 s, 6.7e-8 |
+| double cone, 908,901 | Poisson | 3.3e-8 | 3.8 s | 87, 11 s, 6.7e-6 | 28, 6.1 s, 3.3e-7 |
+| | generator's | 8.3e-4 | 3.5 s | 80, 11 s, 1.4e-6 | 27, 5.6 s, 2.9e-7 |
+| box of three walls, 68,921 | Poisson | 1.7e-4 | 2.7 s | 14, 0.54 s, 1.7e-7 | 14, 0.68 s, 3.4e-7 |
+| shell, 68,921 | Poisson | 5.0e-4 | 2.3 s | 13, 0.55 s, 7.2e-7 | 14, 0.72 s, 4.7e-7 |
+| | generator's | 3.6e-4 | 2.3 s | 13, 0.54 s, 2.5e-6 | 14, 0.69 s, 6.7e-7 |
+
+- **A1 is met on every shape, by both,** with 12 times to spare or more; the middle and smaller meshes left out of the table are in the data. 72 solves, none failed.
+- **On the flare and the cone hypre takes a quarter to a half of ML's iterations** and is the faster; CHOLMOD beats both, as before in the plane.
+- **The generator's field can not be asked for on the box:** its outer sides touch its walls, and the nodes they share would have to be 0 and 1. The shell stands in for it.
+- **Our real shapes are all in the plane so far.** In 3D only smooth or square shapes were tried, on first cells of 0.0025 to 0.01 for the box and the shell of this part.
+
+### Found on the way
+
+`solve_laplace` asks for the mesh's first cell again for every cell (`src/field.C`, line 108). On a mesh whose first numbers are empty, as after cutting cells, each asking steps over all the empty places: 27.3 s in place of 0.78 s on the flare's 171,717 nodes. `shape_solve` closes the gaps. No job of ours cuts cells.
+The lookup belongs before the loop; it is left for G4, which changes that function.
+
+### The bars
+
+| bar | result |
+|:--|:--|
+| A1, the same field | met by both, on rings, shells, the box, the flare and the cone |
+| A2, two million nodes, N^1.3 | met: N^1.12 and N^1.16 |
+| A3, faster than CHOLMOD at 912,673 nodes | met: 12 and 9 times |
+| A4, a finding | iterations, time and memory by first cell, on QUAD9, and in the plane: in G1 and G2, and above in 3D |
+| A5, the default untouched | nothing in `src/` has changed |
+
+### What is recommended now
+
+**hypre by setting 11, with 1e-10 on QUAD4 and HEX8 and 1e-13 on QUAD9.** This is not what G2 said. What changed it:
+
+- **ML has no future.** Trilinos 17.0.0, of 2026-02-10, lists Epetra and ML among the packages removed. [read in its release notes, github.com/trilinos/Trilinos] They "were archived and removed from the main Trilinos repository on GitHub by the end of 2025"; MueLu replaces it. [read in a paper: "Trilinos: Enabling Scientific Computing across Diverse Hardware Architectures at Scale", arXiv:2503.08126v2]
+  PETSc's page on PCML still documents it and says nothing of this; for MueLu PETSc has no preconditioner, and our image does not have it. A choice named in our code would rest on it.
+- **hypre is steadier:** fewer iterations on the shapes that are ours.
+
+**What it costs:** in 3D about 30% more time and two thirds more memory than ML, at two million nodes 39 s for 30 s and 4.6 GB for 2.8. ML can still be had by PETSc's options while the image has it. The user chose hypre, with GAMG to fall back on (decision 9).

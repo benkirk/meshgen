@@ -1,6 +1,6 @@
 # Sprint: multigrid for the field, several ranks, and a direction that turns smoothly
 
-Status: **agreed 2026-12-29 (decision 6). G1 and G2 are done (`experiments/eikonal/REPORT.md`); G3 is next, with ML and hypre (decision 8).** This is the detour that decision 10 of `docs/SPRINT-b4-wall-distance.md`
+Status: **agreed 2026-12-29 (decision 6). G1 to G3 are done (`experiments/eikonal/REPORT.md`); G4 is next, with hypre (decision 9).** This is the detour that decision 10 of `docs/SPRINT-b4-wall-distance.md`
 names. The sprint's text, bars, decisions and amendments live here only.
 
 How to read the evidence:
@@ -86,6 +86,8 @@ All are the user's, 2026-12-29. Quotation marks hold the user's words. The rest 
 7. **G2's settings, and A1 on QUAD9.** "I agree, let's proceed with G2". Asked, and so agreed: the twelve settings and the five meshes of G1's report; A1 is read only on meshes whose own error is over 1e-9, since finer QUAD9 meshes are too near round-off; and a few
    lines in `time_poisson.C` that write its field.
 8. **What goes into G3.** "Yes I agree with the g3 plan and commit". Asked, and so agreed: ML on its defaults and hypre by setting 11 of the report both go through G3; the tolerance is 1e-10 on QUAD4 and HEX8 and 1e-13 on QUAD9. Which of the two is named in the code is not decided yet.
+9. **The package is hypre,** by setting 11 of the report. "Yes on all 3 questions. I'd like to be able to fall back to gamg but we don't need to worry about anything special right now". The three: hypre is named in the code; G4 also moves the lookup of the first cell in `solve_laplace` before its loop, which changes no result;
+   and G3's commit. Read here: GAMG is to be had by PETSc's option `-pc_type gamg`, on its defaults, with no code of its own.
 
 ## What is known at the start
 
@@ -303,3 +305,6 @@ By the planning session of 2026-12-29.
 - 2026-12-29. **G2 is done:** `experiments/eikonal/tuning.py`, its data and the report's second part. A1 (by subtracting fields) and A3 are met by ML on its defaults and by hypre with a strength threshold of 0.5, HMIS coarsening, ext+i interpolation and at most 4 entries a row; A2 waits for G3. A tolerance
   of 1e-10 is enough on QUAD4 and HEX8, and 1e-13 on QUAD9. Two settings of GAMG were stopped after 400 s on the large mesh. A correction: "No page read says anything on thin cells" is wrong, since PETSc's manual names highly stretched grids among what its parameters may not fix. ML is recommended, with hypre in
   reserve; the choice is the user's.
+- 2026-12-29. **G3 is done:** `experiments/eikonal/shape_solve.C` and `shapes.py`, their data and the report's third part. A1 is met on the made-up flare, the double cone, the box and a shell by both packages, and A2 at 2,048,383 nodes: N^1.12 for ML, N^1.16 for hypre. The mesh's own error on a shape is had by cutting its
+  cells and solving again. The generator's own field can not be set on the box, whose outer sides touch its walls; the shell took its place. **The recommendation has turned from ML to hypre,** because ML was archived by its makers by the end of 2025, which this plan's risk "ML is old code" did not know. For G4: the lookup of the
+  first cell in `solve_laplace` belongs before its loop.
