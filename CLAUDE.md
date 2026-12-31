@@ -2,9 +2,9 @@
 
 Working rules for agent sessions in this repository.
 
-## This repository will be public
+## This repository is public
 
-- A push publishes every commit ever made here. **Nothing private goes into any commit**: no code, mesh, number
+- It is at https://github.com/benkirk/meshgen. A push publishes every commit it carries, and can not be taken back. **Nothing private goes into any commit**: no code, mesh, number
   or note taken from a private repository or its run directories, unless the user has said that item may be
   published.
 - Work that needs private inputs is done outside this repository. Its results come in only as the user allows.
@@ -17,6 +17,8 @@ Working rules for agent sessions in this repository.
 - Base branch `main`. **Commit and push only when the user asks.** One step, one commit.
 - **Stage explicit paths only, never `git commit -a` or `git add -A`.** Leave untracked files alone and name them
   in your report.
+- Commits are made with the author's GitHub no-reply address (`git config user.email` in this repository), and their messages carry no
+  session link (`Claude-Session:`). `Co-Authored-By:` lines stay.
 - Checkouts are nested: `meshgen/main` is the main checkout and a worktree sits beside it as `meshgen/<topic>`
   (`git worktree add ../<topic>`), with its own build directory.
 
@@ -28,6 +30,7 @@ Working rules for agent sessions in this repository.
   code, is a diagnostic, reported with each difference explained.
 - Mark what a note rests on: measured, read in code, read in a paper, read in an abstract only, or inferred.
 - A failed or inconclusive arm keeps its record and its data.
+- A change of the code that should change no mesh is shown by `experiments/baseline.sh`, run before and after, and `experiments/same.sh` on the two.
 
 ## Docs
 

@@ -195,7 +195,7 @@ All are the user's, 2026-12-26 unless dated otherwise. Quotation marks hold the 
    many cells outside the shock as the existing mesh has at the same level; and "no better" in the solver's
    wall quantities to mean a change between the two levels within 10% of the straight-column mesh's.
 2. **When the ellipses are taken up again,** and with them the harder turn of 40 degrees (decisions 19, 20 and 29).
-3. **The repository's name.** "meshgen" is a working name.
+3. **The repository's name.** "meshgen" is a working name. **Settled 2026-12-30:** it is published as benkirk/meshgen.
 
 The plan decides these, unless the user objects. Finite elements are the generator's first field solver, and
 linear panels are the inner solver of a split field, measured in stage A. The meridian plane's own operator
@@ -678,3 +678,5 @@ Read in full or in the part cited unless marked "abstract".
 - 2026-12-29. The detour that B4's decision 10 names is planned and agreed, in a volume of its own: `docs/SPRINT-eikonal.md`. Its bars, decisions and amendments are there and are not repeated here.
 - 2026-12-30. That sprint is done (`docs/SPRINT-eikonal.md`, `experiments/eikonal/REPORT.md`). The field can be solved by multigrid, asked for by name; the direct solver stays the default. The solves run on several ranks, with the mesh whole on each, and give
   the field of one rank. Of the smooth directions measured the user chose the nonlinear form of the smoothed eikonal (decision 14 there). It is not a product yet: `mesh_distance` still writes the exact direction.
+- 2026-12-31. The repository is published, as decision 12 foresaw: "What meshgen does next is probably push to a GitHub remote. [...] This should come with a scrub of the README too" (2026-12-30). Chosen by the user from options put to them: public at once, at
+  https://github.com/benkirk/meshgen, these documents as they are, and before the push a rewrite of the commits that changed the author's address and dropped the session links. Every commit's files, date and subject are as they were; its id is not.
