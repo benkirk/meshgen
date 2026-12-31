@@ -2,7 +2,7 @@
 
 Status: **stage A, the proof in Python, is done; of stage B, the generator, steps B0 to B2 are done, B3 is paused ("we've
 accomplished a lot and I'm happy with a B3 pause for now") and B4 is done, in a volume of its own,
-`docs/SPRINT-b4-wall-distance.md`** (2026-12-29). A short sprint after it, also a volume of its own, is done too: `docs/SPRINT-eikonal.md`, multigrid for the field, several ranks, and a direction that turns smoothly at corners (2026-12-30). What follows is the user's to say. The decisions listed under "Decisions on
+`docs/SPRINT-b4-wall-distance.md`** (2026-12-29). A short sprint after it, also a volume of its own, is done too: `docs/SPRINT-eikonal.md`, multigrid for the field, several ranks, and a direction that turns smoothly at corners (2026-12-30). **Stage C, 3D, begins now, before B5 and gate B, in a volume of its own: `docs/SPRINT-3d.md`** (2026-12-31). The decisions listed under "Decisions on
 record" are the user's. Everything else is proposed.
 
 **The companion solver.** The generator is a companion to fins2, a finite element solver for high-speed
@@ -484,7 +484,7 @@ column up to the tip.
 **Risks.** At a true tip the heating grows without end as the cells shrink: nothing is read there. [I] The shock starts at the tip, so the layers can not
 follow it there. The outer shock turns sharply where the two cones' shocks meet, and the separated flow may be large and slow to settle. [I]
 
-**Stage C: 3D** (the same code).
+**Stage C: 3D** (the same code). **Planned again in `docs/SPRINT-3d.md`,** whose steps L1 to L7 take the place of C1 and C2; C3 and C4 wait. As first written:
 
 - **C1. A sphere's quarter,** first-order hexes, from the sphere builder's surface mesh: a straight-column
   shell, the field, the lines. Against the existing mesh: the fault check in 3D, the smallest scaled Jacobian
@@ -680,3 +680,5 @@ Read in full or in the part cited unless marked "abstract".
   the field of one rank. Of the smooth directions measured the user chose the nonlinear form of the smoothed eikonal (decision 14 there). It is not a product yet: `mesh_distance` still writes the exact direction.
 - 2026-12-31. The repository is published, as decision 12 foresaw: "What meshgen does next is probably push to a GitHub remote. [...] This should come with a scrub of the README too" (2026-12-30). Chosen by the user from options put to them: public at once, at
   https://github.com/benkirk/meshgen, these documents as they are, and before the push a rewrite of the commits that changed the author's address and dropped the session links. Every commit's files, date and subject are as they were; its id is not.
+- 2026-12-31. Stage C is begun early and planned again, in a volume of its own, `docs/SPRINT-3d.md`: "Yes I'd like to do this with field lines", and "I agree to the bars". It needs nothing of B5 or gate B, which stay open. New in it: sliding in 3D, as a smoothing held to the
+  field's levels. Its bars, decisions and amendments are there and are not repeated here.
