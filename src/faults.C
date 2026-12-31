@@ -112,28 +112,45 @@ std::unordered_map<dof_id_type, Real> shortest_edges(const libMesh::MeshBase & m
 // Pairs of nodes at one place: closer than a millionth of the shortest edge at either, or than round-off
 std::vector<std::pair<dof_id_type, dof_id_type>> coincident(const libMesh::MeshBase & mesh)
 {
-  Point low(1e300, 1e300, 1e300), high(-1e300, -1e300, -1e300);
   Real far = 0;
   for (const auto * n : mesh.node_ptr_range())
     for (unsigned int k = 0; k < 3; ++k)
-      {
-        low(k) = std::min(low(k), (*n)(k));
-        high(k) = std::max(high(k), (*n)(k));
-        far = std::max(far, std::abs((*n)(k)));
-      }
+      far = std::max(far, std::abs((*n)(k)));
   const Real roundoff = 1e-14 * far;
   const auto edges = shortest_edges(mesh, roundoff);
-  const auto reach = [&](dof_id_type n) {
-    const auto h = edges.find(n);
-    return std::max(roundoff, h == edges.end() ? 0 : 1e-6 * h->second);
-  };
-  Real most = 0;
+  std::vector<dof_id_type> ids;
+  std::vector<Point> points;
+  std::vector<Real> reach;
   for (const auto * n : mesh.node_ptr_range())
-    most = std::max(most, reach(n->id()));
-  if (most == 0)
-    most = std::numeric_limits<Real>::min(); // every node at the origin
+    {
+      const auto h = edges.find(n->id());
+      ids.push_back(n->id()), points.push_back(*n);
+      reach.push_back(std::max(roundoff, h == edges.end() ? 0 : 1e-6 * h->second));
+    }
+  std::vector<std::pair<dof_id_type, dof_id_type>> pairs;
+  for (const auto & [a, b] : close_pairs(points, reach))
+    pairs.emplace_back(ids[a], ids[b]);
+  return pairs;
+}
 
-  // A box of the size of a few reaches holds the nodes in it; a node looks in the boxes its reach touches.
+} // namespace
+
+std::vector<std::pair<std::size_t, std::size_t>> close_pairs(const std::vector<Point> & points, const std::vector<Real> & reach)
+{
+  if (points.size() != reach.size())
+    throw std::invalid_argument("each point has a reach");
+  Point low(1e300, 1e300, 1e300);
+  Real most = 0;
+  for (std::size_t n = 0; n < points.size(); ++n)
+    {
+      for (unsigned int k = 0; k < 3; ++k)
+        low(k) = std::min(low(k), points[n](k));
+      most = std::max(most, reach[n]);
+    }
+  if (most == 0)
+    most = std::numeric_limits<Real>::min(); // every point at the origin
+
+  // A box of the size of a few reaches holds the points in it; a point looks in the boxes its reach touches.
   const Real box = 4 * most;
   using Key = std::array<long long, 3>;
   struct Hash
@@ -146,25 +163,23 @@ std::vector<std::pair<dof_id_type, dof_id_type>> coincident(const libMesh::MeshB
       return h;
     }
   };
-  std::unordered_map<Key, std::vector<const libMesh::Node *>, Hash> boxes;
+  std::unordered_map<Key, std::vector<std::size_t>, Hash> boxes;
   const auto index = [&](Real x, unsigned int k) { return static_cast<long long>(std::floor((x - low(k)) / box)); };
-  std::vector<std::pair<dof_id_type, dof_id_type>> pairs;
-  for (const auto * n : mesh.node_ptr_range())
+  std::vector<std::pair<std::size_t, std::size_t>> pairs;
+  for (std::size_t n = 0; n < points.size(); ++n)
     {
-      const auto & x = *n;
+      const auto & x = points[n];
       for (auto i = index(x(0) - most, 0); i <= index(x(0) + most, 0); ++i)
         for (auto j = index(x(1) - most, 1); j <= index(x(1) + most, 1); ++j)
           for (auto k = index(x(2) - most, 2); k <= index(x(2) + most, 2); ++k)
             if (const auto found = boxes.find({i, j, k}); found != boxes.end())
-              for (const auto * m : found->second)
-                if ((x - *m).norm() <= std::max(reach(n->id()), reach(m->id())))
-                  pairs.emplace_back(m->id(), n->id());
+              for (const auto m : found->second)
+                if ((x - points[m]).norm() <= std::max(reach[n], reach[m]))
+                  pairs.emplace_back(m, n);
       boxes[{index(x(0), 0), index(x(1), 1), index(x(2), 2)}].push_back(n);
     }
   return pairs;
 }
-
-} // namespace
 
 const char * words(FaultKind kind)
 {

@@ -22,6 +22,7 @@
 #include <array>
 #include <cstddef>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace libMesh
@@ -78,6 +79,9 @@ libMesh::Real scaled_jacobian(const libMesh::Elem & cell);
 /// Look the whole mesh over. It need not be prepared for use, and should not have been (mesh_file.h). Throws for a cell
 /// of another type, cells of mixed dimension, a 2D mesh that leaves the plane z = 0, or a coordinate that is not a number.
 MeshReport look_over(const libMesh::MeshBase & mesh);
+
+/// The pairs of points that are closer together than the larger of the two's `reach`, the lower number first.
+std::vector<std::pair<std::size_t, std::size_t>> close_pairs(const std::vector<libMesh::Point> & points, const std::vector<libMesh::Real> & reach);
 
 } // namespace meshgen
 

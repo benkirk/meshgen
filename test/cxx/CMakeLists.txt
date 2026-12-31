@@ -1,12 +1,12 @@
 find_program(NCDUMP ncdump REQUIRED HINTS "$ENV{LIBMESH_DIR}/bin") # the layout tests look at a file with it
 find_program(MPIEXEC mpiexec REQUIRED HINTS "$ENV{LIBMESH_DIR}/bin")
 
-foreach(name mesh_file case faults field nonlinear front grid panels spacing lines competitors generator recover wall_distance)
+foreach(name surface mesh_file case faults field nonlinear front grid panels spacing lines competitors generator recover wall_distance)
   add_executable(test_${name} test_${name}.C)
   target_link_libraries(test_${name} PRIVATE meshgen)
   target_compile_definitions(test_${name} PRIVATE NCDUMP="${NCDUMP}" TEST_DATA="${PROJECT_SOURCE_DIR}/test/data")
 endforeach()
-foreach(name mesh_file case faults front grid panels recover spacing lines competitors)
+foreach(name surface mesh_file case faults front grid panels recover spacing lines competitors)
   add_test(NAME ${name} COMMAND test_${name})
 endforeach()
 # The field's, the generator's and the wall distance's tests one group at a time, so that they run side by side
@@ -20,6 +20,7 @@ set_tests_properties("nonlinear: the jacobian" PROPERTIES FAIL_REGULAR_EXPRESSIO
 foreach(group "a constant reach" "a flat wall" "a growing reach" "the p form" "nothing to do" "refusals")
   add_test(NAME "nonlinear: ${group}" COMMAND test_nonlinear "${group}")
 endforeach()
+
 
 # On several ranks, by mpiexec. A rank that throws where the others do not leaves them waiting: hence the limit
 foreach(run "field;several ranks;2" "field;several ranks;4" "field;Poisson's field over a wall;2" "nonlinear;several ranks;2" "nonlinear;several ranks;4" "nonlinear;a constant reach;2")

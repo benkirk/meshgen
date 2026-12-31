@@ -1,0 +1,81 @@
+# Bugs for plant.py, parted by empty lines: source | test | what is wrong; then the text as it is, and as it is made.
+
+surface.C | surface | a face of the cube wound the wrong way
+- side > 0 ? (d + 1) % 3 : (d + 2) % 3
++ side > 0 ? (d + 1) % 3 : (d + 1) % 3
+
+surface.C | surface | nodes at equal steps and not at equal angles, on one axis
+- std::tan(pi / 4 * at[k] / n)
++ (k == 0 ? Real(at[k]) / n : std::tan(pi / 4 * at[k] / n))
+
+surface.C | surface | a finer level's new nodes are numbered first
+- s.points = points;
++ s.points = points, std::reverse(s.points.begin(), s.points.end());
+
+surface.C | surface | an ellipsoid's nearest point is only drawn toward the origin
+- y(i) = x(i) * (axes(i) * axes(i) / (axes(i) * axes(i) + l));
++ y(i) = x(i);
+
+surface.C | surface | an ellipsoid's normal goes by a and not by a squared
+- Point(x(0) / (axes(0) * axes(0)), x(1)
++ Point(x(0) / axes(0), x(1)
+
+surface.C | surface | new nodes of a split surface stay on the chords
+- out.points.push_back(shape.onto(x));
++ out.points.push_back(x), shape.size();
+
+surface.C | surface | an edge of one quad is let through
+- if (on.size() == 1)
++ if (on.size() == 1 && on[0].quad == s.quads.size())
+
+surface.C | surface | an edge of three quads is let through
+- else if (on.size() > 2)
++ else if (on.size() > 3)
+
+surface.C | surface | quads that face opposite ways are let through
+- else if (on[0].up == on[1].up)
++ else if (on[0].up == on[1].up && on.size() > 2)
+
+surface.C | surface | a surface that faces inward is let through
+- if (!v.second && !(v.first > 0))
++ if (!v.second && v.first == 0)
+
+surface.C | surface | a piece's volume has the wrong sign
+- (x(2) - x(0)).cross(x(3) - x(1)) / 24;
++ (x(2) - x(0)).cross(x(1) - x(3)) / 24;
+
+surface.C | surface | the pieces are not told apart
+- pieces.join(o.quad, on[0].quad);
++ pieces.join(o.quad, 0);
+
+surface.C | surface | a node where pieces touch is let through
+- else if (fan[i] != its && !pinched[i])
++ else if (fan[i] != its && !pinched[i] && fan[i] == i + s.points.size() * 100)
+
+surface.C | surface | a corner turned over is taken for a sound one
+- on.cross(back) * whole / lengths : 0);
++ std::abs(on.cross(back) * whole) / lengths : 0);
+
+surface.C | surface | a flat corner is let through
+- if (!(least > flat))
++ if (least < -flat)
+
+surface.C | surface | two nodes at one place are let through
+- std::max(roundoff, 1e-6 * h) : roundoff);
++ roundoff : roundoff);
+
+surface.C | surface | a node of no quad is let through
+- if (!used[i])
++ if (!used[i] && i == 0)
+
+surface.C | surface | the neighbour's edge is one off
+- out[on[0].quad][on[0].edge] = {on[1].quad, on[1].edge};
++ out[on[0].quad][on[0].edge] = {on[1].quad, (on[1].edge + 1) % 4};
+
+surface.C | surface | areas by the diagonals only
+- out.push_back((corners + 4 * sides + 16 * at(0.5, 0.5)) / 36);
++ out.push_back(corners / 8);
+
+faults.C | faults | close points are looked for in one box only
+- for (auto i = index(x(0) - most, 0); i <= index(x(0) + most, 0); ++i)
++ for (auto i = index(x(0), 0); i <= index(x(0), 0); ++i)
