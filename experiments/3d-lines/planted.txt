@@ -111,3 +111,63 @@ recover.C | volume | a node's gradient is that of its last cell only
 volume.C | volume | the field is solved the other way round
 - phi = solve_field(mesh, {wall_side}, {outer_side}, Solver::multigrid);
 + phi = solve_field(mesh, {outer_side}, {wall_side}, Solver::multigrid);
+
+march.C | march | a step goes past the quad's edge and is folded into the next quad
+- const auto z = cell.step(y, w, over);
++ over = to - w; const auto z = cell.step(y, w, over);
+
+march.C | march | the place over an edge is taken in the quad's own sense
+- back = std::clamp(1 - along[edge], Real(0), Real(1));
++ back = std::clamp(along[edge], Real(0), Real(1));
+
+march.C | march | over an edge the third side is taken backward
+- q.u = 1 - back, q.v = 1;
++ q.u = back, q.v = 1;
+
+march.C | march | a step of second order
+- z[i] = y[i] + h / 6 * (a[i] + 2 * b[i] + 2 * c[i] + e[i]);
++ z[i] = y[i] + h * b[i] + 0 * (c[i] + e[i]);
+
+march.C | march | the direction is that of the layer below
+- h.along += (d[0][a] * (1 - w) + d[1][a] * w) * by[a];
++ h.along += d[0][a] * by[a];
+
+march.C | march | u and v change places in what a column does
+- h.rate = {xv.cross(xw) * go / climb, xw.cross(xu) * go / climb,
++ h.rate = {xw.cross(xu) * go / climb, xv.cross(xw) * go / climb,
+
+march.C | march | the rates by w are not made longer where the column leans
+- h.rate = {xv.cross(xw) * go / climb, xw.cross(xu) * go / climb, speed
++ h.rate = {xv.cross(xw) * go / (up * xw), xw.cross(xu) * go / (up * xw), speed
+
+march.C | march | the arc length is the height gained
+- speed * go.norm()};
++ speed};
+
+march.C | march | the sideways velocity's part along the field is kept
+- h.along + sideways - h.along * (sideways * h.along), up
++ h.along + sideways, up
+
+march.C | march | the sideways velocity turns the other way
+- h.along + sideways - h.along * (sideways * h.along), up
++ h.along - sideways + h.along * (sideways * h.along), up
+
+march.C | march | each column gets the first one's sideways velocity
+- const Cell cell(field, p.quad, layer, sideways[i]);
++ const Cell cell(field, p.quad, layer, sideways[0]);
+
+march.C | march | the columns are not at one height when the sideways velocity is asked for
+- now.up = layer + from;
++ now.up = layer;
+
+march.C | march | a column keeps the direction of the field and not its own
+- out.columns[i].add(now.gone[i], here.at, here.heading, here.phi);
++ out.columns[i].add(now.gone[i], here.at, here.along, here.phi);
+
+march.C | march | a column keeps the first one's place
+- out.columns[i].places.push_back(now.places[i]);
++ out.columns[i].places.push_back(now.places[0]);
+
+lines.C | march | a curve in space bends the wrong way between its points
+- const T bends = (along[k] * v - along[k + 1] * u)
++ const T bends = (along[k] * v + along[k + 1] * u)

@@ -5,6 +5,8 @@
 
 #include "outline.h"
 
+#include "libmesh/point.h"
+
 #include <functional>
 #include <vector>
 
@@ -30,27 +32,30 @@ public:
   virtual Real top() const = 0;
 };
 
-/// A curve by its arc length from the wall, through points kept with their directions and the field there.
-class Line
+/// A curve by its arc length from the wall, through points kept with their directions and the field there. T is a point: a Complex in the plane, a libMesh::Point in space.
+template <class T>
+class Curve
 {
 public:
   using Real = libMesh::Real;
 
-  void add(Real s, Complex at, Complex along, Real phi);
+  void add(Real s, T at, T along, Real phi);
 
   Real length() const { return s.back(); }
-  Complex at(Real distance) const;
-  Complex way(Real distance) const; ///< the direction there, a unit vector
+  T at(Real distance) const;
+  T way(Real distance) const; ///< the direction there, a unit vector
   Real phi(Real distance) const;
   /// Where on it the field has a value; the field grows along a line.
   Real distance(Real phi) const;
 
   std::vector<Real> s, field;
-  std::vector<Complex> points, along;
+  std::vector<T> points, along;
 
 private:
   std::size_t piece(const std::vector<Real> & in, Real value) const;
 };
+
+using Line = Curve<Complex>;
 
 struct Tracing
 {

@@ -1,7 +1,7 @@
 find_program(NCDUMP ncdump REQUIRED HINTS "$ENV{LIBMESH_DIR}/bin") # the layout tests look at a file with it
 find_program(MPIEXEC mpiexec REQUIRED HINTS "$ENV{LIBMESH_DIR}/bin")
 
-foreach(name surface volume mesh_file case faults field nonlinear front grid panels spacing lines competitors generator recover wall_distance)
+foreach(name surface volume march mesh_file case faults field nonlinear front grid panels spacing lines competitors generator recover wall_distance)
   add_executable(test_${name} test_${name}.C)
   target_link_libraries(test_${name} PRIVATE meshgen)
   target_compile_definitions(test_${name} PRIVATE NCDUMP="${NCDUMP}" TEST_DATA="${PROJECT_SOURCE_DIR}/test/data")
@@ -23,6 +23,9 @@ endforeach()
 
 foreach(group "straight columns" "a solid shell" "the exact field" "the field between spheres" "the field between ellipsoids" "refusals")
   add_test(NAME "volume: ${group}" COMMAND test_volume "${group}")
+endforeach()
+foreach(group "a curve in space" "over an edge" "the steps alone" "what a column keeps" "lines between spheres" "lines between ellipsoids" "a sideways velocity" "refusals")
+  add_test(NAME "march: ${group}" COMMAND test_march "${group}")
 endforeach()
 
 

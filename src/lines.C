@@ -49,45 +49,54 @@ Real between(const std::vector<Real> & xs, const std::vector<Real> & ys, std::si
   return sum;
 }
 
+Real size(Complex z) { return std::abs(z); }
+Real size(const libMesh::Point & x) { return x.norm(); }
+
 } // namespace
 
-void Line::add(Real distance, Complex at, Complex way, Real phi)
+template <class T>
+void Curve<T>::add(Real distance, T at, T way, Real phi)
 {
   if (!s.empty() && !(distance > s.back()))
     throw std::invalid_argument("a line's points go on from its last");
   s.push_back(distance), points.push_back(at), along.push_back(way), field.push_back(phi);
 }
 
-std::size_t Line::piece(const std::vector<Real> & in, Real value) const
+template <class T>
+std::size_t Curve<T>::piece(const std::vector<Real> & in, Real value) const
 {
   if (in.size() < 2)
     throw std::invalid_argument("a line of one point");
   return std::upper_bound(in.begin() + 1, in.end() - 1, value) - in.begin() - 1;
 }
 
-Complex Line::at(Real distance) const
+template <class T>
+T Curve<T>::at(Real distance) const
 {
   const std::size_t k = piece(s, distance);
   const Real h = s[k + 1] - s[k], u = std::clamp((distance - s[k]) / h, Real(0), Real(1)), v = 1 - u;
   // Hermite's cubic, written from the nearer end so that a point kept is a point returned
-  const Complex chord = points[k + 1] - points[k];
-  const Complex bends = (along[k] * v - along[k + 1] * u) * (u * v * h);
+  const T chord = points[k + 1] - points[k];
+  const T bends = (along[k] * v - along[k + 1] * u) * (u * v * h);
   return u <= 0.5 ? points[k] + chord * (u * u * (3 - 2 * u)) + bends : points[k + 1] - chord * (v * v * (3 - 2 * v)) + bends;
 }
 
-Complex Line::way(Real distance) const
+template <class T>
+T Curve<T>::way(Real distance) const
 {
   const std::size_t k = piece(s, distance);
   const Real h = s[k + 1] - s[k], u = std::clamp((distance - s[k]) / h, Real(0), Real(1)), v = 1 - u;
   if (u == 0 || u == 1)
     return u == 0 ? along[k] : along[k + 1];
-  const Complex slope = (points[k + 1] - points[k]) / h * (6 * u * v) + along[k] * (v * (1 - 3 * u)) + along[k + 1] * (u * (1 - 3 * v));
-  return slope / std::abs(slope);
+  const T slope = (points[k + 1] - points[k]) / h * (6 * u * v) + along[k] * (v * (1 - 3 * u)) + along[k + 1] * (u * (1 - 3 * v));
+  return slope / size(slope);
 }
 
-Real Line::phi(Real distance) const { return between(s, field, piece(s, distance), distance); }
+template <class T>
+Real Curve<T>::phi(Real distance) const { return between(s, field, piece(s, distance), distance); }
 
-Real Line::distance(Real value) const
+template <class T>
+Real Curve<T>::distance(Real value) const
 {
   if (value <= field.front())
     return 0;
@@ -108,6 +117,9 @@ Real Line::distance(Real value) const
     }
   return (a + b) / 2;
 }
+
+template class Curve<Complex>;
+template class Curve<libMesh::Point>;
 
 void trace(const Chart & chart, Real foot, Real up, Line & line, const Tracing & how)
 {

@@ -1,0 +1,48 @@
+ellipsoids n 16 steps 4 first 1e-04 | nodes 26146 | direction, degrees: rms 0.13133 most 0.5803 | line's end: rms 4.7143e-03 most 9.9986e-03, in spacings 0.0477 | straight columns' ends off 0.221 | crossings 2327
+    on a seam       188 lines | direction rms 0.14865 most 0.5803 | end rms 4.5298e-03 most 8.7737e-03
+    one quad off    336 lines | direction rms 0.12304 most 0.4048 | end rms 4.4111e-03 most 7.6957e-03
+    2 or 3          528 lines | direction rms 0.11713 most 0.3398 | end rms 4.5200e-03 most 8.1152e-03
+    4 or more       486 lines | direction rms 0.14375 most 0.3601 | end rms 5.1717e-03 most 9.9986e-03
+    the worst line starts at (1.925, 0.191, -0.134) | the gradient itself is off the normal by 0.335 degrees on the wall, 0.326 outside | shell and field 0.4 s, march 0.1 s, 0.10 GB
+ellipsoids n 32 steps 4 first 1e-04 | nodes 202818 | direction, degrees: rms 0.03277 most 0.2434 | line's end: rms 1.2349e-03 most 3.6539e-03, in spacings 0.0348 | straight columns' ends off 0.221 | crossings 13787
+    on a seam       380 lines | direction rms 0.04595 most 0.2434 | end rms 1.2617e-03 most 2.9205e-03
+    one quad off    720 lines | direction rms 0.03505 most 0.1482 | end rms 1.2643e-03 most 3.6539e-03
+    2 or 3         1296 lines | direction rms 0.02931 most 0.1159 | end rms 1.1293e-03 most 2.9372e-03
+    4 or more      3750 lines | direction rms 0.03184 most 0.0835 | end rms 1.2612e-03 most 2.7530e-03
+    the worst line starts at (-1.148, 0.520, 0.443) | the gradient itself is off the normal by 0.084 degrees on the wall, 0.138 outside | shell and field 3.5 s, march 0.4 s, 0.47 GB
+ellipsoids n 48 steps 4 first 1e-04 | nodes 677474 | direction, degrees: rms 0.01464 most 0.1548 | line's end: rms 5.7767e-04 most 1.8913e-03, in spacings 0.0271 | straight columns' ends off 0.221 | crossings 41210
+    on a seam       572 lines | direction rms 0.02439 most 0.1548 | end rms 6.0449e-04 most 1.4857e-03
+    one quad off   1104 lines | direction rms 0.01733 most 0.0850 | end rms 5.9625e-04 most 1.8872e-03
+    2 or 3         2064 lines | direction rms 0.01417 most 0.0644 | end rms 5.6614e-04 most 1.8913e-03
+    4 or more     10086 lines | direction rms 0.01365 most 0.0450 | end rms 5.7638e-04 most 1.3074e-03
+    the worst line starts at (-1.122, 0.525, -0.448) | the gradient itself is off the normal by 0.037 degrees on the wall, 0.087 outside | shell and field 11.9 s, march 1.3 s, 1.48 GB
+spheres n 16 steps 4 first 1e-04 | nodes 26146 | direction, degrees: rms 0.05724 most 0.4773 | line's end: rms 1.6799e-03 most 8.1375e-03, in spacings 0.0446 | straight columns' ends off 0.000 | crossings 2128
+    on a seam       188 lines | direction rms 0.11000 most 0.4773 | end rms 3.3688e-03 most 8.1375e-03
+    one quad off    336 lines | direction rms 0.07558 most 0.2217 | end rms 2.1517e-03 most 4.0763e-03
+    2 or 3          528 lines | direction rms 0.03878 most 0.1416 | end rms 1.0759e-03 most 2.5675e-03
+    4 or more       486 lines | direction rms 0.01021 most 0.0419 | end rms 2.8633e-04 most 7.5803e-04
+    the worst line starts at (-0.502, 0.612, 0.612) | the gradient itself is off the normal by 0.110 degrees on the wall, 0.110 outside | shell and field 0.4 s, march 0.0 s, 0.11 GB
+spheres n 32 steps 4 first 1e-04 | nodes 202818 | direction, degrees: rms 0.01680 most 0.2155 | line's end: rms 5.1253e-04 most 4.0599e-03, in spacings 0.0445 | straight columns' ends off 0.000 | crossings 7877
+    on a seam       380 lines | direction rms 0.03921 most 0.2155 | end rms 1.2164e-03 most 4.0599e-03
+    one quad off    720 lines | direction rms 0.02774 most 0.0994 | end rms 8.5114e-04 most 2.0450e-03
+    2 or 3         1296 lines | direction rms 0.01821 most 0.0735 | end rms 5.4715e-04 most 1.4857e-03
+    4 or more      3750 lines | direction rms 0.00668 most 0.0386 | end rms 1.9502e-04 most 7.4387e-04
+    the worst line starts at (-0.595, 0.595, -0.540) | the gradient itself is off the normal by 0.035 degrees on the wall, 0.035 outside | shell and field 3.6 s, march 0.4 s, 0.48 GB
+spheres n 48 steps 4 first 1e-04 | nodes 677474 | direction, degrees: rms 0.00812 most 0.1374 | line's end: rms 2.4707e-04 most 2.6886e-03, in spacings 0.0442 | straight columns' ends off 0.000 | crossings 17859
+    on a seam       572 lines | direction rms 0.02177 most 0.1374 | end rms 6.5953e-04 most 2.6886e-03
+    one quad off   1104 lines | direction rms 0.01505 most 0.0625 | end rms 4.6491e-04 most 1.3432e-03
+    2 or 3         2064 lines | direction rms 0.01052 most 0.0464 | end rms 3.2164e-04 most 9.8141e-04
+    4 or more     10086 lines | direction rms 0.00401 most 0.0273 | end rms 1.1910e-04 most 5.4865e-04
+    the worst line starts at (0.590, 0.552, 0.590) | the gradient itself is off the normal by 0.017 degrees on the wall, 0.017 outside | shell and field 12.1 s, march 1.1 s, 1.48 GB
+ellipsoids n 32 steps 2 first 1e-04 | nodes 202818 | direction, degrees: rms 0.03277 most 0.2434 | line's end: rms 1.2349e-03 most 3.6539e-03, in spacings 0.0348 | straight columns' ends off 0.221 | crossings 13787
+    on a seam       380 lines | direction rms 0.04595 most 0.2434 | end rms 1.2617e-03 most 2.9205e-03
+    one quad off    720 lines | direction rms 0.03505 most 0.1482 | end rms 1.2643e-03 most 3.6539e-03
+    2 or 3         1296 lines | direction rms 0.02931 most 0.1159 | end rms 1.1293e-03 most 2.9372e-03
+    4 or more      3750 lines | direction rms 0.03184 most 0.0835 | end rms 1.2612e-03 most 2.7530e-03
+    the worst line starts at (-1.148, 0.520, 0.443) | the gradient itself is off the normal by 0.084 degrees on the wall, 0.138 outside | shell and field 3.6 s, march 0.3 s, 0.48 GB
+ellipsoids n 32 steps 8 first 1e-04 | nodes 202818 | direction, degrees: rms 0.03277 most 0.2434 | line's end: rms 1.2349e-03 most 3.6539e-03, in spacings 0.0348 | straight columns' ends off 0.221 | crossings 13787
+    on a seam       380 lines | direction rms 0.04595 most 0.2434 | end rms 1.2617e-03 most 2.9205e-03
+    one quad off    720 lines | direction rms 0.03505 most 0.1482 | end rms 1.2643e-03 most 3.6539e-03
+    2 or 3         1296 lines | direction rms 0.02931 most 0.1159 | end rms 1.1293e-03 most 2.9372e-03
+    4 or more      3750 lines | direction rms 0.03184 most 0.0835 | end rms 1.2612e-03 most 2.7530e-03
+    the worst line starts at (-1.148, 0.520, 0.443) | the gradient itself is off the normal by 0.084 degrees on the wall, 0.138 outside | shell and field 3.5 s, march 0.7 s, 0.48 GB
