@@ -79,3 +79,35 @@ surface.C | surface | areas by the diagonals only
 faults.C | faults | close points are looked for in one box only
 - for (auto i = index(x(0) - most, 0); i <= index(x(0) + most, 0); ++i)
 + for (auto i = index(x(0), 0); i <= index(x(0), 0); ++i)
+
+volume.C | volume | the pairing by the way to the origin, not by the normal
+- const Point normal = body.normal(foot), end
++ const Point normal = body.normal(foot).unit() * 0 + foot.unit(), end
+
+volume.C | volume | the shell's last layer is not put on the outer surface
+- end = outer.onto(foot + normal * way_out(outer, foot, normal));
++ end = foot + normal * way_out(outer, foot, normal) * (1 - 1e-9);
+
+volume.C | volume | a cell's upper nodes are those of the layer below
+- e->set_node(4 + k, mesh.node_ptr(node(quads[q][k], j + 1)));
++ e->set_node(4 + k, mesh.node_ptr(node(quads[q][k], j + 1 == up - 1 ? j : j + 1)));
+
+volume.C | volume | the outer side set is on the wrong side of its cells
+- sets.add_side(e, 5, outer_side);
++ sets.add_side(e, 0, outer_side);
+
+volume.C | volume | the direction is left as recovered on the wall and outside
+- direction[n] = normal;
++ direction[n] = direction[n].unit();
+
+volume.C | volume | a shell with faults is let through
+- !r.faults.empty())
++ r.faults.size() > 1000000)
+
+recover.C | volume | a node's gradient is that of its last cell only
+- gradient[cell->node_id(n)] += (across
++ gradient[cell->node_id(n)] = cells[cell->node_id(n)] * RealGradient() + (across
+
+volume.C | volume | the field is solved the other way round
+- phi = solve_field(mesh, {wall_side}, {outer_side}, Solver::multigrid);
++ phi = solve_field(mesh, {outer_side}, {wall_side}, Solver::multigrid);

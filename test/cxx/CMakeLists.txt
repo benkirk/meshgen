@@ -1,7 +1,7 @@
 find_program(NCDUMP ncdump REQUIRED HINTS "$ENV{LIBMESH_DIR}/bin") # the layout tests look at a file with it
 find_program(MPIEXEC mpiexec REQUIRED HINTS "$ENV{LIBMESH_DIR}/bin")
 
-foreach(name surface mesh_file case faults field nonlinear front grid panels spacing lines competitors generator recover wall_distance)
+foreach(name surface volume mesh_file case faults field nonlinear front grid panels spacing lines competitors generator recover wall_distance)
   add_executable(test_${name} test_${name}.C)
   target_link_libraries(test_${name} PRIVATE meshgen)
   target_compile_definitions(test_${name} PRIVATE NCDUMP="${NCDUMP}" TEST_DATA="${PROJECT_SOURCE_DIR}/test/data")
@@ -19,6 +19,10 @@ add_test(NAME "nonlinear: the jacobian" COMMAND test_nonlinear "the jacobian" -n
 set_tests_properties("nonlinear: the jacobian" PROPERTIES FAIL_REGULAR_EXPRESSION "J\\|\\|_F = [0-9.]+(e-0[0-6]|e[+]|,);is not looked at;FAILED") # over 1e-6 of the Jacobian
 foreach(group "a constant reach" "a flat wall" "a growing reach" "the p form" "nothing to do" "refusals")
   add_test(NAME "nonlinear: ${group}" COMMAND test_nonlinear "${group}")
+endforeach()
+
+foreach(group "straight columns" "a solid shell" "the exact field" "the field between spheres" "the field between ellipsoids" "refusals")
+  add_test(NAME "volume: ${group}" COMMAND test_volume "${group}")
 endforeach()
 
 
