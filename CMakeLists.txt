@@ -14,7 +14,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 include(cmake/LibMesh.cmake)
 
 add_library(meshgen STATIC src/analytic.C src/bodies.C src/case.C src/columns.C src/compare.C src/competitors.C src/faults.C src/field.C src/front.C src/generator.C
-                           src/grid.C src/lines.C src/march.C src/mesh_file.C src/nonlinear.C src/outline.C src/panels.C src/recover.C src/shell.C src/slide.C src/spacing.C src/surface.C src/volume.C src/wall_distance.C)
+                           src/grid.C src/grow.C src/lines.C src/march.C src/mesh_file.C src/nonlinear.C src/outline.C src/panels.C src/recover.C src/shell.C src/slide.C src/spacing.C src/surface.C src/volume.C src/wall_distance.C)
 target_include_directories(meshgen PUBLIC src)
 target_link_libraries(meshgen PUBLIC libmesh)
 target_compile_options(meshgen PUBLIC -Wall -Wextra -Wno-psabi)

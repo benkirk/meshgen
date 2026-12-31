@@ -1,0 +1,55 @@
+ellipsoids n 48, 3 levels, lines: made in 17.2 s; columns from 0.740 to 1.300 long, first cell 7.40e-05
+  level 0: 12 quads a face, 12 layers, 11258 nodes | faults 0 | off the body 1.4e-16, off the outer surface 3.2e-16
+           smallest scaled Jacobian 0.665, the wall's own smallest corner 0.668 | growth 2.074 | skew, degrees: most 13.80 rms 5.56, outside most 7.29 rms 5.13
+           areas, wall then outside: variation 0.244 0.119 | most over least 2.79 1.59 | neighbours 1.198 1.144
+  level 1: 24 quads a face, 24 layers, 86450 nodes | faults 0 | off the body 2.3e-16, off the outer surface 3.2e-16
+           smallest scaled Jacobian 0.646, the wall's own smallest corner 0.647 | growth 1.440 | skew, degrees: most 10.80 rms 3.31, outside most 3.75 rms 2.56
+           areas, wall then outside: variation 0.245 0.120 | most over least 2.84 1.64 | neighbours 1.109 1.079
+  level 2: 48 quads a face, 48 layers, 677474 nodes | faults 0 | off the body 2.3e-16, off the outer surface 3.3e-16
+           smallest scaled Jacobian 0.636, the wall's own smallest corner 0.636 | growth 1.200 | skew, degrees: most 9.61 rms 2.52, outside most 1.91 rms 1.28
+           areas, wall then outside: variation 0.245 0.121 | most over least 2.85 1.66 | neighbours 1.056 1.041
+  no faults; levels nested to the bit; 20.8 s in all, 1.48 GB
+ellipsoids n 64, 3 levels, lines: made in 42.0 s; columns from 0.740 to 1.300 long, first cell 7.40e-05
+  level 0: 16 quads a face, 16 layers, 26146 nodes | faults 0 | off the body 2.3e-16, off the outer surface 2.7e-16
+           smallest scaled Jacobian 0.655, the wall's own smallest corner 0.657 | growth 2.074 | skew, degrees: most 10.64 rms 4.18, outside most 5.36 rms 3.82
+           areas, wall then outside: variation 0.244 0.120 | most over least 2.82 1.61 | neighbours 1.156 1.113
+  level 1: 32 quads a face, 32 layers, 202818 nodes | faults 0 | off the body 2.3e-16, off the outer surface 3.2e-16
+           smallest scaled Jacobian 0.641, the wall's own smallest corner 0.641 | growth 1.440 | skew, degrees: most 8.07 rms 2.55, outside most 2.75 rms 1.91
+           areas, wall then outside: variation 0.245 0.120 | most over least 2.85 1.65 | neighbours 1.083 1.060
+  level 2: 64 quads a face, 64 layers, 1597570 nodes | faults 0 | off the body 2.3e-16, off the outer surface 3.2e-16
+           smallest scaled Jacobian 0.633, the wall's own smallest corner 0.633 | growth 1.200 | skew, degrees: most 7.08 rms 2.00, outside most 1.39 rms 0.95
+           areas, wall then outside: variation 0.245 0.121 | most over least 2.85 1.66 | neighbours 1.043 1.031
+  no faults; levels nested to the bit; 54.3 s in all, 3.42 GB
+ellipsoids n 64, 3 levels, straight: made in 8.6 s; columns from 0.740 to 1.300 long, first cell 7.40e-05
+  level 0: 16 quads a face, 16 layers, 26146 nodes | faults 0 | off the body 2.3e-16, off the outer surface 2.5e-16
+           smallest scaled Jacobian 0.655, the wall's own smallest corner 0.657 | growth 2.074 | skew, degrees: most 17.96 rms 5.78, outside most 17.96 rms 9.59
+           areas, wall then outside: variation 0.244 0.158 | most over least 2.82 2.04 | neighbours 1.156 1.131
+  level 1: 32 quads a face, 32 layers, 202818 nodes | faults 0 | off the body 2.3e-16, off the outer surface 2.5e-16
+           smallest scaled Jacobian 0.641, the wall's own smallest corner 0.641 | growth 1.440 | skew, degrees: most 15.91 rms 4.47, outside most 15.91 rms 8.94
+           areas, wall then outside: variation 0.245 0.160 | most over least 2.85 2.13 | neighbours 1.083 1.065
+  level 2: 64 quads a face, 64 layers, 1597570 nodes | faults 0 | off the body 2.3e-16, off the outer surface 2.5e-16
+           smallest scaled Jacobian 0.633, the wall's own smallest corner 0.633 | growth 1.200 | skew, degrees: most 15.03 rms 4.05, outside most 15.03 rms 8.77
+           areas, wall then outside: variation 0.245 0.160 | most over least 2.85 2.16 | neighbours 1.043 1.032
+  no faults; levels nested to the bit; 20.9 s in all, 1.60 GB
+spheres n 48, 3 levels, lines: made in 17.4 s; columns from 1.000 to 1.000 long, first cell 1.00e-04
+  level 0: 12 quads a face, 12 layers, 11258 nodes | faults 0 | off the body 2.5e-16, off the outer surface 3.3e-16 | symmetries kept to 7.4e-10
+           smallest scaled Jacobian 0.863, the wall's own smallest corner 0.868 | growth 2.074 | skew, degrees: most 6.76 rms 5.03, outside most 6.74 rms 5.03
+           areas, wall then outside: variation 0.087 0.087 | most over least 1.32 1.32 | neighbours 1.104 1.104
+  level 1: 24 quads a face, 24 layers, 86450 nodes | faults 0 | off the body 2.7e-16, off the outer surface 3.8e-16 | symmetries kept to 7.8e-10
+           smallest scaled Jacobian 0.865, the wall's own smallest corner 0.866 | growth 1.440 | skew, degrees: most 3.46 rms 2.52, outside most 3.43 rms 2.52
+           areas, wall then outside: variation 0.089 0.089 | most over least 1.37 1.37 | neighbours 1.059 1.058
+  level 2: 48 quads a face, 48 layers, 677474 nodes | faults 0 | off the body 2.7e-16, off the outer surface 5.4e-16 | symmetries kept to 7.9e-10
+           smallest scaled Jacobian 0.866, the wall's own smallest corner 0.866 | growth 1.200 | skew, degrees: most 1.77 rms 1.26, outside most 1.69 rms 1.26
+           areas, wall then outside: variation 0.089 0.090 | most over least 1.39 1.39 | neighbours 1.031 1.060
+  no faults; levels nested to the bit; 21.2 s in all, 1.48 GB
+spheres n 64, 3 levels, lines: made in 41.5 s; columns from 1.000 to 1.000 long, first cell 1.00e-04
+  level 0: 16 quads a face, 16 layers, 26146 nodes | faults 0 | off the body 2.7e-16, off the outer surface 5.1e-16 | symmetries kept to 8.0e-10
+           smallest scaled Jacobian 0.864, the wall's own smallest corner 0.867 | growth 2.074 | skew, degrees: most 5.13 rms 3.78, outside most 5.12 rms 3.78
+           areas, wall then outside: variation 0.088 0.088 | most over least 1.34 1.34 | neighbours 1.083 1.083
+  level 1: 32 quads a face, 32 layers, 202818 nodes | faults 0 | off the body 2.7e-16, off the outer surface 5.1e-16 | symmetries kept to 8.2e-10
+           smallest scaled Jacobian 0.866, the wall's own smallest corner 0.866 | growth 1.440 | skew, degrees: most 2.61 rms 1.89, outside most 2.58 rms 1.89
+           areas, wall then outside: variation 0.089 0.089 | most over least 1.38 1.38 | neighbours 1.045 1.045
+  level 2: 64 quads a face, 64 layers, 1597570 nodes | faults 0 | off the body 2.7e-16, off the outer surface 5.1e-16 | symmetries kept to 8.2e-10
+           smallest scaled Jacobian 0.866, the wall's own smallest corner 0.866 | growth 1.200 | skew, degrees: most 1.34 rms 0.94, outside most 1.28 rms 0.94
+           areas, wall then outside: variation 0.090 0.090 | most over least 1.40 1.40 | neighbours 1.024 1.059
+  no faults; levels nested to the bit; 54.4 s in all, 3.42 GB

@@ -1,6 +1,6 @@
 # Sprint: 3D volumes grown from a surface along the field's lines
 
-Status: **agreed 2026-12-31 (decisions 3 to 5); no code is written yet. Next: L1.** This is stage C of `docs/PLAN.md`, begun early and planned again. The
+Status: **L1 to L4 are done (2026-12-31), and V1 to V4 and V6 are met: `experiments/3d-lines/REPORT.md`. The user has looked at the meshes (decision 7). Next: the bend at the seams.** This is stage C of `docs/PLAN.md`, begun early and planned again. The
 sprint's text, bars, decisions and amendments live here only.
 
 How to read the evidence: **[M]** measured in this repository, with its record. **[S]** measured once by a scratch program on 2026-12-31, not reviewed; step L2, L3 or L7
@@ -44,6 +44,12 @@ The user's, 2026-12-31. Quotation marks hold the user's words.
 4. **The neighbour ratio has a limit, an input of its own, and it may tighten from layer to layer.** "Yes we should limit neighbor ratio as its own input metric, input or  can relax layer to layer.  So layer N+1 could have a neighbor
    ratio that is say 0.98 that of layer N's (for example)". How that is read is under "The limit on the neighbour ratio".
 5. **The bars V1 to V6 are agreed.** "I agree to the bars", to a question that named the steps L1 to L6 too. Read here: the steps as well. "Please prepare the sprint plan and a kickoff prompt for clean context".
+
+6. **Later: the body's surface is smoothed too.** "We should eventually be able to smooth the initial surface itself so that the surface lines vary smoothly. I think it is the same technology". Read here: not a step of this sprint yet. How it may go is under
+   "Smoothing the surface itself".
+
+7. **The meshes are looked at, and the bend at the seams comes next.** "Yes these look great. I see the interface angle between patches carried all the way to the boundary. I'd like to see that smooth in the next steps". Read here: the gate of L4 is passed; and the
+   smoothing within a surface, on the wall (decision 6) and on the levels (L7), comes before L5. Which of the two is first, and a bar for the bend, are open.
 
 ## What is known at the start
 
@@ -118,6 +124,20 @@ Decision 4, as read here. Nothing of it is built or tried. [I]
   smooth, and the ratio does not fall with refinement: what the limit means there is for the trial to say.
 - **The likely way:** sliding evens the areas at a rate g. Where a pair is near the limit, the move that would widen it is held back and a local evening of that pair is added. The price is less even spacing over the whole; how much is not known.
 
+## Smoothing the surface itself
+
+Decision 6, as read here. Nothing of it is built or tried. [I]
+
+- **The same rule.** The wall is the level where the field is 0. Sliding's V moves the nodes within it, with the true shape's normal for t, and after each move the shape puts a node back on itself (`Shape::onto`, L1). There is no march, so no cap on tilt; it goes on until
+  the nodes rest. The limit on the neighbour ratio may serve here as well.
+- **Levels stay nested,** if the finest surface is smoothed and the coarser ones are taken from it.
+- **What it may bring.** The volumes' smallest scaled Jacobian is the wall's own corner [M], and the lines' error of first order sits where the seams bend sharply [M]: a smoother surface may help both.
+- **What it can not do:** take away a node of three quads. The lines bend there however the nodes lie.
+- **To be settled:** what is held (corners, edges, planes of symmetry, nodes that are placed on purpose), and a surface from a file with no formula for its shape.
+
+**The bend at the seams** [M, `experiments/3d-lines/REPORT.md`]. Between spheres the mesh's lines bend by 34 degrees r.m.s. where they cross a seam, on the wall and on the outer surface alike, and refinement does not lessen it. The field's lines carry outward what the wall has. So
+there are two ways, by one rule: smooth the wall, and there is less to carry; or slide, and it fades on the way out, but stays at the wall. No bar covers it: V7 to V9 are about folds, tilt and areas. [the two ways inferred, not tried]
+
 ## The bars
 
 V1 to V9 are agreed (decisions 3 and 5). V10 is proposed, and is settled after the trial that opens L7.
@@ -176,6 +196,9 @@ asks; any change to that solver.
 
 1. V10, and which gives way first, after the trial.
 2. The biconic's published source, and the word that its dimensions may stand here. L6 waits for both.
+3. Whether smoothing the surface itself (decision 6) becomes a step here, before or after L7, and its bars.
+4. Whether the lines' first-order error beside a cube's corners is to be mended, or left within V4.
+5. A bar for the bend at the seams (decision 7), and which comes first, the wall or the levels. To be settled after a scratch trial of both.
 
 ## What goes into other tracked files
 
@@ -187,3 +210,5 @@ asks; any change to that solver.
 - 2026-12-31. First written, with the scratch measurement of lines.
 - 2026-12-31. Sliding is added, with its rule, its scratch measurements and V7 to V9 (decision 3); L3 marches all columns together.
 - 2026-12-31. The bars and steps are agreed, and the neighbour ratio gets a limit that may tighten from layer to layer (decisions 4 and 5). V10 is proposed; a trial opens L7.
+- 2026-12-31. L1 to L4 are done and their bars met. On the outer surface too the direction is now the true normal, which the scratch study did not do. New: smoothing of the surface itself, as an aim (decision 6).
+- 2026-12-31. The gate of L4 is passed. The bend at the seams is measured, and smoothing it comes before L5 (decision 7).

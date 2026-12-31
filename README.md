@@ -23,9 +23,12 @@ Works today:
 - **A wall distance** on a 2D or 3D mesh, exact for the mesh's own wall, with a unit direction away from it.
 - **A check for faults:** cells turned over or flat, boundary sides missing from the side sets, and more.
 
+- **3D volumes of HEX8, the first of them:** from a closed surface of quads on a convex, smooth body whose shape is a formula, along the field's lines, in nested levels.
+  Tried on [spheres and ellipsoids](experiments/3d-lines/REPORT.md). No flow solver has run on them.
+
 Not yet:
 
-- **3D meshes from the generator.** The field and the wall distance work in 3D; the lines and layers do not.
+- **3D bodies with planes of symmetry, open ends or edges.**
 - **A program that takes any new shape from a file.** A new shape is a short C++ program today: [`apps/mesh_sample.C`](apps/mesh_sample.C) has a small one.
 - **A smoother wall direction.** One has been [measured and chosen](experiments/eikonal/REPORT.md), and is not in `mesh_distance` yet.
 - **Mixed cell types,** a long-term goal.
@@ -60,7 +63,7 @@ bin/dev build/mesh_same build/annulus.e build/annulus-distance.e       # whether
 - `mesh_distance` writes the nodal fields `wall_distance`, `wall_direction_x`, `wall_direction_y` and, in 3D, `wall_direction_z`.
   [Its report](experiments/b4-wall-distance/REPORT.md) says what to know before using it.
 - What `mesh_check` proves, and does not, is in [`src/faults.h`](src/faults.h).
-- The generator itself is called from C++: [`src/generator.h`](src/generator.h).
+- The generator itself is called from C++: [`src/generator.h`](src/generator.h) in the plane, [`src/grow.h`](src/grow.h) in space.
 
 ## Layout
 
@@ -82,6 +85,7 @@ Each experiment has a `REPORT.md` with what was run, the command, the numbers an
 | [`b1-field`](experiments/b1-field/REPORT.md) | the field in C++ |
 | [`b2-generator`](experiments/b2-generator/REPORT.md), [`b2-tip`](experiments/b2-tip/REPORT.md) | the generator, and a pointed tip on the axis |
 | [`heg-cylinder`](experiments/heg-cylinder/REPORT.md), [`b3-ellipses`](experiments/b3-ellipses/REPORT.md), [`flare`](experiments/flare/REPORT.md), [`double-cone`](experiments/double-cone/REPORT.md) | meshes of four bodies |
+| [`3d-lines`](experiments/3d-lines/REPORT.md) | volumes grown from a surface, against exact lines |
 | [`b4-wall-distance`](experiments/b4-wall-distance/REPORT.md) | the wall distance, and how long it takes |
 | [`eikonal`](experiments/eikonal/REPORT.md) | multigrid, solves on several ranks, and a wall direction that turns smoothly at corners |
 
@@ -95,8 +99,8 @@ experiments/a1-exact-fields/run_all.sh
 
 The versions it was run with are recorded for macOS on arm64 only.
 
-The documents in `docs/` are working papers: [the plan](docs/PLAN.md), and a volume each for [the wall distance](docs/SPRINT-b4-wall-distance.md) and
-[the smooth direction](docs/SPRINT-eikonal.md). They quote the author's decisions as they were made, and keep what failed beside what worked.
+The documents in `docs/` are working papers: [the plan](docs/PLAN.md), and a volume each for [the wall distance](docs/SPRINT-b4-wall-distance.md),
+[the smooth direction](docs/SPRINT-eikonal.md) and [3D](docs/SPRINT-3d.md). They quote the author's decisions as they were made, and keep what failed beside what worked.
 
 ## Reference
 

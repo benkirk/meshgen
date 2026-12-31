@@ -171,3 +171,67 @@ march.C | march | a column keeps the first one's place
 lines.C | march | a curve in space bends the wrong way between its points
 - const T bends = (along[k] * v - along[k + 1] * u)
 + const T bends = (along[k] * v + along[k + 1] * u)
+
+grow.C | grow | the wall's faults are let through
+- !found.faults.empty())
++ found.faults.size() > 1000000)
+
+grow.C | grow | a wall that is off its body is let through
+- !(off <= 1e-12 * r.body.size()))
++ off > r.body.size())
+
+grow.C | grow | walls that are not nested are let through
+- coarse.size() >= wall.points.size() || !std::equal(
++ coarse.size() > 1000000 && !std::equal(
+
+grow.C | grow | the last nodes stay on the shell's flat sides
+- const Point end = r.outer.onto(c.points.back());
++ const Point end = c.points.back();
+
+grow.C | grow | the first cells' heights may jump
+- by > most)
++ by > 1e6 * most)
+
+grow.C | grow | the layers named on a level are those of the finest
+- return (1u << (levels - 1)) >> r.named;
++ return 1u;
+
+grow.C | grow | every column has the first one's layers
+- const auto places = heights(spacing, columns[i].length());
++ auto places = heights(spacing, columns[0].length()); for (auto & s : places) s *= columns[i].length() / columns[0].length();
+
+grow.C | grow | the first cell is that of the first column
+- spacing.first = first[i];
++ spacing.first = first[0];
+
+grow.C | grow | a coarser level takes the wrong layers
+- const unsigned int every = 1u << (r.walls.size() - 1 - l);
++ const unsigned int every = 1u << l;
+
+grow.C | grow | a coarser level's layers are one too high
+- v.points.insert(v.points.end(), whole.points.begin() + whole.node(0, j * every), whole.points.begin() + whole.node(0, j * every) + v.columns);
++ { const unsigned int k = j > 0 && j + 1 < v.up && every > 1 ? j * every + 1 : j * every; v.points.insert(v.points.end(), whole.points.begin() + whole.node(0, k), whole.points.begin() + whole.node(0, k) + v.columns); }
+
+grow.C | grow | a column's points by straight pieces between its curve's points
+- columns[i].at(places[j]);
++ Point(wall.points[i] + (columns[i].points.back() - wall.points[i]) * (places[j] / columns[i].length()));
+
+grow.C | grow | layers that are too few are told of another node, in other words
+- the most at the wall's node " + std::to_string(neediest) + ", and have
++ the most at the wall's node " + std::to_string(neediest + 1) + ", and had
+
+grow.C | grow | neighbours by the difference and not the ratio
+- std::max(e.neighbours, a[q] / a[other.quad]);
++ std::max(e.neighbours, 1 + a[q] - a[other.quad]);
+
+grow.C | grow | the variation is not over the mean
+- std::sqrt(e.variation / a.size()) / mean;
++ std::sqrt(e.variation / a.size());
+
+grow.C | grow | skew by a quad's diagonal and not by its edges
+- (v.at(q[(k + 1) % 4], j) - x).cross(v.at(q[(k + 3) % 4], j) - x), x - v.at(q[k], j - 1));
++ (v.at(q[(k + 1) % 4], j) - x).cross(v.at(q[(k + 2) % 4], j) - x), x - v.at(q[k], j - 1));
+
+grow.C | grow | growth looked at one way only
+- std::max({m.growth, a / b, b / a});
++ std::max({m.growth, b / a});
